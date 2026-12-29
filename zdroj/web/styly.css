@@ -3463,6 +3463,9 @@ html.mmcela #bojview .bosav .bsloty{display:block;overflow:visible;margin:0;padd
 html.mmcela #bojview .bjamain .bhrk{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0}
 /* postava bez karty nemá list Záznam: záznam boje je pod jejím panelem */
 html.mmcela .bojhrac.bojakt:not(.bojprip)[data-btab="k"]:not(:has(.bcolk .bdm)) .bcoll{display:block}
+/* mimo kartu je pozadí celé obrazovky tmavé: záznam a přihlášení potřebují pergamen, jinak je inkoust nečitelný */
+html.mmcela .bojhrac.bojakt:not(.bojprip)[data-btab="k"]:not(:has(.bcolk .bdm)) .bcoll,
+html.mmcela #bojview>.hrapri{background:var(--paper);color:var(--ink);padding:8px 10px}
 .btabsc .bkonecb{flex:1.25;min-height:38px;margin:0;padding:4px 6px;border-radius:4px;font:600 .8rem/1.15 var(--f-label);letter-spacing:.04em;text-transform:uppercase;white-space:normal}
 .btabsc .bkonecb:not(:disabled){background:#9b1f2a;border:1px solid #c9474f;color:#fbecc8;box-shadow:0 0 0 1px #5a0f19 inset}
 .btabsc .bkonecb:disabled{background:var(--kb-pan2,var(--paper));border:1px dashed var(--kb-bd2,var(--rule));color:var(--kb-mu,var(--muted));opacity:.8}

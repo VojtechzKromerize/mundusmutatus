@@ -501,6 +501,7 @@ window.MMDB={vetev:C.vetev,
   async bojHod(hrac,hod){return rpc("mm_boj_hod",{p_hrac:hrac,p_hod:hod,p_token:htok()})},
   async bojUtok(hrac,utok){return rpc("mm_boj_utok",{p_hrac:hrac,p_utok:utok,p_token:htok()})},
   /* karty: nejdřív jen verze (pár bajtů), celé řádky jen u karet, které se změnily – telefony nestahují každé 4 s všechny karty i s portréty */
+  druzina(){return api(`/rest/v1/karty?select=id,n:karta->>n,druh:karta->>druh,povolani:karta->>povolani,test:karta->>test,img:stav->>img&order=id`)},
   async kartyNacti(znovu){const zn=this._kv&&!znovu?this._kv:(this._kv={}),V=await api(`/rest/v1/karty?select=id,verze,zamceno,hrac`)||[],zm=V.filter(r=>zn[r.id]!==r.verze).map(r=>r.id);
     const F=zm.length?await api(`/rest/v1/karty?select=id,karta,stav,verze,zamceno,hrac&id=in.(${zm.join(",")})`)||[]:[],by={};F.forEach(r=>{zn[r.id]=r.verze;by[r.id]=r});
     return V.map(r=>by[r.id]||{id:r.id,zamceno:r.zamceno,hrac:r.hrac,$beze:1})},

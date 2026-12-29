@@ -69,6 +69,7 @@ jsou jen historie. Zdroj pravdy je kód (`zdroj/web/js/NN-*.js`, `supabase/schem
 
 ## Hotovo
 
+- 11-02 Opravy po prohlídce webu: kalendárium rozlišuje čvn/čvc (07 `MESKR`); chyba `HRAP` na iPhonu (13 – karty dorazily dřív než díl s Hrou); Družina ukazuje nahrané postavy z `karty` bez zkušebních (07 `druzinaNacti`, `MMDB.druzina`); Hra na telefonu bez karty má záznam a přihlášení na pergamenu (styly).
 - 11-01 Místa ze Sedláčkova slovníku (výběr „podstatných“ z 1 278 chybějících): 16 nových bodů mapy se souřadnicemi odhadnutými ručně (Pardubice, Mladá Boleslav, Pelhřimov, Kraslice, Chotěboř, Česká Skalice, Nový Knín, hrady Veliš/Žacléř/Potštejn/Dobříš, kláštery Plasy/Kladruby/Chotěšov/Doksany/Postoloprty) + shrnutí v `CITYINFO` (02g) a odstavce o menších městech, hradech a klášterech v rodech 900-cmc, 750-hce, 902-kla. Zbytek (vsi, tvrze) se nepřidává. Zdroj a tabulka: knihovna `souhrny/mistopis/`. Navarov/Ostromeč/Cajchanov/Kank jen v textu (poloha nejistá).
 - 10-16 Přihlášení hráčů (Discord PKCE 10-20, heslo 10-20), stránka Hra, výzvy k hodu (`#mmvyz`), potvrzování akcí a časová osa (23, 10-18) – 08, 16, 23, schema `mm_ja*`, `hraci_ucty`.
 - 10-16 Import PDF D&D Beyond, karta podle pravidel D&D 2024 (PDF jen podklad, úpravy „z D&D Beyond“) – 13, 18, 19; překlad SRD 5.2.1 (všech 8 kapitol: hraní, tvorba, povolání, původ a featy, výbava, kouzlení, glosář, nástroje) – `zdroj/pravidla/*.md` → `art/pravidla.json`; nestvůry, předměty, 339 kouzel + Vojtův katalog kouzel – `art/*.json`.
@@ -324,6 +325,7 @@ jsou jen historie. Zdroj pravdy je kód (`zdroj/web/js/NN-*.js`, `supabase/schem
 
 ## Otevřené
 
+- **Soukromí (k rozhodnutí):** sloupec `karty.hrac` smí číst i nepřihlášený (politika „karty: čte každý“) a v ostré je v jednom řádku e-mail; web sloupec čte v `kartyNacti`. Návrh: neukládat do něj e-mail, případně ho číst jen vypravěči.
 - 2026-10-30 **Služby a mzdy – k rozhodnutí:** kurz groš/zlatý a ceny jsou ze 14.–15. století z různých měst (Praha 1400, Plzeň, Uhry, zahraniční poutníci) – Vojta ať potvrdí střední hodnoty (mistr 2 gr., pěšák 4 zl. měsíčně, nocleh s večeří 2 gr.); odměny za zakázky jsou herní odvození, ne doložené; žold (4–8 zl.) je proti mzdě řemeslníka (~42 gr. měsíčně) vysoký – zdroje se rozcházejí. Ceny v textech kouzel a SRD předmětů stále v GP.
 - 2026-10-30 **Z nových knih nezapracováno (nejisté nebo drahé):** livonský mistr Mengede × Mengden (v knihovně jen poznámka, bez textového dokladu); Kazimírovy rysy (prostý oděv, lov, abstinence) Frost připisuje Kazimírovi, ne Jagiełłovi – beze změny; Ľubovňa v rodě `763-huh` jako uherský hrad × zástava Polsku 1412 (Horní Uhry řeší jiná relace); rodina Jagellonců – přehled dětí a sňatků; Katedrála sv. Víta – svatováclavská kaple; Šandera: osoby Ondřej Puklice a Ondřej Oremus, tabulka dat 1465–1479, ceny; Puchheimové 1477 (smír s císařem, budoucnost); věž Novoměstské radnice 1456 kniha neověřuje; v `postavy-1458.json` chybí záznamy pro Žofii a Papouška.
 - 2026-10-29 **Po revizi pojmů:** plné znění featů a kouzel v databázi (`pravidla_texty`) má v rámečcích ještě „Pohotovost“ a „jednou denně“ – Vojta: zatím nechat
