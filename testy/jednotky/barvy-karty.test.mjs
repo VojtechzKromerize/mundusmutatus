@@ -48,3 +48,39 @@ for (const [n, P] of Object.entries(palety)) {
       for (const p of PANELY) assert.ok(kontrast(P[t], P[p]) >= 4.5, `${n}: ${t} na ${p} = ${kontrast(P[t], P[p]).toFixed(2)}`);
   });
 }
+
+test("volba barvy karty je na kartě (i pro vypravěče), v záhlaví webu ne", async () => {
+  const {stranka} = await import("./stranka.mjs");
+  const S = await stranka();
+  try {
+    assert.equal(S.ev(`document.querySelectorAll(".navkb").length`), 0);
+    assert.equal(S.ev(`document.querySelectorAll(".navhra.bojbezi").length`), 0);
+    assert.equal(
+      S.ev(
+        `(() => { const d = document.createElement("div"); d.innerHTML = hraUcetHtml({id: "x", n: "X"}); document.body.appendChild(d); return d.querySelectorAll("[data-mmkb] option").length; })()`,
+      ),
+      S.ev(`Object.keys(MMKB).length`),
+    );
+    S.ev(`(() => { const s = document.querySelector("[data-mmkb]"); s.value = "les"; s.dispatchEvent(new Event("change", {bubbles: true})); })()`);
+    assert.equal(S.ev(`document.documentElement.dataset.kb`), "les");
+    S.ev(`mmKb("vino")`);
+  } finally {
+    S.zavri();
+  }
+});
+
+test("ikona Vzhledu je malovaný medailon a mění se podle stavu", async () => {
+  const {stranka} = await import("./stranka.mjs");
+  const S = await stranka();
+  try {
+    const ic = () => S.ev(`document.querySelector(".navmotiv .navmotivi img").getAttribute("src")`);
+    assert.match(ic(), /vzhled\/auto-96\.webp$/);
+    S.ev(`mmMotiv("light")`);
+    assert.match(ic(), /vzhled\/den-96\.webp$/);
+    S.ev(`mmMotiv("dark")`);
+    assert.match(ic(), /vzhled\/noc-96\.webp$/);
+    S.ev(`mmMotiv("auto")`);
+  } finally {
+    S.zavri();
+  }
+});

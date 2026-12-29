@@ -2559,6 +2559,7 @@ async function bojNacti() {
       const s = db ? JSON.parse(JSON.stringify(db)) : null,
         prevod = GMV && s && bojPcPrevod(s);
       BOJ.s = bojPcNaplnit(s);
+      bojTahObnovZBoje(BOJ.s);
       if (prevod) setTimeout(() => bojZmen(() => {}, true), 0);
       if (GMV) setTimeout(bojUtokyNove, 0);
       return true;
@@ -2675,7 +2676,7 @@ function bojNovaScena(z) {
 /* konec boje (2026-10-23): zpátky do scény – stejné postavy, NPC, kteří zůstali (ne poražení a prchající), záznam pokračuje */
 function bojNaScenu(z) {
   const out = o => (o.stav || []).some(t => BMIMO.includes(t)) || (o.druh === "houf" && !(+o.pocet > 0));
-  ["priprava", "ticha", "lead", "hod", "dm", "prekv", "pocty", "hotovo", "ready", "mom", "cile"].forEach(k => delete z[k]);
+  ["priprava", "ticha", "lead", "hod", "dm", "prekv", "pocty", "hotovo", "ready", "mom", "cile", "tahy"].forEach(k => delete z[k]);
   Object.assign(z, {scena: true, aktivni: true, kolo: 1, tah: 0, sloty: [], obsazeni: {}, utOk: Date.now()});
   z.npc = (z.npc || []).filter(o => !out(o));
   if (!z.zac) z.zac = Date.now();
@@ -2855,10 +2856,49 @@ function bojKonNejedna(s) {
     }
   });
 }
+/* Bless, Bane a Guidance zapnuté přepínačem na kartě (pri) nemají sesilatele: když v boji přestane kdokoli (postava či NPC)
+   soustředit na to kouzlo, přepínače se vypnou na všech kartách (2026-10-31, Vojta) */
+let BKONDRZ = null;
+const BKONPRI = /^(Bless|Bane|Guidance)$/;
+function bojKonPriSync(s) {
+  if (!bojBezi(s)) {
+    BKONDRZ = null;
+    return;
+  }
+  const ted = new Set();
+  (s.hraci || []).forEach(h => {
+    const K = bojKartaH(h);
+    if (K && kKonDrzi(K))
+      kKonNazev(K)
+        .split(", ")
+        .forEach(n => n && ted.add(n));
+  });
+  (s.npc || []).forEach(n => {
+    if ((n.stav || []).includes("soustředí") && n.kon) ted.add(String(n.kon).replace(/\s*\(\d+\. st\.\)\s*$/, ""));
+  });
+  const pred = BKONDRZ;
+  BKONDRZ = ted;
+  if (!pred) return;
+  const konc = [...pred].filter(n => !ted.has(n) && BKONPRI.test(n));
+  if (!konc.length) return;
+  setTimeout(async () => {
+    for (const K of KARTY) {
+      const P = kPri(K),
+        z = P.filter(x => !konc.includes(x));
+      if (z.length === P.length) continue;
+      await kartaStavZmen(K.id, {pri: z.length ? z : null}, null, {bezZpet: true});
+      kHodZapis({k: K.id, kdo: K.n, co: "Soustředění skončilo", txt: `${P.filter(x => konc.includes(x)).join(", ")} – sesilatel přestal soustředit`});
+    }
+    kartyPrekresli();
+  }, 0);
+}
 function bojAcSync(s) {
   if (!GMV) return;
   try {
     bojKonNejedna(s);
+  } catch (e) {}
+  try {
+    bojKonPriSync(s);
   } catch (e) {}
   try {
     if (typeof bojUcKola === "function") bojUcKola(s);
@@ -2878,8 +2918,13 @@ function bojAcSync(s) {
   const drzi = (e, pc) => {
     const h = (s.hraci || []).find(x => x.id === e.src);
     if (h) {
-      const K = bojKartaH(h);
-      return (h.stav || []).includes("soustředí") || (pc && !!(K && kUc(K).some(u => u.kon)));
+      const K = bojKartaH(h),
+        d = (h.stav || []).includes("soustředí") || (pc && !!(K && kUc(K).some(u => u.kon)));
+      /* soustředění sesilatele z karty může dorazit o chvíli později než stav na cíli (2026-10-31): dokud ho tracker u sesilatele
+         ani jednou neviděl (e.kv), účinek v tahu, kdy vznikl, počká */
+      if (d) e.kv = 1;
+      else if (!e.kv && e.kolo === s.kolo && e.tah === s.tah) return true;
+      return d;
     }
     const n = (s.npc || []).find(x => x.id === e.src);
     if (!n) return false;

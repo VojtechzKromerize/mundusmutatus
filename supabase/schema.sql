@@ -938,6 +938,16 @@ begin
     else
       raise exception 'neplatný konec tahu';
     end if;
+  elsif p_pole = 'tah' then
+    -- účet tahu hráče (2026-10-31): {k: "kolo:tah", p, a, b, m, d, as, a2, ah, sl} – vypravěč vidí, co hráč v tahu použil
+    if jsonb_typeof(x) = 'null' then
+      s := jsonb_set(s, '{tahy}', coalesce(s -> 'tahy', '{}'::jsonb) - p_hrac);
+    elsif jsonb_typeof(x) = 'object' and coalesce(x ->> 'k', '') ~ '^\d{1,4}:\d{1,3}$' and octet_length(x::text) <= 300
+      and not exists (select 1 from jsonb_each(x) e where e.key <> 'k' and (e.key not in ('p', 'a', 'b', 'm', 'd', 'as', 'a2', 'ah', 'sl') or not public.mm_cislo(e.value, 0, 999))) then
+      s := jsonb_set(s, '{tahy}', coalesce(s -> 'tahy', '{}'::jsonb) || jsonb_build_object(p_hrac, x));
+    else
+      raise exception 'neplatný účet tahu';
+    end if;
   elsif p_pole = 'reak' then
     if x = 'true'::jsonb then
       s := jsonb_set(s, '{reak}', coalesce(s -> 'reak', '{}'::jsonb) || jsonb_build_object(p_hrac, 1));
@@ -1156,6 +1166,20 @@ begin
         or (e ? 'h' and (jsonb_typeof(e -> 'h') <> 'number' or (e ->> 'h')::numeric not between 0 and 8760))
         or (e ? 'do' and (jsonb_typeof(e -> 'do') <> 'number' or abs((e ->> 'do')::numeric) > 1e9))
         or (e ? 'kon' and jsonb_typeof(e -> 'kon') <> 'boolean')))
+    -- nemoci, jedy a kletby s průběhem v herním čase (2026-10-31, 10n-neduhy.js)
+    when 'ned' then jsonb_typeof(x) = 'null' or (jsonb_typeof(x) = 'array' and jsonb_array_length(x) <= 12 and octet_length(x::text) <= 6000 and not exists (
+      select 1 from jsonb_array_elements(x) e where jsonb_typeof(e) <> 'object'
+        or exists (select 1 from jsonb_object_keys(e) k where k not in ('id', 'n', 'typ', 'ab', 'dc', 'int', 'cil', 'uc', 'st', 'ok', 'nok', 'dalsi', 'do', 'pz'))
+        or jsonb_typeof(e -> 'n') is distinct from 'string' or char_length(e ->> 'n') not between 1 and 80
+        or coalesce(e ->> 'typ', '') not in ('nemoc', 'jed', 'kletba')
+        or (e ? 'ab' and coalesce(e ->> 'ab', '') not in ('STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'))
+        or (e ? 'dc' and not public.mm_cislo(e -> 'dc', 1, 30)) or (e ? 'int' and not public.mm_cislo(e -> 'int', 0, 720))
+        or (e ? 'cil' and not public.mm_cislo(e -> 'cil', 0, 9)) or (e ? 'ok' and not public.mm_cislo(e -> 'ok', 0, 99)) or (e ? 'nok' and not public.mm_cislo(e -> 'nok', 0, 99))
+        or (e ? 'uc' and coalesce(e ->> 'uc', '') not in ('', 'vycerp', 'stav'))
+        or (e ? 'st' and (jsonb_typeof(e -> 'st') <> 'string' or char_length(e ->> 'st') > 30))
+        or (e ? 'pz' and (jsonb_typeof(e -> 'pz') <> 'string' or char_length(e ->> 'pz') > 200))
+        or (e ? 'id' and (jsonb_typeof(e -> 'id') <> 'string' or char_length(e ->> 'id') > 20))
+        or exists (select 1 from unnest(array['dalsi', 'do']) f where e ? f and (jsonb_typeof(e -> f) <> 'number' or abs((e ->> f)::numeric) > 1e9))))
     -- stavy mimo boj, bez štítu, změny připravených kouzel, společníci a doplňky hráče
     when 'stavy' then jsonb_typeof(x) = 'null' or public.mm_stavy_pc_ok(x)
     when 'bezstit' then jsonb_typeof(x) in ('boolean', 'null')
@@ -1656,7 +1680,7 @@ declare i bigint;
 begin
   if p_od is null or p_od !~ '^[a-z0-9-]{1,40}$' then raise exception 'neplatná karta'; end if;
   if not public.mm_hrac_ok(p_od, p_token) then raise exception 'návrh posílá jen přihlášený hráč za svou postavu' using errcode = '42501'; end if;
-  if jsonb_typeof(p_data) <> 'object' or octet_length(p_data::text) > 2000 or coalesce(p_data ->> 'typ', '') not in ('lec', 'bardic', 'vec')
+  if jsonb_typeof(p_data) <> 'object' or octet_length(p_data::text) > 2000 or coalesce(p_data ->> 'typ', '') not in ('lec', 'bardic', 'vec', 'nakup', 'vykup', 'zakazka')
      or (p_data ? 'cil' and coalesce(p_data ->> 'cil', '') !~ '^[a-z0-9-]{1,40}$') then
     raise exception 'neplatný návrh';
   end if;
@@ -1699,6 +1723,65 @@ grant execute on function public.mm_potvrz() to anon, authenticated;
 revoke all on function public.mm_potvrz_nastav(jsonb) from anon;
 grant execute on function public.mm_potvrz_nastav(jsonb) to authenticated;
 
+-- pověst družiny u rodů (2026-10-30): {r: {id_rodu: {u: −3..3, pz: důvod}}}; čte každý, ale rody, které družina nezná (stav odhalení 0),
+-- hráčům vyřízne; mění vypravěč po jednom rodu
+create or replace function public.mm_povest() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('r', coalesce((
+    select jsonb_object_agg(e.key, e.value)
+      from jsonb_each(coalesce((select hodnota -> 'r' from public.nastaveni where klic = 'povest'), '{}'::jsonb)) e
+     where public.mm_je_gm() or not exists (select 1 from public.stavy s where s.id = e.key and s.stav = 0)
+  ), '{}'::jsonb))
+$$;
+create or replace function public.mm_povest_nastav(p_id text, p_u int, p_pz text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare st jsonb; r jsonb;
+begin
+  if not public.mm_je_gm() then raise exception 'jen pro vypravěče' using errcode = '42501'; end if;
+  if p_id is null or p_id !~ '^[A-Za-z0-9_-]{1,60}$' or p_u is null or p_u not between -3 and 3 then raise exception 'neplatná pověst'; end if;
+  select hodnota into st from public.nastaveni where klic = 'povest' for update;
+  r := coalesce(st -> 'r', '{}'::jsonb);
+  if p_u = 0 and coalesce(btrim(p_pz), '') = '' then r := r - p_id;
+  else r := jsonb_set(r, array[p_id], jsonb_strip_nulls(jsonb_build_object('u', p_u, 'pz', nullif(left(btrim(coalesce(p_pz, '')), 200), ''))));
+  end if;
+  st := jsonb_build_object('r', r);
+  insert into public.nastaveni (klic, hodnota, zmeneno) values ('povest', st, now())
+  on conflict (klic) do update set hodnota = excluded.hodnota, zmeneno = now();
+  return st;
+end $$;
+revoke all on function public.mm_povest(), public.mm_povest_nastav(text, int, text) from public;
+grant execute on function public.mm_povest() to anon, authenticated;
+revoke all on function public.mm_povest_nastav(text, int, text) from anon;
+grant execute on function public.mm_povest_nastav(text, int, text) to authenticated;
+
+-- obchody (2026-10-30): {L: [{id, n, typ, misto, prir, otevr, ven, pol, pozn, rod, vaz, zpust, zas, prod, dopl, dc, kup, zak}]}; hráči čtou jen
+-- otevřené obchody (bez poznámky vypravěče a bez toho, co obchodník chce a ví – kup.chce, kup.zv),
+-- vypravěč ukládá celý seznam; nákup hráče jde návrhem (mm_navrh, typ „nakup“), který vypravěč schválí
+create or replace function public.mm_obchody() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('L', coalesce((
+    select jsonb_agg(case when public.mm_je_gm() then o else o - 'pozn' #- '{kup,chce}' #- '{kup,zv}' end order by n)
+      from jsonb_array_elements(coalesce((select hodnota -> 'L' from public.nastaveni where klic = 'obchody'), '[]'::jsonb)) with ordinality as x(o, n)
+     where public.mm_je_gm() or coalesce((o ->> 'otevr')::boolean, false)
+  ), '[]'::jsonb))
+$$;
+create or replace function public.mm_obchody_uloz(p_hodnota jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.mm_je_gm() then raise exception 'jen pro vypravěče' using errcode = '42501'; end if;
+  if jsonb_typeof(p_hodnota) <> 'object' or jsonb_typeof(p_hodnota -> 'L') <> 'array' or jsonb_array_length(p_hodnota -> 'L') > 60
+     or octet_length(p_hodnota::text) > 100000 then
+    raise exception 'neplatné obchody';
+  end if;
+  insert into public.nastaveni (klic, hodnota, zmeneno) values ('obchody', p_hodnota, now())
+  on conflict (klic) do update set hodnota = excluded.hodnota, zmeneno = now();
+  return p_hodnota;
+end $$;
+revoke all on function public.mm_obchody(), public.mm_obchody_uloz(jsonb) from public;
+grant execute on function public.mm_obchody() to anon, authenticated;
+revoke all on function public.mm_obchody_uloz(jsonb) from anon;
+grant execute on function public.mm_obchody_uloz(jsonb) to authenticated;
+
 -- puls (2026-10-19): co se kde změnilo – jen druh a pořadové číslo, žádný obsah. Telefony se ptají jedním dotazem
 -- (mm_puls) místo šesti, a s Realtime se neptají vůbec: nový řádek přijde sám. Jen vkládání, takže zápisy na sebe nečekají.
 create table if not exists public.puls (
@@ -1719,9 +1802,9 @@ declare
   d text := tg_argv[0];
 begin
   if tg_level = 'ROW' then
-    -- nastavení: jen klíče, které čtou hráči (herní stav, potvrzování, pokladna)
+    -- nastavení: jen klíče, které čtou hráči (herní stav, potvrzování, pokladna, pověst, obchody)
     d := case when tg_op = 'DELETE' then old.klic else new.klic end;
-    if d not in ('hra', 'potvrz', 'pokladna') then return null; end if;
+    if d not in ('hra', 'potvrz', 'pokladna', 'povest', 'obchody') then return null; end if;
     if tg_op = 'UPDATE' and old.hodnota is not distinct from new.hodnota then return null; end if;
   end if;
   insert into public.puls (druh) values (d);
@@ -2243,6 +2326,9 @@ begin
     execute 'create policy "obrazky: nahrává vypravěč" on storage.objects for insert to authenticated with check (bucket_id = ''obrazky'' and public.mm_je_gm())';
     execute 'drop policy if exists "obrazky: mění vypravěč" on storage.objects';
     execute 'create policy "obrazky: mění vypravěč" on storage.objects for update to authenticated using (bucket_id = ''obrazky'' and public.mm_je_gm())';
+    -- obrázky do příspěvků fóra (2026-11-01): nahrává i hráč přihlášený účtem za svou postavu, jen do složky forum/
+    execute 'drop policy if exists "obrazky: fórum hráči" on storage.objects';
+    execute 'create policy "obrazky: fórum hráči" on storage.objects for insert to authenticated with check (bucket_id = ''obrazky'' and name like ''forum/%'' and public.mm_moje_karta() is not null)';
     execute 'drop policy if exists "obrazky: maže vypravěč" on storage.objects';
     execute 'create policy "obrazky: maže vypravěč" on storage.objects for delete to authenticated using (bucket_id = ''obrazky'' and public.mm_je_gm())';
   end if;
@@ -2356,6 +2442,629 @@ begin
 end $$;
 revoke all on function public.mm_chyby_smaz() from public, anon;
 grant execute on function public.mm_chyby_smaz() to authenticated;
+
+-- ===== Fórum (2026-10-31): kategorie, fóra, témata a příspěvky pro pomalou hru mezi sezeními =====
+-- Vše jde jen přes funkce mm_forum_*: tabulky nikdo nečte ani nezapisuje přímo. Kdo smí co, určuje mm_forum_kdo
+-- (vypravěč = 'gm', hráč = jeho karta) a mm_forum_vidi (téma bez účastníků vidí všichni, jinak jen účastníci a vypravěč).
+-- Příspěvky se nemažou: vypravěč je jen skryje, oprava drží staré znění v forum_verze.
+create table if not exists public.forum_fora (
+  id       text primary key check (id ~ '^[a-z0-9-]{1,40}$'),
+  rodic    text references public.forum_fora (id) on delete set null,
+  druh     text not null default 'forum' check (druh in ('kategorie', 'forum')),
+  nazev    text not null check (char_length(nazev) between 1 and 80),
+  popis    text not null default '' check (char_length(popis) <= 300),
+  poradi   int not null default 0,
+  vede_gm  boolean not null default false,  -- témata zakládá jen vypravěč; po odpovědi hráčů se čeká na vypravěče
+  soukrome boolean not null default false,  -- téma musí mít účastníky
+  zamceno  boolean not null default false   -- píše jen vypravěč
+);
+create table if not exists public.forum_temata (
+  id             bigserial primary key,
+  forum          text not null references public.forum_fora (id),
+  nazev          text not null check (char_length(nazev) between 1 and 120),
+  zalozil        text,
+  herni_datum    text check (char_length(herni_datum) <= 40),
+  stav           text not null default 'otevrene' check (stav in ('otevrene', 'uzavrene')),
+  prilepene      boolean not null default false,
+  ucastnici      text[] not null default '{}',
+  ceka_na        text[] not null default '{}',
+  pripomenout_dni int check (pripomenout_dni between 1 and 60),
+  pocet          int not null default 0,
+  posledni_id    bigint,
+  posledni_cas   timestamptz,
+  posledni_karta text,
+  posledni_jako  text,
+  zalozeno       timestamptz not null default now()
+);
+alter table public.forum_temata add column if not exists ceka_od timestamptz;
+alter table public.forum_temata add column if not exists pripomenuto timestamptz;
+-- „Dosud se stalo“ (2026-11-01): shrnutí questu nahoře v tématu, píše vypravěč
+alter table public.forum_temata add column if not exists shrnuti text check (char_length(shrnuti) <= 2000);
+create index if not exists forum_temata_forum on public.forum_temata (forum, posledni_cas desc);
+create index if not exists forum_temata_ucastnici on public.forum_temata using gin (ucastnici);
+create table if not exists public.forum_prispevky (
+  id         bigserial primary key,
+  tema       bigint not null references public.forum_temata (id) on delete cascade,
+  karta      text,
+  jako       text check (char_length(jako) <= 60),
+  ooc        boolean not null default false,
+  t          text not null check (char_length(btrim(t)) between 1 and 8000),
+  hod        jsonb,
+  odpoved_na bigint,
+  skryto     boolean not null default false,
+  upraveno   timestamptz,
+  cas        timestamptz not null default now()
+);
+create index if not exists forum_prispevky_tema on public.forum_prispevky (tema, id);
+alter table public.forum_prispevky add column if not exists vyzvy jsonb;
+alter table public.forum_prispevky add column if not exists odpovedi jsonb not null default '{}'::jsonb;
+alter table public.forum_prispevky add column if not exists npc jsonb;
+-- komu je příspěvek určený (2026-11-01): null = všem, jinak jen těmto postavám a vypravěči ('{}' = jen vypravěči)
+alter table public.forum_prispevky add column if not exists pro text[];
+create table if not exists public.forum_verze (
+  id        bigserial primary key,
+  prispevek bigint not null references public.forum_prispevky (id) on delete cascade,
+  t         text not null,
+  cas       timestamptz not null default now()
+);
+create table if not exists public.forum_cteno (
+  karta    text not null,
+  tema     bigint not null references public.forum_temata (id) on delete cascade,
+  posledni bigint not null default 0,
+  primary key (karta, tema)
+);
+alter table public.forum_fora enable row level security;
+alter table public.forum_temata enable row level security;
+alter table public.forum_prispevky enable row level security;
+alter table public.forum_verze enable row level security;
+alter table public.forum_cteno enable row level security;
+revoke all on public.forum_fora, public.forum_temata, public.forum_prispevky, public.forum_verze, public.forum_cteno from anon, authenticated;
+
+-- kdo čte a píše: vypravěč → 'gm', hráč s platným přihlášením za postavu → její karta, jinak null
+create or replace function public.mm_forum_kdo(p_karta text, p_token text) returns text
+language sql stable security definer set search_path = public as $$
+  select case
+    when public.mm_je_gm() then 'gm'
+    when p_karta is not null and public.mm_karta_chranena(p_karta) and public.mm_hrac_ok(p_karta, p_token) then p_karta
+  end
+$$;
+create or replace function public.mm_forum_vidi(p_kdo text, p_ucastnici text[]) returns boolean
+language sql immutable set search_path = pg_catalog as $$
+  select p_kdo = 'gm' or (p_kdo is not null and (cardinality(p_ucastnici) = 0 or p_kdo = any (p_ucastnici)))
+$$;
+create or replace function public.mm_forum_jmeno(p_karta text, p_jako text default null) returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce(nullif(p_jako, ''), case when p_karta is null or p_karta = 'gm' then 'Vypravěč'
+    else coalesce((select kk.karta ->> 'n' from public.karty kk where kk.id = p_karta), p_karta) end)
+$$;
+create or replace function public.mm_forum_karty_ok(p_a text[]) returns boolean
+language sql immutable set search_path = pg_catalog as $$
+  select p_a is not null and cardinality(p_a) <= 12 and not exists (select 1 from unnest(p_a) e where e is null or e !~ '^[a-z0-9-]{1,40}$')
+$$;
+
+-- obsah fóra: všechna fóra s počty jen z témat, která smí tazatel vidět
+create or replace function public.mm_forum_strom(p_karta text default null, p_token text default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare k text := public.mm_forum_kdo(p_karta, p_token);
+begin
+  if k is null then raise exception 'fórum čte jen přihlášený hráč nebo vypravěč' using errcode = '42501'; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+        'id', f.id, 'rodic', f.rodic, 'druh', f.druh, 'nazev', f.nazev, 'popis', f.popis, 'poradi', f.poradi,
+        'vede_gm', f.vede_gm, 'soukrome', f.soukrome, 'zamceno', f.zamceno,
+        'temat', coalesce(s.temat, 0), 'prispevku', coalesce(s.prispevku, 0), 'nove', coalesce(s.nove, 0), 'ceka', coalesce(s.ceka, 0),
+        'posledni', s.posledni) order by f.poradi, f.nazev)
+    from public.forum_fora f
+    left join lateral (
+      select count(*) as temat, sum(t.pocet) as prispevku,
+        count(*) filter (where t.posledni_id > coalesce(c.posledni, 0)) as nove,
+        count(*) filter (where k = any (t.ceka_na) and t.stav = 'otevrene') as ceka,
+        (select jsonb_build_object('tema', x.id, 'nazev', x.nazev, 'jmeno', public.mm_forum_jmeno(x.posledni_karta, x.posledni_jako), 'cas', x.posledni_cas)
+           from public.forum_temata x where x.forum = f.id and public.mm_forum_vidi(k, x.ucastnici)
+           order by x.posledni_cas desc nulls last limit 1) as posledni
+      from public.forum_temata t
+      left join public.forum_cteno c on c.tema = t.id and c.karta = k
+      where t.forum = f.id and public.mm_forum_vidi(k, t.ucastnici)
+    ) s on true
+  ), '[]'::jsonb);
+end $$;
+
+-- seznam témat jednoho fóra (přilepená nahoře, pak podle posledního příspěvku)
+-- jeden řádek seznamu témat; p_cteno = poslední přečtený příspěvek tazatele
+create or replace function public.mm_forum_radek(q public.forum_temata, k text, p_cteno bigint) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'id', q.id, 'nazev', q.nazev, 'forum', q.forum, 'forum_nazev', (select f.nazev from public.forum_fora f where f.id = q.forum),
+    'zalozil', public.mm_forum_jmeno(q.zalozil), 'herni_datum', q.herni_datum, 'stav', q.stav,
+    'prilepene', q.prilepene, 'ucastnici', q.ucastnici, 'ceka_na', q.ceka_na,
+    'ceka_jmena', (select coalesce(jsonb_agg(public.mm_forum_jmeno(e)), '[]'::jsonb) from unnest(q.ceka_na) e),
+    'ceka_me', k = any (q.ceka_na), 'ceka_od', q.ceka_od,
+    'stoji_dni', case when cardinality(q.ceka_na) > 0 and q.stav = 'otevrene' and q.ceka_od is not null then floor(extract(epoch from now() - q.ceka_od) / 86400)::int end,
+    'pocet', q.pocet, 'zalozeno', q.zalozeno, 'posledni_cas', q.posledni_cas,
+    'posledni_jmeno', public.mm_forum_jmeno(q.posledni_karta, q.posledni_jako),
+    'nove', coalesce(q.posledni_id, 0) > coalesce(p_cteno, 0), 'pripomenout_dni', q.pripomenout_dni)
+$$;
+create or replace function public.mm_forum_temata(p_forum text, p_karta text default null, p_token text default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare k text := public.mm_forum_kdo(p_karta, p_token);
+begin
+  if k is null then raise exception 'fórum čte jen přihlášený hráč nebo vypravěč' using errcode = '42501'; end if;
+  return coalesce((
+    select jsonb_agg(q.r order by q.prilepene desc, q.posledni_cas desc nulls last)
+    from (
+      select t.prilepene, t.posledni_cas, public.mm_forum_radek(t, k, c.posledni) as r
+      from public.forum_temata t left join public.forum_cteno c on c.tema = t.id and c.karta = k
+      where t.forum = p_forum and public.mm_forum_vidi(k, t.ucastnici)
+      order by t.prilepene desc, t.posledni_cas desc nulls last limit 200
+    ) q
+  ), '[]'::jsonb);
+end $$;
+
+-- jedno téma s příspěvky po dávkách: bez p_pred posledních p_limit, s p_pred starší než ten příspěvek
+-- výzvy k hodu v příspěvku (2026-11-01): vypravěč vidí vše; hráč u tajné výzvy nevidí SO ani úspěch a cizí výsledky vůbec
+create or replace function public.mm_forum_vyzvy_pro(p_vyzvy jsonb, p_odp jsonb, k text) returns jsonb
+language plpgsql immutable set search_path = pg_catalog as $$
+declare v jsonb; o jsonb; r jsonb := '[]'::jsonb; i int := 0; taj boolean;
+begin
+  if p_vyzvy is null or jsonb_typeof(p_vyzvy) <> 'array' then return null; end if;
+  for v in select * from jsonb_array_elements(p_vyzvy) loop
+    taj := coalesce((v ->> 'taj')::boolean, false);
+    o := p_odp -> i::text;
+    if k <> 'gm' and taj then
+      v := v - 'dc';
+      if v ->> 'k' is distinct from k then o := null; else o := o - 'ok'; end if;
+    end if;
+    r := r || jsonb_build_array(v || jsonb_build_object('i', i, 'odp', o));
+    i := i + 1;
+  end loop;
+  return r;
+end $$;
+-- hody u příspěvku: tajné hody (taj) vidí jen vypravěč a autor; seznam hodů {hody: […]} se profiltruje po jednom
+create or replace function public.mm_forum_hod_pro(p_hod jsonb, k text, p_autor text) returns jsonb
+language sql immutable set search_path = pg_catalog as $$
+  select case
+    when p_hod is null or k = 'gm' or p_autor is not distinct from k then p_hod
+    when jsonb_typeof(p_hod -> 'hody') = 'array' then
+      (select case when count(*) = 0 then null else jsonb_build_object('hody', jsonb_agg(e)) end
+         from jsonb_array_elements(p_hod -> 'hody') e where coalesce(e ->> 'taj', '') <> 'true')
+    when coalesce(p_hod ->> 'taj', '') = 'true' then null
+    else p_hod end
+$$;
+create or replace function public.mm_forum_tema(p_tema bigint, p_pred bigint default null, p_limit int default 30,
+  p_karta text default null, p_token text default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare k text := public.mm_forum_kdo(p_karta, p_token); tm public.forum_temata; fo public.forum_fora; pr jsonb; mn bigint; cte bigint;
+begin
+  if k is null then raise exception 'fórum čte jen přihlášený hráč nebo vypravěč' using errcode = '42501'; end if;
+  select * into tm from public.forum_temata where id = p_tema;
+  if not found or not public.mm_forum_vidi(k, tm.ucastnici) then raise exception 'téma nenalezeno'; end if;
+  select * into fo from public.forum_fora where id = tm.forum;
+  select coalesce(jsonb_agg(q.x order by q.pid), '[]'::jsonb) into pr from (
+    select p.id as pid, jsonb_build_object(
+        'id', p.id, 'karta', p.karta, 'jmeno', public.mm_forum_jmeno(p.karta, p.jako), 'ooc', p.ooc, 'cas', p.cas, 'upraveno', p.upraveno,
+        'skryto', p.skryto, 'odpoved_na', p.odpoved_na,
+        'citace', (select jsonb_build_object('id', c.id, 'jmeno', public.mm_forum_jmeno(c.karta, c.jako), 't', left(c.t, 160))
+                     from public.forum_prispevky c where c.id = p.odpoved_na and not (c.skryto and k <> 'gm')
+                       and (c.pro is null or k = 'gm' or k = any (c.pro) or c.karta = k)),
+        'moje', (k = 'gm' and p.karta is null) or p.karta = k,
+        't', case when p.skryto and k <> 'gm' then null else p.t end,
+        'hod', case when p.skryto and k <> 'gm' then null else public.mm_forum_hod_pro(p.hod, k, coalesce(p.karta, 'gm')) end,
+        'vyzvy', case when p.skryto and k <> 'gm' then null else public.mm_forum_vyzvy_pro(p.vyzvy, p.odpovedi, k) end,
+        'npc', p.npc, 'pro', p.pro) as x
+    from public.forum_prispevky p
+    where p.tema = tm.id and (p_pred is null or p.id < p_pred) and (p.pro is null or k = 'gm' or k = any (p.pro) or p.karta is not distinct from case when k = 'gm' then null else k end)
+    order by p.id desc limit greatest(1, least(coalesce(p_limit, 30), 100))
+  ) q;
+  select min((e ->> 'id')::bigint) into mn from jsonb_array_elements(pr) e;
+  select coalesce(c.posledni, 0) into cte from (select 1) z left join public.forum_cteno c on c.tema = tm.id and c.karta = k;
+  return jsonb_build_object(
+    'tema', jsonb_build_object('id', tm.id, 'nazev', tm.nazev, 'forum', tm.forum, 'forum_nazev', fo.nazev, 'vede_gm', fo.vede_gm,
+      'soukrome', fo.soukrome, 'zamceno', fo.zamceno, 'herni_datum', tm.herni_datum, 'stav', tm.stav, 'prilepene', tm.prilepene,
+      'ucastnici', tm.ucastnici, 'ceka_na', tm.ceka_na,
+      'ceka_jmena', (select coalesce(jsonb_agg(public.mm_forum_jmeno(e)), '[]'::jsonb) from unnest(tm.ceka_na) e),
+      'ceka_me', k = any (tm.ceka_na), 'ceka_od', tm.ceka_od, 'shrnuti', tm.shrnuti,
+      'stoji_dni', case when cardinality(tm.ceka_na) > 0 and tm.stav = 'otevrene' and tm.ceka_od is not null then floor(extract(epoch from now() - tm.ceka_od) / 86400)::int end,
+      'pocet', tm.pocet, 'posledni_id', tm.posledni_id, 'pripomenout_dni', tm.pripomenout_dni),
+    'prispevky', pr,
+    'starsi', exists (select 1 from public.forum_prispevky p where p.tema = tm.id and p.id < coalesce(mn, 0) and (p.pro is null or k = 'gm' or k = any (p.pro) or p.karta is not distinct from case when k = 'gm' then null else k end)),
+    'cteno', cte);
+end $$;
+
+-- hráč nebo vypravěč přidá příspěvek; po příspěvku v postavě se z „čeká se na“ odebere autor,
+-- ve fóru vedeném vypravěčem se po odpovědi všech čeká na vypravěče, vypravěč nastaví na koho (p_ceka)
+drop function if exists public.mm_forum_prispevek(bigint, text, boolean, jsonb, bigint, text, text[], text, text);
+drop function if exists public.mm_forum_prispevek(bigint, text, boolean, jsonb, bigint, text, text[], text[], text, text);
+drop function if exists public.mm_forum_prispevek(bigint, text, boolean, jsonb, bigint, text, text[], text[], text, text, jsonb, jsonb);
+create or replace function public.mm_forum_prispevek(p_tema bigint, p_t text, p_ooc boolean default false, p_hod jsonb default null,
+  p_odpoved bigint default null, p_jako text default null, p_ceka text[] default null, p_zminky text[] default null,
+  p_karta text default null, p_token text default null, p_vyzvy jsonb default null, p_npc jsonb default null,
+  p_pro text[] default null) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare
+  k text := public.mm_forum_kdo(p_karta, p_token); tm public.forum_temata; fo public.forum_fora; i bigint;
+  txt text := btrim(coalesce(p_t, '')); jak text := nullif(left(btrim(coalesce(p_jako, '')), 60), ''); novi text[]; kdo text[]; zm text[];
+begin
+  if k is null then raise exception 'píše jen přihlášený hráč nebo vypravěč' using errcode = '42501'; end if;
+  if char_length(txt) not between 1 and 8000 then raise exception 'prázdný nebo příliš dlouhý příspěvek'; end if;
+  select * into tm from public.forum_temata where id = p_tema for update;
+  if not found or not public.mm_forum_vidi(k, tm.ucastnici) then raise exception 'téma nenalezeno'; end if;
+  select * into fo from public.forum_fora where id = tm.forum;
+  if k <> 'gm' and tm.stav <> 'otevrene' then raise exception 'téma je uzavřené'; end if;
+  if k <> 'gm' and fo.zamceno then raise exception 'fórum je zamčené'; end if;
+  if p_hod is not null and (jsonb_typeof(p_hod) <> 'object' or octet_length(p_hod::text) > 6000) then raise exception 'neplatný hod'; end if;
+  if p_ceka is not null and not public.mm_forum_karty_ok(p_ceka) then raise exception 'neplatný seznam, na koho se čeká'; end if;
+  if p_zminky is not null and not public.mm_forum_karty_ok(p_zminky) then raise exception 'neplatné zmínky'; end if;
+  if p_odpoved is not null and not exists (select 1 from public.forum_prispevky where id = p_odpoved and tema = tm.id) then p_odpoved := null; end if;
+  -- výzvy k hodu a NPC jen od vypravěče
+  if k <> 'gm' then p_vyzvy := null; p_npc := null; end if;
+  if p_vyzvy is not null and (jsonb_typeof(p_vyzvy) <> 'array' or jsonb_array_length(p_vyzvy) > 8 or octet_length(p_vyzvy::text) > 3000
+      or exists (select 1 from jsonb_array_elements(p_vyzvy) v
+                 where jsonb_typeof(v) <> 'object' or coalesce(v ->> 'k', '') !~ '^[a-z0-9-]{1,40}$'
+                    or coalesce(v ->> 'co', '') !~ '^(dv|ov|za|in):[A-Za-z ]{0,30}$'
+                    or (v ? 'dc' and jsonb_typeof(v -> 'dc') <> 'null' and coalesce((v ->> 'dc')::numeric, 0) not between 1 and 40))) then
+    raise exception 'neplatná výzva k hodu';
+  end if;
+  if p_npc is not null and (jsonb_typeof(p_npc) <> 'object' or octet_length(p_npc::text) > 400
+      or (p_npc ? 'img' and coalesce(p_npc ->> 'img', '') !~ '^art/(bestiar|portrety)/[A-Za-z0-9_/-]+\.webp$')) then
+    raise exception 'neplatné NPC';
+  end if;
+  if p_pro is not null then
+    if not public.mm_forum_karty_ok(p_pro) then raise exception 'neplatný seznam, komu je příspěvek'; end if;
+    p_pro := array(select distinct e from unnest(p_pro) e where e <> 'gm' and e <> k);
+  end if;
+  insert into public.forum_prispevky (tema, karta, jako, ooc, t, hod, odpoved_na, vyzvy, npc, pro)
+    values (tm.id, case when k = 'gm' then null else k end, case when k = 'gm' then jak end, coalesce(p_ooc, false), txt, p_hod, p_odpoved,
+      case when jsonb_array_length(coalesce(p_vyzvy, '[]'::jsonb)) > 0 then p_vyzvy end, p_npc, p_pro)
+    returning id into i;
+  -- příspěvek jen pro někoho: téma se navenek nemění (počet, poslední příspěvek), upozornění dostanou jen ti, komu je určený
+  if p_pro is not null then
+    if k = 'gm' and p_ceka is not null then
+      update public.forum_temata set ceka_na = p_ceka,
+        ceka_od = case when p_ceka is distinct from tm.ceka_na then case when cardinality(p_ceka) > 0 then now() end else ceka_od end,
+        pripomenuto = case when p_ceka is distinct from tm.ceka_na then null else pripomenuto end
+      where id = tm.id;
+    elsif k <> 'gm' and not coalesce(p_ooc, false) and k = any (tm.ceka_na) then
+      update public.forum_temata set ceka_na = array_remove(ceka_na, k) || case when fo.vede_gm and cardinality(array_remove(ceka_na, k)) = 0 then array['gm'] else '{}'::text[] end,
+        ceka_od = now(), pripomenuto = null
+      where id = tm.id;
+    end if;
+    if cardinality(p_pro) > 0 or k <> 'gm' then
+      perform public.mm_push_posli(p_pro, k <> 'gm', 'Fórum: ' || left(tm.nazev, 60), 'Příspěvek jen pro tebe.', '#forum/t/' || tm.id);
+    end if;
+    return i;
+  end if;
+  kdo := case when coalesce(p_ooc, false) then tm.ceka_na else array_remove(tm.ceka_na, k) end;
+  if k = 'gm' and p_ceka is not null then kdo := p_ceka; end if;
+  if k <> 'gm' and not coalesce(p_ooc, false) and cardinality(kdo) = 0 and fo.vede_gm then kdo := array['gm']; end if;
+  -- zmíněná postava (@jméno) je na tahu; smí jen taková, kterou téma vidí a která existuje
+  zm := array(select z from unnest(coalesce(p_zminky, '{}')) z
+              where z <> k and z <> all (kdo) and exists (select 1 from public.karty kk where kk.id = z)
+                and (cardinality(tm.ucastnici) = 0 or z = any (tm.ucastnici)));
+  kdo := kdo || zm;
+  update public.forum_temata set pocet = pocet + 1, posledni_id = i, posledni_cas = now(),
+    posledni_karta = case when k = 'gm' then null else k end,
+    posledni_jako = case when k = 'gm' then coalesce(jak, 'Vypravěč') end,
+    ceka_na = kdo,
+    ceka_od = case when kdo is distinct from tm.ceka_na then case when cardinality(kdo) > 0 then now() end else ceka_od end,
+    pripomenuto = case when kdo is distinct from tm.ceka_na then null else pripomenuto end
+  where id = tm.id;
+  insert into public.forum_cteno (karta, tema, posledni) values (k, tm.id, i)
+    on conflict (karta, tema) do update set posledni = greatest(public.forum_cteno.posledni, excluded.posledni);
+  novi := array(select e from unnest(kdo) e where e <> k and e <> all (tm.ceka_na));
+  if cardinality(novi) > 0 then
+    perform public.mm_push_posli(array(select e from unnest(novi) e where e <> 'gm'), 'gm' = any (novi), 'Fórum: ' || left(tm.nazev, 60),
+      'Čeká se na tebe.', '#forum/t/' || tm.id);
+  end if;
+  return i;
+end $$;
+
+-- nové téma s prvním příspěvkem
+create or replace function public.mm_forum_tema_zaloz(p_forum text, p_nazev text, p_t text, p_ucastnici text[] default '{}',
+  p_ceka_na text[] default '{}', p_herni_datum text default null, p_karta text default null, p_token text default null) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare k text := public.mm_forum_kdo(p_karta, p_token); fo public.forum_fora; i bigint; uc text[] := coalesce(p_ucastnici, '{}'); nz text := btrim(coalesce(p_nazev, ''));
+begin
+  if k is null then raise exception 'téma zakládá jen přihlášený hráč nebo vypravěč' using errcode = '42501'; end if;
+  select * into fo from public.forum_fora where id = p_forum;
+  if not found or fo.druh <> 'forum' then raise exception 'fórum nenalezeno'; end if;
+  if k <> 'gm' and (fo.zamceno or fo.vede_gm) then raise exception 'v tomto fóru zakládá témata jen vypravěč' using errcode = '42501'; end if;
+  if char_length(nz) not between 1 and 120 then raise exception 'název tématu je prázdný nebo dlouhý'; end if;
+  if not public.mm_forum_karty_ok(uc) or not public.mm_forum_karty_ok(coalesce(p_ceka_na, '{}')) then raise exception 'neplatný seznam účastníků'; end if;
+  if fo.soukrome and cardinality(uc) = 0 then raise exception 'soukromé téma musí mít účastníky'; end if;
+  if k <> 'gm' and cardinality(uc) > 0 and not k = any (uc) then uc := uc || k; end if;
+  insert into public.forum_temata (forum, nazev, zalozil, herni_datum, ucastnici, ceka_na, ceka_od)
+    values (fo.id, nz, case when k = 'gm' then null else k end, nullif(left(btrim(coalesce(p_herni_datum, '')), 40), ''), uc, coalesce(p_ceka_na, '{}'),
+      case when cardinality(coalesce(p_ceka_na, '{}')) > 0 then now() end)
+    returning id into i;
+  perform public.mm_forum_prispevek(i, p_t, false, null, null, null, null, null, p_karta, p_token);
+  return i;
+end $$;
+
+-- hráč opraví svůj poslední příspěvek v otevřeném tématu, vypravěč jakýkoli; staré znění zůstává ve forum_verze
+create or replace function public.mm_forum_uprav(p_prispevek bigint, p_t text, p_karta text default null, p_token text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare k text := public.mm_forum_kdo(p_karta, p_token); pr public.forum_prispevky; tm public.forum_temata; txt text := btrim(coalesce(p_t, ''));
+begin
+  if k is null then raise exception 'upravuje jen přihlášený hráč nebo vypravěč' using errcode = '42501'; end if;
+  if char_length(txt) not between 1 and 8000 then raise exception 'prázdný nebo příliš dlouhý příspěvek'; end if;
+  select * into pr from public.forum_prispevky where id = p_prispevek for update;
+  if not found then raise exception 'příspěvek nenalezen'; end if;
+  select * into tm from public.forum_temata where id = pr.tema;
+  if not public.mm_forum_vidi(k, tm.ucastnici) then raise exception 'příspěvek nenalezen'; end if;
+  if k <> 'gm' and (pr.karta is distinct from k or pr.id <> tm.posledni_id or tm.stav <> 'otevrene') then
+    raise exception 'upravit jde jen svůj poslední příspěvek v otevřeném tématu' using errcode = '42501';
+  end if;
+  insert into public.forum_verze (prispevek, t) values (pr.id, pr.t);
+  update public.forum_prispevky set t = txt, upraveno = now() where id = pr.id;
+end $$;
+
+-- vypravěč skryje (nebo vrátí) příspěvek
+create or replace function public.mm_forum_skryj(p_prispevek bigint, p_skryto boolean default true) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.mm_je_gm() then raise exception 'jen pro vypravěče' using errcode = '42501'; end if;
+  update public.forum_prispevky set skryto = coalesce(p_skryto, true) where id = p_prispevek;
+end $$;
+
+-- vypravěč mění téma: nazev, herni_datum, stav, prilepene, ucastnici, ceka_na, pripomenout_dni, forum (přesun)
+create or replace function public.mm_forum_tema_nastav(p_tema bigint, p_n jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare n jsonb := coalesce(p_n, '{}'::jsonb);
+begin
+  if not public.mm_je_gm() then raise exception 'jen pro vypravěče' using errcode = '42501'; end if;
+  if jsonb_typeof(n) <> 'object' then raise exception 'neplatné nastavení'; end if;
+  if not exists (select 1 from public.forum_temata where id = p_tema) then raise exception 'téma nenalezeno'; end if;
+  if n ? 'nazev' then
+    if char_length(btrim(n ->> 'nazev')) not between 1 and 120 then raise exception 'neplatný název'; end if;
+    update public.forum_temata set nazev = btrim(n ->> 'nazev') where id = p_tema;
+  end if;
+  if n ? 'shrnuti' then update public.forum_temata set shrnuti = nullif(left(btrim(coalesce(n ->> 'shrnuti', '')), 2000), '') where id = p_tema; end if;
+  if n ? 'herni_datum' then update public.forum_temata set herni_datum = nullif(left(btrim(coalesce(n ->> 'herni_datum', '')), 40), '') where id = p_tema; end if;
+  if n ? 'stav' then
+    if n ->> 'stav' not in ('otevrene', 'uzavrene') then raise exception 'neplatný stav'; end if;
+    update public.forum_temata set stav = n ->> 'stav' where id = p_tema;
+  end if;
+  if n ? 'prilepene' then update public.forum_temata set prilepene = coalesce((n ->> 'prilepene')::boolean, false) where id = p_tema; end if;
+  if n ? 'ucastnici' then
+    if not public.mm_forum_karty_ok(array(select jsonb_array_elements_text(n -> 'ucastnici'))) then raise exception 'neplatný seznam účastníků'; end if;
+    update public.forum_temata set ucastnici = array(select jsonb_array_elements_text(n -> 'ucastnici')) where id = p_tema;
+  end if;
+  if n ? 'ceka_na' then
+    if not public.mm_forum_karty_ok(array(select jsonb_array_elements_text(n -> 'ceka_na'))) then raise exception 'neplatný seznam, na koho se čeká'; end if;
+    update public.forum_temata set ceka_na = array(select jsonb_array_elements_text(n -> 'ceka_na')),
+      ceka_od = case when cardinality(array(select jsonb_array_elements_text(n -> 'ceka_na'))) > 0 then now() end, pripomenuto = null where id = p_tema;
+  end if;
+  if n ? 'pripomenout_dni' then update public.forum_temata set pripomenout_dni = nullif(n ->> 'pripomenout_dni', '')::int where id = p_tema; end if;
+  if n ? 'forum' then
+    if not exists (select 1 from public.forum_fora where id = n ->> 'forum' and druh = 'forum') then raise exception 'fórum nenalezeno'; end if;
+    update public.forum_temata set forum = n ->> 'forum' where id = p_tema;
+  end if;
+end $$;
+
+-- hráč si označí téma jako přečtené po poslední načtený příspěvek
+create or replace function public.mm_forum_precteno(p_tema bigint, p_do bigint, p_karta text default null, p_token text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare k text := public.mm_forum_kdo(p_karta, p_token); tm public.forum_temata;
+begin
+  if k is null then raise exception 'fórum čte jen přihlášený hráč nebo vypravěč' using errcode = '42501'; end if;
+  select * into tm from public.forum_temata where id = p_tema;
+  if not found or not public.mm_forum_vidi(k, tm.ucastnici) then return; end if;
+  insert into public.forum_cteno (karta, tema, posledni) values (k, tm.id, least(coalesce(p_do, 0), coalesce(tm.posledni_id, 0)))
+    on conflict (karta, tema) do update set posledni = greatest(public.forum_cteno.posledni, excluded.posledni);
+end $$;
+
+-- vypravěč upravuje strukturu: jedna kategorie nebo jedno fórum (vytvoří nebo změní); smazat jde jen prázdné
+create or replace function public.mm_forum_fora_uloz(p_f jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare f jsonb := coalesce(p_f, '{}'::jsonb); d text := coalesce(f ->> 'druh', 'forum');
+begin
+  if not public.mm_je_gm() then raise exception 'jen pro vypravěče' using errcode = '42501'; end if;
+  if jsonb_typeof(f) <> 'object' or d not in ('kategorie', 'forum') then raise exception 'neplatné fórum'; end if;
+  insert into public.forum_fora (id, rodic, druh, nazev, popis, poradi, vede_gm, soukrome, zamceno)
+    values (f ->> 'id', nullif(f ->> 'rodic', ''), d, btrim(coalesce(f ->> 'nazev', '')), left(coalesce(f ->> 'popis', ''), 300),
+      coalesce((f ->> 'poradi')::int, 0), coalesce((f ->> 'vede_gm')::boolean, false), coalesce((f ->> 'soukrome')::boolean, false),
+      coalesce((f ->> 'zamceno')::boolean, false))
+  on conflict (id) do update set rodic = excluded.rodic, druh = excluded.druh, nazev = excluded.nazev, popis = excluded.popis,
+    poradi = excluded.poradi, vede_gm = excluded.vede_gm, soukrome = excluded.soukrome, zamceno = excluded.zamceno;
+end $$;
+create or replace function public.mm_forum_fora_smaz(p_id text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.mm_je_gm() then raise exception 'jen pro vypravěče' using errcode = '42501'; end if;
+  if exists (select 1 from public.forum_temata where forum = p_id) then raise exception 'fórum má témata, nejdřív je přesuň'; end if;
+  delete from public.forum_fora where id = p_id;
+end $$;
+
+-- puls: změna struktury, tématu nebo příspěvku (opravy a skrytí příspěvku také)
+do $$
+declare t text;
+begin
+  foreach t in array array['forum_fora', 'forum_temata', 'forum_prispevky'] loop
+    execute format('drop trigger if exists mm_puls on public.%I', t);
+    execute format('create trigger mm_puls after insert or update or delete on public.%I for each statement execute function public.mm_puls_tg(%L)', t, 'forum');
+  end loop;
+end $$;
+
+revoke all on function public.mm_forum_kdo(text, text), public.mm_forum_vidi(text, text[]), public.mm_forum_jmeno(text, text),
+  public.mm_forum_karty_ok(text[]) from public, anon, authenticated;
+revoke all on function public.mm_forum_strom(text, text), public.mm_forum_temata(text, text, text), public.mm_forum_tema(bigint, bigint, int, text, text),
+  public.mm_forum_prispevek(bigint, text, boolean, jsonb, bigint, text, text[], text[], text, text, jsonb, jsonb, text[]), public.mm_forum_tema_zaloz(text, text, text, text[], text[], text, text, text),
+  public.mm_forum_uprav(bigint, text, text, text), public.mm_forum_precteno(bigint, bigint, text, text) from public;
+grant execute on function public.mm_forum_strom(text, text), public.mm_forum_temata(text, text, text), public.mm_forum_tema(bigint, bigint, int, text, text),
+  public.mm_forum_prispevek(bigint, text, boolean, jsonb, bigint, text, text[], text[], text, text, jsonb, jsonb, text[]), public.mm_forum_tema_zaloz(text, text, text, text[], text[], text, text, text),
+  public.mm_forum_uprav(bigint, text, text, text), public.mm_forum_precteno(bigint, bigint, text, text) to anon, authenticated;
+revoke all on function public.mm_forum_skryj(bigint, boolean), public.mm_forum_tema_nastav(bigint, jsonb), public.mm_forum_fora_uloz(jsonb),
+  public.mm_forum_fora_smaz(text) from public, anon;
+grant execute on function public.mm_forum_skryj(bigint, boolean), public.mm_forum_tema_nastav(bigint, jsonb), public.mm_forum_fora_uloz(jsonb),
+  public.mm_forum_fora_smaz(text) to authenticated;
+
+-- hráč hodí na výzvu ve fóru: výsledek z karty se zapíše k výzvě (jednou), SO porovná databáze, vypravěč dostane upozornění
+create or replace function public.mm_forum_vyzva_odpoved(p_prispevek bigint, p_i int, p_hod jsonb, p_karta text default null, p_token text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare k text := public.mm_forum_kdo(p_karta, p_token); pr public.forum_prispevky; tm public.forum_temata; v jsonb; dc numeric; vy numeric; o jsonb;
+begin
+  if k is null or k = 'gm' then raise exception 'na výzvu hází hráč za svou postavu' using errcode = '42501'; end if;
+  select * into pr from public.forum_prispevky where id = p_prispevek for update;
+  if not found or pr.skryto then raise exception 'výzva nenalezena'; end if;
+  select * into tm from public.forum_temata where id = pr.tema;
+  if not public.mm_forum_vidi(k, tm.ucastnici) or tm.stav <> 'otevrene' then raise exception 'výzva nenalezena'; end if;
+  v := pr.vyzvy -> p_i;
+  if v is null or v ->> 'k' is distinct from k then raise exception 'tato výzva není pro tvou postavu' using errcode = '42501'; end if;
+  if pr.odpovedi ? p_i::text then raise exception 'na výzvu už se hodilo'; end if;
+  if jsonb_typeof(p_hod) <> 'object' or octet_length(p_hod::text) > 1000 or jsonb_typeof(p_hod -> 'vysl') <> 'number' then raise exception 'neplatný hod'; end if;
+  vy := (p_hod ->> 'vysl')::numeric;
+  dc := case when jsonb_typeof(v -> 'dc') = 'number' then (v ->> 'dc')::numeric end;
+  o := jsonb_build_object('vysl', vy, 'txt', left(coalesce(p_hod ->> 'txt', ''), 200), 'zavoj', p_hod -> 'zavoj', 'cas', now(),
+    'ok', case when dc is null then null else vy >= dc end);
+  update public.forum_prispevky set odpovedi = odpovedi || jsonb_build_object(p_i::text, o) where id = pr.id;
+  perform public.mm_push_posli('{}'::text[], true, 'Fórum: ' || left(tm.nazev, 60),
+    public.mm_forum_jmeno(k) || ' hodil na výzvu: ' || vy::text, '#forum/t/' || tm.id);
+  return o;
+end $$;
+revoke all on function public.mm_forum_vyzva_odpoved(bigint, int, jsonb, text, text) from public;
+grant execute on function public.mm_forum_vyzva_odpoved(bigint, int, jsonb, text, text) to anon, authenticated;
+revoke all on function public.mm_forum_vyzvy_pro(jsonb, jsonb, text), public.mm_forum_hod_pro(jsonb, text, text) from public, anon, authenticated;
+
+-- témata „moje“ (zakládal jsem je, psal jsem do nich nebo se čeká na mě) a těch, na která se čeká; vypravěč: čeká se na něj nebo je založil
+create or replace function public.mm_forum_moje(p_karta text default null, p_token text default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare k text := public.mm_forum_kdo(p_karta, p_token);
+begin
+  if k is null then raise exception 'fórum čte jen přihlášený hráč nebo vypravěč' using errcode = '42501'; end if;
+  return coalesce((
+    select jsonb_agg(q.r order by q.posledni_cas desc nulls last)
+    from (
+      select t.posledni_cas, public.mm_forum_radek(t, k, c.posledni) as r
+      from public.forum_temata t left join public.forum_cteno c on c.tema = t.id and c.karta = k
+      where public.mm_forum_vidi(k, t.ucastnici)
+        and (k = any (t.ceka_na) or t.zalozil is not distinct from case when k = 'gm' then null else k end
+             or exists (select 1 from public.forum_prispevky p where p.tema = t.id and p.karta is not distinct from case when k = 'gm' then null else k end))
+      order by t.posledni_cas desc nulls last limit 100
+    ) q
+  ), '[]'::jsonb);
+end $$;
+
+-- hledání v textu příspěvků viditelných tazateli (skryté vidí jen vypravěč)
+create or replace function public.mm_forum_hledej(p_q text, p_karta text default null, p_token text default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare k text := public.mm_forum_kdo(p_karta, p_token); q text := lower(btrim(coalesce(p_q, '')));
+begin
+  if k is null then raise exception 'fórum čte jen přihlášený hráč nebo vypravěč' using errcode = '42501'; end if;
+  if char_length(q) < 2 then return '[]'::jsonb; end if;
+  return coalesce((
+    select jsonb_agg(x.r order by x.cas desc)
+    from (
+      select p.cas, jsonb_build_object('tema', t.id, 'nazev', t.nazev, 'forum', t.forum, 'prispevek', p.id, 'jmeno', public.mm_forum_jmeno(p.karta, p.jako),
+        'cas', p.cas, 't', left(p.t, 220)) as r
+      from public.forum_prispevky p join public.forum_temata t on t.id = p.tema
+      where public.mm_forum_vidi(k, t.ucastnici) and (not p.skryto or k = 'gm') and (p.pro is null or k = 'gm' or k = any (p.pro) or p.karta is not distinct from case when k = 'gm' then null else k end)
+        and (position(q in lower(p.t)) > 0 or position(q in lower(t.nazev)) > 0)
+      order by p.cas desc limit 40
+    ) x
+  ), '[]'::jsonb);
+end $$;
+
+-- počty pro odznak u odkazu Fórum: na kolika tématech se čeká na mě a kolik je nepřečtených
+create or replace function public.mm_forum_pocet(p_karta text default null, p_token text default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare k text := public.mm_forum_kdo(p_karta, p_token);
+begin
+  if k is null then return jsonb_build_object('ceka', 0, 'nove', 0); end if;
+  return (
+    select jsonb_build_object(
+      'ceka', count(*) filter (where k = any (t.ceka_na) and t.stav = 'otevrene'),
+      'nove', count(*) filter (where t.posledni_id > coalesce(c.posledni, 0)))
+    from public.forum_temata t left join public.forum_cteno c on c.tema = t.id and c.karta = k
+    where public.mm_forum_vidi(k, t.ucastnici));
+end $$;
+
+-- vypravěč sloučí téma p_z do tématu p_do: příspěvky se přesunou (pořadí podle času), účastníci se sečtou, zdrojové téma zmizí
+create or replace function public.mm_forum_slouc(p_z bigint, p_do bigint) returns void
+language plpgsql security definer set search_path = public as $$
+declare a public.forum_temata; b public.forum_temata; pos public.forum_prispevky;
+begin
+  if not public.mm_je_gm() then raise exception 'jen pro vypravěče' using errcode = '42501'; end if;
+  if p_z = p_do then raise exception 'téma nejde sloučit samo se sebou'; end if;
+  select * into a from public.forum_temata where id = p_z for update;
+  select * into b from public.forum_temata where id = p_do for update;
+  if a.id is null or b.id is null then raise exception 'téma nenalezeno'; end if;
+  update public.forum_prispevky set tema = b.id where tema = a.id;
+  select * into pos from public.forum_prispevky where tema = b.id order by id desc limit 1;
+  update public.forum_temata set
+    pocet = (select count(*) from public.forum_prispevky where tema = b.id),
+    posledni_id = pos.id, posledni_cas = pos.cas, posledni_karta = pos.karta, posledni_jako = pos.jako,
+    ucastnici = case when cardinality(ucastnici) = 0 or cardinality(a.ucastnici) = 0 then '{}'::text[]
+                     else array(select distinct e from unnest(ucastnici || a.ucastnici) e) end,
+    ceka_na = array(select distinct e from unnest(ceka_na || a.ceka_na) e),
+    ceka_od = coalesce(least(ceka_od, a.ceka_od), ceka_od, a.ceka_od)
+  where id = b.id;
+  delete from public.forum_temata where id = a.id;
+end $$;
+
+-- vypravěč přeskočí postavu, na kterou se čeká: zmizí z „čeká se na“ a do tématu přibude poznámka mimo hru
+create or replace function public.mm_forum_preskoc(p_tema bigint, p_koho text) returns void
+language plpgsql security definer set search_path = public as $$
+declare tm public.forum_temata; i bigint;
+begin
+  if not public.mm_je_gm() then raise exception 'jen pro vypravěče' using errcode = '42501'; end if;
+  select * into tm from public.forum_temata where id = p_tema for update;
+  if not found or p_koho <> all (tm.ceka_na) then raise exception 'na tuto postavu se nečeká'; end if;
+  insert into public.forum_prispevky (tema, karta, jako, ooc, t)
+    values (tm.id, null, 'Vypravěč', true, 'Tah postavy ' || public.mm_forum_jmeno(p_koho) || ' se přeskakuje, děj pokračuje bez ní.') returning id into i;
+  update public.forum_temata set ceka_na = array_remove(ceka_na, p_koho), pocet = pocet + 1, posledni_id = i, posledni_cas = now(),
+    posledni_karta = null, posledni_jako = 'Vypravěč',
+    ceka_od = case when cardinality(array_remove(ceka_na, p_koho)) > 0 then now() end, pripomenuto = null
+  where id = tm.id;
+end $$;
+
+-- připomínka: témata, na která se čeká déle než pripomenout_dni (výchozí 3), pošlou čekajícím upozornění, nejvýš jednou za tu dobu;
+-- volá ji denní workflow (supabase-budicek.yml); vypravěč dostane upozornění, že téma stojí
+create or replace function public.mm_forum_pripomen() returns int
+language plpgsql security definer set search_path = public as $$
+declare t public.forum_temata; n int := 0; dni int;
+begin
+  for t in select * from public.forum_temata x where x.stav = 'otevrene' and cardinality(x.ceka_na) > 0
+      and coalesce(x.ceka_od, x.zalozeno) < now() - make_interval(days => coalesce(x.pripomenout_dni, 3))
+      and (x.pripomenuto is null or x.pripomenuto < now() - make_interval(days => coalesce(x.pripomenout_dni, 3)))
+  loop
+    dni := floor(extract(epoch from now() - coalesce(t.ceka_od, t.zalozeno)) / 86400)::int;
+    perform public.mm_push_posli(array(select e from unnest(t.ceka_na) e where e <> 'gm'), 'gm' = any (t.ceka_na), 'Fórum: ' || left(t.nazev, 60),
+      'Čeká se na tebe už ' || dni || ' dní.', '#forum/t/' || t.id);
+    if 'gm' <> all (t.ceka_na) then
+      perform public.mm_push_posli('{}'::text[], true, 'Fórum: téma stojí', left(t.nazev, 60) || ' – čeká se už ' || dni || ' dní.', '#forum/t/' || t.id);
+    end if;
+    update public.forum_temata set pripomenuto = now() where id = t.id;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+revoke all on function public.mm_forum_radek(public.forum_temata, text, bigint) from public, anon, authenticated;
+revoke all on function public.mm_forum_moje(text, text), public.mm_forum_hledej(text, text, text), public.mm_forum_pocet(text, text), public.mm_forum_pripomen() from public;
+grant execute on function public.mm_forum_moje(text, text), public.mm_forum_hledej(text, text, text), public.mm_forum_pocet(text, text), public.mm_forum_pripomen() to anon, authenticated;
+revoke all on function public.mm_forum_slouc(bigint, bigint), public.mm_forum_preskoc(bigint, text) from public, anon;
+grant execute on function public.mm_forum_slouc(bigint, bigint), public.mm_forum_preskoc(bigint, text) to authenticated;
+
+-- výchozí stavba fóra; vypravěč ji pak mění (mm_forum_fora_uloz), proto jen `do nothing`
+insert into public.forum_fora (id, rodic, druh, nazev, popis, poradi, vede_gm, soukrome, zamceno) values
+  ('oznameni', null, 'kategorie', 'Oznámení', '', 10, false, false, false),
+  ('pravidla', 'oznameni', 'forum', 'Pravidla a návody', 'Domácí pravidla Artikulí, jak psát příspěvky a jak házet kostkami.', 11, true, false, false),
+  ('kalendar', 'oznameni', 'forum', 'Kalendář sezení', 'Termíny sezení a domluva, kdo kdy může.', 12, true, false, false),
+  ('postavy', null, 'kategorie', 'Postavy', '', 20, false, false, false),
+  ('pribehy', 'postavy', 'forum', 'Příběhy postav', 'Každá postava má vlastní téma: minulost, vztahy a deník.', 21, false, false, false),
+  ('volna-hra', null, 'kategorie', 'Volná hra', 'Pomalu běžící hra mezi sezeními. Bez vypravěče, píše, kdo má čas.', 30, false, false, false),
+  ('praha', 'volna-hra', 'forum', 'Praha', 'Staré Město, Nové Město a Malá Strana: setkání postav mezi sebou.', 31, false, false, false),
+  ('praha-hospody', 'praha', 'forum', 'Hospody a trhy', '', 32, false, false, false),
+  ('praha-domy', 'praha', 'forum', 'Domy', '', 33, false, false, false),
+  ('kutna-hora', 'volna-hra', 'forum', 'Kutná Hora', 'Hornické město a stříbro.', 34, false, false, false),
+  ('cesty', 'volna-hra', 'forum', 'Cesty a downtime', 'Cestování, obchod, intriky a kontakty mezi sezeními.', 35, false, false, false),
+  ('questy', null, 'kategorie', 'Questy', 'Vede vypravěč. Každý quest má vlastní téma, účastníky a tempo.', 40, false, false, false),
+  ('aktivni-questy', 'questy', 'forum', 'Aktivní questy', 'Rozběhnuté questy družiny.', 41, true, false, false),
+  ('soukrome-sceny', 'questy', 'forum', 'Soukromé scény', 'Šepot mezi tvou postavou a vypravěčem. Téma vidí jen jeho účastníci.', 42, true, true, false),
+  ('dokoncene-questy', 'questy', 'forum', 'Dokončené questy', 'Uzavřené questy a záznamy sezení.', 43, true, false, true),
+  ('komunita', null, 'kategorie', 'Komunita', '', 50, false, false, false),
+  ('mimo-hru', 'komunita', 'forum', 'Mimo hru', 'Domluva, otázky k pravidlům a dojmy ze sezení.', 51, false, false, false)
+on conflict (id) do nothing;
 
 -- ▼ Doplňte svůj e‑mail (účet založený v Authentication → Users) a spusťte:
 -- insert into public.gm (user_id) select id from auth.users where email = 'VAS@EMAIL.CZ' on conflict do nothing;

@@ -179,6 +179,8 @@ function kartyPrekresli() {
     });
   if (curView === "boj") bojPrekresli();
   if (curView === "hra") mmPozdeji("hra", hraPrekresli);
+  /* karta postavy otevřená ve Fóru (24b) */
+  if (curView === "forum" && typeof forumKartaPrekresli === "function") mmPozdeji("forum-karta", forumKartaPrekresli);
 }
 /* vyčerpání (D&D 2024): každá úroveň −2 ke všem hodům d20 */
 const kVycerp = K => +(kartaStav(K.id).vycerp || 0);
@@ -288,6 +290,8 @@ function kHodHlas(t) {
 }
 async function kHodZapis(H) {
   const zaz = Object.assign({id: Date.now(), cas: new Date().toISOString()}, H);
+  /* hod z karty při psaní příspěvku ve Fóru se přiloží k odpovědi (24b) */
+  if (curView === "forum" && typeof forumHodZachyt === "function") forumHodZachyt(H);
   HODY.unshift(zaz);
   kartyPrekresli();
   try {
@@ -439,6 +443,17 @@ async function kartaSeslat(K, sp, chce) {
   }
   const q = sp.st > 0 || sp.pz ? L[0] : null,
     U = Object.assign({}, kartaStav(K.id).zdr || {});
+  /* D&D 2024: v jednom tahu jen jeden slot kouzla (Vojta 2026-10-31) – na telefonu hráče v běžícím boji */
+  {
+    const jeSlot = q && /^slot[1-9]p?$/.test(q.k || ""),
+      hJa = BOJ.s && bojBezi(BOJ.s) && (BOJ.s.hraci || []).find(x => bojKartaH(x) === K && x.n === bojJa.get());
+    if (jeSlot && hJa) {
+      const P = bojBpt(BOJ.s);
+      if (tahSlotPouzit(P)) mmHlasG(`${K.n}: slot kouzla už v tomto tahu padl – podle pravidel jen jeden za tah (vypravěč to vidí).`, 4500);
+      tahSlotZapis(P);
+      bojTahSync();
+    }
+  }
   if (q && q.lab != null && sp.pz.sv) {
     const S = kartaStav(K.id),
       inv = [...(S.inv || K.vybaveni || [])].map(y => Object.assign({}, y)),
@@ -736,7 +751,7 @@ document.addEventListener("change", async e => {
   }
 });
 document.addEventListener("click", async e => {
-  const v = e.target.closest && e.target.closest("#kartyview,#bojpult,.hrapri,.bjapanel,.bhkb");
+  const v = e.target.closest && e.target.closest("#kartyview,#bojpult,.hrapri,.bjapanel,.bhkb,.fokarta");
   if (!v) return;
   const T = s => e.target.closest(s),
     id = decodeURIComponent(location.hash.split("/")[1] || ""),
@@ -1093,9 +1108,9 @@ function bojPCZmena(hid, fn, hlas) {
 
 if (window.MMDB)
   kartyNacti().then(ch => {
-    if (ch && curView === "boj") renderBoj();
+    if (ch && curView === "boj" && typeof renderBoj === "function") renderBoj();
     /* hráč: karty dorazily po prvním dotazu na zprávy a výzvy – ten bez jeho karty nic nenačetl */
-    if (!GMV && HRAP && jaK()) hraPoll(true);
+    if (!GMV && typeof HRAP !== "undefined" && HRAP && jaK()) hraPoll(true);
   });
 setTimeout(() => {
   try {

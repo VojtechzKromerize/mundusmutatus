@@ -172,6 +172,10 @@ const BSPSTCZ = [
   [/\bomráčen/i, "omráčen"],
   [/\bv bezvědomí|\bbezvědom/i, "v bezvědomí"],
 ];
+/* opakovaná záchrana na konci tahu: „na konci každého tahu … opakuje“, „Na konci svých tahů … opakuje“, „Koncem svých tahů opakuje“,
+   „Na konci tahu bez výhledu na tebe nový WIS záchranný hod“ (Fear), „si hází další … záchranný hod“ (2026-10-31) */
+const BSPOP =
+  /(?:na konci|koncem)\s+(?:každého\s+)?(?:svého\s+|svých\s+)?tah\w*[^.]{0,120}(?:opakuje|zopakuje|nový\s+\w+\s+záchrann|další\s+\w*\s*záchrann|záchranný hod pro ukončení)|(?:opakuje|zopakuje)[^.]{0,40}(?:na konci|koncem)\s+(?:každého\s+)?(?:svého\s+|svých\s+)?tah|ukončí\s+(?:svůj\s+)?tah[^.]{0,90}záchrann/i;
 function bojSpStav(cim) {
   if (typeof kSp !== "function" || !KSPD) return null;
   const nm = String(cim || "")
@@ -208,23 +212,31 @@ function bojSpStav(cim) {
   return {
     n: d.en || nm,
     st,
-    op: /na konci každého (?:svého )?tahu[^.]{0,90}(?:opakuje|zopakuje)|(?:opakuje|zopakuje)[^.]{0,40}na konci každého (?:svého )?tahu/i.test(t),
+    op: BSPOP.test(t),
+    /* „slepá nebo hluchá dle volby“ (Blindness/Deafness): platí jen první stav, druhý přepne vypravěč */
+    volba: st.length > 1 && /\bnebo\b[^.]{0,30}(?:dle|podle)\s+(?:tvé\s+|své\s+)?volby/i.test(t),
     k: h ? Math.max(1, Math.round(h * 600)) : 1,
     kon: !!d.ko,
   };
 }
 function bojSpStavDej(s, n, S, u) {
+  /* sesilatel soustředěného kouzla je zdrojem vždy (2026-10-31): soustředění z karty přichází jiným zápisem a mohlo by dorazit
+     později – bojAcSync dá účinku čas do konce tahu, kdy vznikl */
   const h = (s.hraci || []).find(x => x.id === u.h),
-    kon = S.kon && h && (h.stav || []).includes("soustředí");
+    kon = S.kon && !!h,
+    ST = S.volba ? S.st.slice(0, 1) : S.st;
   (n.ef || []).filter(e => e.n === S.n).forEach(e => bojEfDel(n, e));
-  S.st.forEach(st => {
+  ST.forEach(st => {
     const ef = {n: S.n, kdy: "kola", k: S.k, kolo: s.kolo || 1, tah: s.tah || 0, st};
     if (S.op && u.plos) ef.op = {ab: u.plos.ab, dc: u.plos.dc};
     if (kon) ef.src = u.h;
     if (!(n.stav || []).includes(st)) n.stav = [...(n.stav || []), st];
     (n.ef = n.ef || []).push(ef);
   });
-  bojMsg(n.id, `${S.n}: ${S.st.join(", ")}${S.op ? ` – na konci tahu záchrana ${u.plos.ab} SO ${u.plos.dc}` : ""}.`);
+  bojMsg(
+    n.id,
+    `${S.n}: ${ST.join(", ")}${S.volba ? ` (dle volby – ${S.st[1]} přepni ručně)` : ""}${S.op && u.plos ? ` – na konci tahu záchrana ${u.plos.ab} SO ${u.plos.dc}` : ""}.`,
+  );
 }
 function bojEfDel(n, e) {
   n.ef = (n.ef || []).filter(x => x !== e);
@@ -375,6 +387,8 @@ function bojZacatekTahu(s, id) {
     return;
   }
   if (!BTICHO) BTMSG[id] = [];
+  /* veřejný záznam začátku tahu (2026-10-31): krvácení, hoření a regenerace bez životů nepřítele; podrobnosti do záznamu vypravěče */
+  const BTZAZ = [];
   const E = bojEff(n),
     kolo = s.kolo || 1;
   {
@@ -388,6 +402,7 @@ function bojZacatekTahu(s, id) {
       bojHp.set(hp);
       bojHpZmena(id, 0, old, old - kv.d);
       bojMsg(id, `${kv.txt} → −${kv.d} HP (${old - kv.d}).`);
+      BTZAZ.push(["Krvácení", kv.txt]);
     }
   }
   (n.ef || []).slice().forEach(e => {
@@ -415,6 +430,7 @@ function bojZacatekTahu(s, id) {
           id,
           `${e.n}: ${k ? k.x + " = " : ""}${v} ${BZRT[e.t] || e.t || ""}${r.pozn.length ? " → " + r.pozn.join(", ") : ""} → −${r.x} HP (${old - r.x}).`,
         );
+        BTZAZ.push([e.n, `${v} ${BZRT[e.t] || e.t || ""} zranění`.trim()]);
       }
     }
     if (e.kdy === "kola") {
@@ -437,30 +453,36 @@ function bojZacatekTahu(s, id) {
       }
     });
     BRCH[id] = R;
-    const rg = bojRegen(E.p);
+    const RG = bojRegenInfo(E.p),
+      rg = RG ? RG.hp : 0;
     if (rg && E.hp.length) {
       const hp = bojHp.get(),
         a = hp[id] || [],
         cur = a[0] != null ? a[0] : E.hp[0].max,
-        D = BDMG[id];
-      if (D && D.k >= kolo - 1 && D.t.some(x => x === "Fire" || x === "Radiant"))
+        D = BDMG[id],
+        stop = D && D.k >= kolo - 1 ? D.t.filter(x => RG.typy.includes(x)) : [];
+      if (stop.length) {
         bojMsg(
           id,
-          `Regenerace: v předchozím kole utrpěl ${D.t
-            .filter(x => x === "Fire" || x === "Radiant")
-            .map(x => BZRT[x])
-            .join(" a ")} zranění – neregeneruje.${cur <= 0 ? " Je na 0 HP: je zničen." : ""}`,
+          `Regenerace: v předchozím kole utrpěl ${stop.map(x => BZRT[x] || x).join(" a ")} zranění – neregeneruje.${cur <= 0 ? " Je na 0 HP: je zničen." : ""}`,
         );
+        BTZAZ.push(["Regenerace", "nefunguje"]);
+      } else if (RG.min1 && cur <= 0) bojMsg(id, "Regenerace: na 0 HP nefunguje.");
       else if (cur < E.hp[0].max) {
         const nv = Math.min(E.hp[0].max, cur + rg);
         a[0] = nv;
         hp[id] = a;
         bojHp.set(hp);
         bojMsg(id, `Regenerace: +${nv - cur} HP (${nv}/${E.hp[0].max}).`);
+        BTZAZ.push(["Regenerace", "rány se zacelují"]);
       }
     }
   }
   if (BTICHO) return;
+  if (BTMSG[id].length) {
+    bojLog(id, {n: "Začátek tahu", ci: id, zt: BTMSG[id].join(" ")}, n.n);
+    BTZAZ.forEach(([co, v]) => bojZaz({a: n.n, ai: id, cim: co, v: String(v).slice(0, 80)}));
+  }
   if (BTMSG[id].length) mmHlasG(`${n.n} na tahu: ${BTMSG[id].join(" ")}`, 6000);
   else delete BTMSG[id];
 }
@@ -1486,6 +1508,17 @@ async function bojHracAkce(id, fn, msg) {
     if (naKarte && (k === "stav" || k === "ds")) return;
     if (JSON.stringify(h[k] ?? null) !== JSON.stringify(h0[k] ?? null)) ch.push([k, h[k] ?? null]);
   });
+  /* reakce, připravená akce a zbraně jdou do boje i u postavy s kartou (2026-10-31: dřív se u ní reakce uložila jen v telefonu
+     a další načtení boje ji smazalo) */
+  const rd0 = (s.ready || {})[id] || null,
+    rd1 = (z.ready || {})[id] || null;
+  if (rd0 !== rd1) ch.push(["ready", rd1]);
+  const rk0 = !!(s.reak || {})[id],
+    rk1 = !!(z.reak || {})[id];
+  if (rk0 !== rk1) ch.push(["reak", rk1]);
+  const zb0 = JSON.stringify((s.zbrane || {})[h0.n] || null),
+    zb1 = (z.zbrane || {})[h.n] || null;
+  if (zb0 !== JSON.stringify(zb1)) ch.push(["zbrane", zb1 && zb1.length ? zb1 : null]);
   /* stavy a hody proti smrti postavy s kartou jdou na kartu */
   if (naKarte) {
     bojPcOdvod({hraci: [h]});
@@ -1497,15 +1530,6 @@ async function bojHracAkce(id, fn, msg) {
       return;
     }
   }
-  const rd0 = (s.ready || {})[id] || null,
-    rd1 = (z.ready || {})[id] || null;
-  if (rd0 !== rd1) ch.push(["ready", rd1]);
-  const rk0 = !!(s.reak || {})[id],
-    rk1 = !!(z.reak || {})[id];
-  if (rk0 !== rk1) ch.push(["reak", rk1]);
-  const zb0 = JSON.stringify((s.zbrane || {})[h0.n] || null),
-    zb1 = (z.zbrane || {})[h.n] || null;
-  if (zb0 !== JSON.stringify(zb1)) ch.push(["zbrane", zb1 && zb1.length ? zb1 : null]);
   if (!ch.length) return;
   BOJ.s = z;
   renderBoj();

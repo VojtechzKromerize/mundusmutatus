@@ -448,7 +448,7 @@ function bdmVecList(K, i) {
     ? ""
     : `<div class="kvsek"><h4 class="bdmgh">Předat</h4><p class="bdmrow">${x.q > 1 ? `<input type="number" data-kvpq min="1" max="${x.q}" value="1" inputmode="numeric" aria-label="Kolik kusů" style="width:4.2em">` : ""}
       ${komu.length && window.MMDB ? `<select data-kvkomu aria-label="Komu"><option value="">— komu —</option>${komu.map(k => `<option value="${besc(k.id)}">${besc(k.n)}</option>`).join("")}</select><button type="button" class="bdmbtn" data-kvdar="${i}">Dát</button>` : ""}
-      ${window.MMDB && (GMV || KZAM.has(K.id)) ? `<button type="button" class="bdmbtn ghost" data-kvpokl="${i}" ${btip("Uloží věc do pokladny družiny – vezme si ji kdokoli z družiny na stránce Hra")}>Do pokladny družiny</button>` : ""}</p></div>`;
+      ${window.MMDB && (GMV || KZAM.has(K.id)) ? `<button type="button" class="bdmbtn ghost" data-kvpokl="${i}" ${btip("Uloží věc do pokladny družiny – vezme si ji kdokoli z družiny na stránce Hra")}>Do pokladny družiny</button>` : ""}</p></div>${obchVykupHtml(K, x)}`;
   const upr = `<div class="kvsek"><h4 class="bdmgh">Upravit</h4>
     <label class="kvlab">Název <input data-kvnaz="${i}" value="${besc(x.n)}" maxlength="80"></label>
     <label class="kvlab">Poznámka <textarea data-kvpozn="${i}" rows="2" maxlength="300" placeholder="odkud je, co dělá, komu patří…">${besc(x.pozn || "")}</textarea></label>
@@ -1098,7 +1098,7 @@ const KPENVYKL = `<details class="bdmbez kpenvykl"><summary>Jak fungují peníze
 function bdmPenList(K) {
   const pen = kPenKarta(K),
     ro = !kMuze(K);
-  if (ro) return ["Peníze", `<p class="kvpen">${kPenHtml(pen)}</p>${KPENVYKL}`];
+  if (ro) return ["Peníze", `<p class="kvpen">${kPenHtml(pen)}</p>${obchHracHtml(K)}${KPENVYKL}`];
   return [
     "Peníze",
     `<p class="kvpen">${kPenHtml(pen)}</p>
@@ -1109,7 +1109,7 @@ function bdmPenList(K) {
       .join("")}</select>
       <button class="bdmbtn" name="a" value="z" ${btip("Odečte částku; když nemáš přesné mince, rozmění větší")}>Zaplatit</button><button class="bdmbtn" name="a" value="p">Přijmout</button>
       ${window.MMDB && MMDB.pokladna && (GMV || KZAM.has(K.id)) ? `<button class="bdmbtn ghost" name="a" value="dp" ${btip("Vloží částku do pokladny družiny")}>Do pokladny</button><button class="bdmbtn ghost" name="a" value="zp" ${btip("Vybere částku z pokladny družiny")}>Z pokladny</button>` : ""}</form>
-    ${KPENVYKL}<details class="bdmbez"><summary>Mince jednotlivě a směna</summary><div class="kpen">${kMinceNab(pen)
+    ${obchHracHtml(K)}${KPENVYKL}<details class="bdmbez"><summary>Mince jednotlivě a směna</summary><div class="kpen">${kMinceNab(pen)
       .map(
         k =>
           `<label>${KMINCJM[k] ? kMinceIk("mince-" + k.toLowerCase()) : ""}${KMINCZK[k]} <input type="number" min="0" max="9999999" data-kpen="${k}" value="${+pen[k] || 0}"></label>`,

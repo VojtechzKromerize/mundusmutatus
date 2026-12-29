@@ -36,6 +36,24 @@ function placeLink(name) {
   }
   return name;
 }
+/* postavy nahrané hráči, které nemají vlastní záznam v obsahu družiny (zkušební karty ne); null = ještě nenačteno */
+let DRUZ_KARTY = null;
+function druzinaZKaret(party, radky) {
+  const zname = new Set(party.map(p => p.n.trim().toLowerCase()));
+  return (radky || []).filter(r => r.n && String(r.test) !== "true" && !zname.has(r.n.trim().toLowerCase()));
+}
+function druzinaNacti() {
+  if (DRUZ_KARTY || !window.MMDB || !window.MMDB.druzina) return;
+  DRUZ_KARTY = [];
+  window.MMDB.druzina()
+    .then(r => {
+      DRUZ_KARTY = r || [];
+      if (curView === "druzina") renderDruzina(decodeURIComponent(location.hash.split("/")[1] || ""));
+    })
+    .catch(() => {
+      DRUZ_KARTY = null;
+    });
+}
 function renderDruzina(b) {
   const L = document.getElementById("druzinalist"),
     D = document.getElementById("druzinadet"),
@@ -43,13 +61,24 @@ function renderDruzina(b) {
   L.hidden = !!p;
   D.hidden = !p;
   if (!p) {
-    const slots = Math.max(0, PARTY_SLOTS - PARTY.length);
-    L.innerHTML = `<p class="intro">Družina, která 3. března léta Páně 1458 vyráží z Prahy. Postavy se teprve chystají na cestu – jakmile budou hotové, objeví se tu jejich portréty, vyznání, Ctnosti a Neřesti, stav Svědomí, původ a vazby na rody Koruny.</p>
-     <div class="party">${PARTY.map(p => `<a class="pchar" href="#druzina/${p.id}">${pPort(p)}<b>${p.n}</b><span>${p.epi || ""}</span><small>${p.cls || ""}</small>${pFaith(p.faith)}${pozBadge(p)}${p.sv != null ? `<span class="psv psv${p.sv <= 0 ? 0 : p.sv <= 3 ? 1 : p.sv <= 7 ? 2 : 3}">${SVST(p.sv)} · ${p.sv}</span>` : ""}${(p.ctn || []).length || (p.ner || []).length ? `<span class="pcn">${(p.ctn || []).map(c => `<i class="ctn">${c}</i>`).join("")}${(p.ner || []).map(c => `<i class="ner">${c}</i>`).join("")}</span>` : ""}${p.hrac ? `<small class="phr">hraje ${p.hrac}</small>` : ""}</a>`).join("")}${Array.from(
+    druzinaNacti();
+    const zk = druzinaZKaret(PARTY, DRUZ_KARTY),
+      slots = Math.max(0, PARTY_SLOTS - PARTY.length - zk.length),
+      karty = zk
+        .map(
+          r =>
+            `<div class="pchar">${pPort({n: besc(r.n), img: r.img ? besc(r.img) : ""})}<b>${besc(r.n)}</b><small>${besc([r.druh, r.povolani].filter(Boolean).join(" · "))}</small></div>`,
+        )
+        .join("");
+    L.innerHTML = `<p class="intro">Družina, která 3. března léta Páně 1458 vyráží z Prahy.${PARTY.length || zk.length ? "" : " Postavy se teprve chystají na cestu."}</p>
+     <div class="party">${PARTY.map(p => `<a class="pchar" href="#druzina/${p.id}">${pPort(p)}<b>${p.n}</b><span>${p.epi || ""}</span><small>${p.cls || ""}</small>${pFaith(p.faith)}${pozBadge(p)}${p.sv != null ? `<span class="psv psv${p.sv <= 0 ? 0 : p.sv <= 3 ? 1 : p.sv <= 7 ? 2 : 3}">${SVST(p.sv)} · ${p.sv}</span>` : ""}${(p.ctn || []).length || (p.ner || []).length ? `<span class="pcn">${(p.ctn || []).map(c => `<i class="ctn">${c}</i>`).join("")}${(p.ner || []).map(c => `<i class="ner">${c}</i>`).join("")}</span>` : ""}${p.hrac ? `<small class="phr">hraje ${p.hrac}</small>` : ""}</a>`).join("")}${karty}${Array.from(
        {length: slots},
        () =>
          `<div class="pchar pslot"><span class="pport ini" aria-hidden="true">?</span><b>Volné místo</b><span>Postava se teprve chystá na cestu.</span></div>`,
-     ).join("")}</div>`;
+     ).join("")}</div>${(() => {
+       const p = povSeznamHtml(false);
+       return p ? `<section class="povsec"><h3>Pověst družiny <a class="pmore" href="#desky">rody →</a></h3>${p}</section>` : "";
+     })()}`;
     return;
   }
   D.innerHTML = `<nav class="crumbs"><a href="#druzina">Družina</a> › <b>${p.n}</b></nav>
@@ -203,9 +232,22 @@ function renderKronika(b, c) {
    ${zPodpis(z)}
    <button type="button" class="gbtn" data-partymap="${z.id}">Ukázat cestu na mapě</button>${z.place === "Praha" || (z.praha || []).length ? ` <a class="gbtn ghost" href="#praha${(z.praha || []).length ? "/" + z.praha[0] : ""}">Plán Prahy</a>` : ""}
    ${stopaOd() && stopaOd().z === z.id ? `<p class="rsmall">Odtud začíná stopa družiny na mapě.</p>` : ""}${GMV ? `<p class="stopagm"><button type="button" class="gbtn ghost" data-stopaod="${z.id}" title="Na mapě se stopa začne kreslit od místa, kde tento zápis končí; starší zápisy v Kronice zůstanou">Začít stopu na mapě tímto zápisem</button></p>` : ""}
+   ${GMV ? `<p class="stopagm"><button type="button" class="gbtn ghost" data-zapisfor="${z.id}" title="Založí ve Fóru v Dokončených questech téma s textem tohoto zápisu">Přenést do fóra (Dokončené questy)</button></p>` : ""}
    <nav class="apn">${pv ? `<a href="#kronika/${pv.id}" rel="prev"><small>Předchozí</small>${pv.title}</a>` : "<span></span>"}${nx ? `<a href="#kronika/${nx.id}" rel="next"><small>Další</small>${nx.title}</a>` : "<span></span>"}</nav>`;
   autolink(box.querySelector(".ztext"), "");
 }
+/* zápis z Kroniky do Fóra (vypravěč): fórum je v líně načítané části skriptu */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-zapisfor]");
+  if (!b) return;
+  b.disabled = true;
+  mmLina("hra")
+    .then(() => (typeof forumZapis === "function" ? forumZapis(b.dataset.zapisfor) : null))
+    .catch(err => mmHlasG(String((err && err.message) || err), 6000))
+    .finally(() => {
+      b.disabled = false;
+    });
+});
 /* ===== Stopa družiny na mapě (2026-10-28, Vojta): úseky po cestách se šipkami, starší slábnou, zastávky s datem, „Družina je tady“;
    počátek stopy (HRA.stopaOd) nastavuje vypravěč, kolik stopy ukázat si volí každý divák (výpočet v 07s-stopa.js) ===== */
 let STOPAP = null;
@@ -589,6 +631,8 @@ function drawParty(svg, s, k) {
 
 /* ---------- Kalendář tažení (juliánský kalendář) ---------- */
 const MES = ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince"];
+/* zkratky do kalendária – oříznutí na tři písmena by dalo červnu i červenci „čer“ */
+const MESKR = ["led", "úno", "bře", "dub", "kvě", "čvn", "čvc", "srp", "zář", "říj", "lis", "pro"];
 const DNY = ["neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"];
 const jdn = (y, m, d) => {
   const a = Math.floor((14 - m) / 12),
@@ -1227,7 +1271,7 @@ function renderKal() {
   document.getElementById("uvlet").innerHTML = L.map(dt => `<dt>${dt.textContent}</dt><dd>${dt.nextElementSibling.innerHTML}</dd>`).join("");
   autolink(document.getElementById("uvlet"), "");
   const html = `<div class="kalhead"><span class="kalt">Kalendárium</span><span class="lbl">svátky a Hodiny Pravdy</span></div>
-   <ul class="kallist">${up.map(f => `<li class="${f.hp ? "hp" : f.info ? "inf" : ""}"><span class="kd">${(([y, m, d]) => `${d}<small>${MES[m - 1].slice(0, 3)}</small>`)(fromJdn(f.j))}</span><span class="kn">${f.n}</span><span class="kw">${f.hp ? `<a href="#artikule/pojmy/p-hodina-pravdy">Hodina Pravdy</a>` : f.info ? "" : `Požehnání 4–6: ${f.w}`}</span><span class="kr">${rel(f.j)}</span></li>`).join("")}</ul>`;
+   <ul class="kallist">${up.map(f => `<li class="${f.hp ? "hp" : f.info ? "inf" : ""}"><span class="kd">${(([y, m, d]) => `${d}<small>${MESKR[m - 1]}</small>`)(fromJdn(f.j))}</span><span class="kn">${f.n}</span><span class="kw">${f.hp ? `<a href="#artikule/pojmy/p-hodina-pravdy">Hodina Pravdy</a>` : f.info ? "" : `Požehnání 4–6: ${f.w}`}</span><span class="kr">${rel(f.j)}</span></li>`).join("")}</ul>`;
   document.querySelectorAll(".kal").forEach(k => (k.innerHTML = html));
   /* až před vykreslením snímku – rozložení stránky se pak počítá jednou, ne uprostřed startu (2026-10-25) */
   requestAnimationFrame(kalFit);

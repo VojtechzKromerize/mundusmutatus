@@ -1178,7 +1178,9 @@ html.mmload body::after{content:"Načítám zemské desky…";position:fixed;lef
 .sitenav a.navgm:hover,.sitenav a.navgm.on{transform:rotate(-8deg) scale(1.06);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .navpecet{width:40px;height:40px;display:block}
 /* přepínač denního a nočního vzhledu v menu */
-.navmotiv{display:inline-flex;align-items:center;gap:8px;align-self:center;width:36px;height:36px;justify-content:center;padding:0;border:1px solid var(--gold);border-radius:50%;background:transparent;color:var(--ink);font-size:1.35rem;line-height:1;cursor:pointer;transition:transform .15s}
+.navmotiv{display:inline-flex;align-items:center;gap:8px;align-self:center;width:36px;height:36px;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:1.35rem;line-height:1;cursor:pointer;transition:transform .15s}
+.navmotivi{display:inline-flex;width:36px;height:36px}.navmotivi img{display:block;width:100%;height:100%;border-radius:50%}
+.gbtn .navmotivi{width:24px;height:24px}
 .navmotiv:hover{transform:rotate(-12deg) scale(1.06)}
 .navmotiv .navgmt{display:none}
 .navgm .navgmt{display:none}
@@ -1188,9 +1190,8 @@ html.mmload body::after{content:"Načítám zemské desky…";position:fixed;lef
   .navpecet{width:30px;height:30px}
   .navgm .navgmt{display:inline}
   .navmotiv{align-self:stretch;width:auto;height:auto;justify-content:flex-start;padding:6px 4px;border:0;border-radius:0;font-size:1.25rem}
-  .navmotiv .navmotivi{width:30px;text-align:center}
+  .navmotiv .navmotivi{width:30px;height:30px}
   .navmotiv .navgmt{display:inline;font-family:var(--f-disp);font-size:1.25rem}
-  .navmotiv .navmotivi{font-size:1.45rem}
   .navmotiv:hover{transform:none}
 }
 .gmbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 4px;padding:8px 12px;border:1px dashed var(--gold);border-radius:4px;background:color-mix(in srgb,var(--gold) 8%,transparent)}
@@ -1632,7 +1633,7 @@ h3 .pmore{margin:0 0 0 10px;vertical-align:middle}
 .phgenp dt{color:var(--muted);font-variant:small-caps}
 .phgenp dd{margin:0}
 .phgenb{display:flex;gap:6px}
-@media (max-width:640px){.phbtn{left:10px;bottom:10px;font-size:1rem;padding:6px 12px}.phpanel{left:8px;bottom:54px;width:calc(100vw - 16px)}}
+@media (max-width:640px){.phbtn{left:10px;bottom:10px;font-size:1rem;padding:6px 12px;min-height:44px}body:has(.phbtn) .view:not([hidden]){padding-bottom:64px}.phpanel{left:8px;bottom:54px;width:calc(100vw - 16px)}}
 @media print{.phbtn,.phpanel{display:none!important}}
 /* Boj: stavy nepřátel a uložené skupiny */
 .bskup{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
@@ -1723,6 +1724,8 @@ html.gmv .wrap{margin-bottom:56px}
 #vyview .vyhead{margin-bottom:0}#vyview .vyhead .arttitle{font-size:2rem;margin:0}#vyview .bojlead{font-size:.95rem}
 #vyview .vytabs{margin:2px 0 8px}
 #vyview .vygrid{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:14px}
+/* audit 2026-11-01: na telefonu jeden sloupec – pravidlo výše má vyšší specificitu než obecné .vygrid v @media */
+@media (max-width:900px){#vyview .vygrid{grid-template-columns:minmax(0,1fr)}}
 #vyview .vycard{padding:8px 10px 10px}#vyview .vycard .uvh2{font-size:1.05rem;margin:0 0 4px}
 #vyview .vypanely{margin-top:12px;gap:10px;display:block}
 #vyview .vykv{display:grid;grid-template-columns:max-content 1fr;gap:1px 10px;margin:0 0 4px}#vyview .vykv dt,#vyview .vykv dd{margin:0}
@@ -2328,7 +2331,6 @@ abbr.poj{text-decoration:underline dotted color-mix(in srgb,var(--kal) 60%,trans
 .szsc>li.szhot{opacity:.65}.szrow{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.szrow .chip{display:inline-flex;gap:4px;align-items:center}
 /* stránka Hra, přihlášení hráčů, výzvy, zprávy, průvodce tahem, záložky karty (2026-10-16) */
 .navhra{font-weight:700}
-.navhra.bojbezi::after{content:"⚔";color:var(--gold,#c9a227);margin-left:-4px;font-size:1.05rem}
 .navodbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0;padding:8px 12px;border:1px solid var(--gold);border-radius:4px;background:color-mix(in srgb,var(--gold) 12%,var(--paper))}.navodbar span{flex:1 1 240px}
 .hrastav{padding:8px 12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);margin:8px 0}.hrastav p{margin:4px 0}
 .hraboj{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -3461,6 +3463,9 @@ html.mmcela #bojview .bosav .bsloty{display:block;overflow:visible;margin:0;padd
 html.mmcela #bojview .bjamain .bhrk{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0}
 /* postava bez karty nemá list Záznam: záznam boje je pod jejím panelem */
 html.mmcela .bojhrac.bojakt:not(.bojprip)[data-btab="k"]:not(:has(.bcolk .bdm)) .bcoll{display:block}
+/* mimo kartu je pozadí celé obrazovky tmavé: záznam a přihlášení potřebují pergamen, jinak je inkoust nečitelný */
+html.mmcela .bojhrac.bojakt:not(.bojprip)[data-btab="k"]:not(:has(.bcolk .bdm)) .bcoll,
+html.mmcela #bojview>.hrapri{background:var(--paper);color:var(--ink);padding:8px 10px}
 .btabsc .bkonecb{flex:1.25;min-height:38px;margin:0;padding:4px 6px;border-radius:4px;font:600 .8rem/1.15 var(--f-label);letter-spacing:.04em;text-transform:uppercase;white-space:normal}
 .btabsc .bkonecb:not(:disabled){background:#9b1f2a;border:1px solid #c9474f;color:#fbecc8;box-shadow:0 0 0 1px #5a0f19 inset}
 .btabsc .bkonecb:disabled{background:var(--kb-pan2,var(--paper));border:1px dashed var(--kb-bd2,var(--rule));color:var(--kb-mu,var(--muted));opacity:.8}
@@ -3476,7 +3481,8 @@ html.mmcela .wrap{background:var(--kbt-bg,#1f0c10)}
 html.mmcela .papir{display:none}
 html.mmcela .hraja .bdm{min-height:100vh;min-height:100dvh}
 /* záložky karty se na telefonu vejdou všechny (iPhone kreslil „Poznámky“ oříznuté) */
-@media (max-width:480px){.bdmtabs button .bdmzik{height:30px}.bdmsr{gap:18px}.bdmtabs button{flex:1 1 0;min-width:0;padding:7px 1px 6px;font-size:.58rem}.bdmtabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* 2026-11-01 (audit): písmo se už nezmenšuje na 9 px a názvy se neořezávají – lišta se posouvá do strany, pravý okraj slábne jako náznak */
+@media (max-width:480px){.bdmtabs button .bdmzik{height:30px}.bdmsr{gap:18px}.bdmtabs{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}.bdmtabs button{flex:0 0 auto;min-width:56px;padding:7px 5px 6px;font-size:.7rem;scroll-snap-align:start;white-space:nowrap}}
 /* tlačítko přidání zdatnosti: stačí Enter, křížek by se tlačil ven z rámečku */
 .bdmzf .bdmzx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* šuplík pravidel v boji na telefonu: dole u palce, ne přes půl obrazovky nad tlačítky karty */
@@ -4086,3 +4092,255 @@ html.mmpc:not(.mmjenhra) .bdmweb{display:grid;font-size:1.2rem}
 /* dočasné životy: žlutá linka nad pruhem životů (Vojta 2026-10-29) */
 .bdmhpbar::before,.kdbhpbar::before{content:"";position:absolute;left:0;bottom:calc(100% + 2px);height:3px;width:var(--t,0%);border-radius:2px;background:#e9c548;box-shadow:0 0 3px rgba(233,197,72,.55)}
 .kdbhpbar{overflow:visible}
+/* pověst družiny (07p), obchody a losovací tabulky (16o) – 2026-10-30 */
+.povst{display:inline-block;padding:1px 7px;border-radius:9px;font-size:.82rem;font-weight:700;white-space:nowrap;border:1px solid currentColor}
+.pov0{color:var(--mu,#8a7a63)}
+.povp1{color:#5d8a3a}.povp2{color:#3f7d2c}.povp3{color:#2c6b1f;background:rgba(80,150,60,.12)}
+.povm1{color:#a5762a}.povm2{color:#a4472b}.povm3{color:#8f1f1f;background:rgba(160,30,30,.12)}
+.povdd{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.povpz{flex-basis:100%;opacity:.85}
+.povgm{display:inline-flex;gap:4px}.povgm .gbtn{padding:1px 8px;min-height:0}
+.povlist{list-style:none;margin:6px 0;padding:0}.povlist li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid rgba(214,170,90,.2)}
+.povlist a{display:inline-flex;align-items:center;gap:6px}.povlist small{flex-basis:100%;opacity:.8}
+.povsec,.obchsec,.tabsec{margin-top:18px}
+.obchl{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.obchl>li>.gbtn{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left}
+.obchl small{opacity:.75;font-weight:400}
+.obchlgm>li{border:1px solid rgba(214,170,90,.3);border-radius:6px;padding:6px 8px}.obchlgm>li.on{border-color:var(--gold,#c9a14a)}
+.obchr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.obchnz{background:none;border:0;color:inherit;text-align:left;cursor:pointer;flex:1 1 12em;padding:0;display:flex;flex-direction:column}
+.obchot{display:inline-flex;gap:4px;align-items:center;font-size:.85rem}
+.obchh{margin:12px 0 4px;font-size:.92rem}
+.obchz{list-style:none;margin:0;padding:0}.obchz li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(214,170,90,.2)}
+.obchn{flex:1 1 10em}.obchz b{white-space:nowrap}.obchkup{display:inline-flex;gap:4px}.obchkup input{width:3.6em}
+.obchinfo{background:none;border:0;padding:0;color:inherit;text-decoration:underline dotted;cursor:pointer;font:inherit;text-align:left}
+.obchz .vybk{flex-basis:100%}
+.obchmag .obchn{color:#6b4fa3;font-weight:700}.obchmag .obchn::before{content:"✦ "}
+.obchdet{margin-top:8px}.obchf label,.obchvf label{display:inline-flex;align-items:center;gap:4px}
+.tabn{margin:6px 0 6px 1.2em;padding:0}.tabn li{margin:4px 0}.tabsep{font-style:italic}
+.bztab{margin-left:6px;padding:0 6px;min-height:0;font-size:.8rem}
+.obchkupec{margin:6px 0;display:flex;flex-direction:column;gap:2px}.obchkupec small{opacity:.8}.obchgmi{font-style:italic;color:#6b4fa3}
+.obchne{font-weight:700;color:#8f1f1f}.obchsm{margin:6px 0}.obchsm .gbtn{margin-right:4px}
+.obchzak{margin-top:10px}.obchzak>summary{cursor:pointer;font-weight:700}.obchzak select{max-width:100%}
+.obchf label,.obchvlz label{margin-right:4px}
+.obchkup{margin-left:auto}
+.povmisto{clear:both}.povmj{opacity:.7;font-style:italic}
+/* účet tahu hráče u vypravěče (2026-10-31): co hráč v běžícím tahu použil */
+.btpgm{display:inline-flex;align-items:center;gap:2px;margin-right:4px}
+.btpgm b{font:700 .62rem/1 var(--f-label,inherit);padding:3px 4px;border:1px solid var(--kb-bd,rgba(214,170,90,.4));border-radius:3px;opacity:.55}
+.btpgm b.on{opacity:1;background:var(--kb-acc,#c9a14a);color:#1b1208;border-color:transparent}
+.btpgm small{font-size:.66rem;margin-left:3px;opacity:.85;white-space:nowrap}
+/* nemoci, jedy a kletby (2026-10-31) */
+.kned{list-style:none;margin:6px 0;padding:0}.kned li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:6px 0;border-bottom:1px solid var(--kb-hd1,rgba(214,170,90,.2))}
+.kned li>span{flex-basis:100%;font-size:.85rem}.kned li>small{opacity:.75}
+
+/* ===== Fórum (24b) ===== */
+.fonav{margin-bottom:4px}.fonav span{font-family:var(--f-label);font-size:.95rem;color:var(--muted);padding:4px 6px}
+.fochip{display:inline-block;font-family:var(--f-label);font-size:.8rem;letter-spacing:.03em;border:1px solid var(--rule);background:var(--paper);color:var(--muted);padding:1px 8px;border-radius:10px;margin:0 6px 2px 0;white-space:nowrap}
+.fochip.fotvuj{border-color:var(--kal);color:var(--kal);font-weight:700}.fochip.fonove{border-color:var(--kat);color:var(--kat);font-weight:700}
+.fosouhrn{margin:0}.fopopis{color:var(--muted);margin:0 0 6px}.fopod{font-size:.92rem;color:var(--muted);margin-top:4px}.fochyba{color:var(--kal);font-weight:700}
+.fokat{border:1px solid var(--rule);background:var(--paper)}.fokat>h3{background:var(--ink);color:var(--paper);font-family:var(--f-nadp);letter-spacing:.06em;padding:6px 14px;font-size:1.05rem}
+.fokat>.fopopis{padding:6px 14px 0}
+.forad{display:grid;grid-template-columns:minmax(0,1fr) 64px 74px minmax(0,230px);gap:10px;align-items:start;padding:10px 14px;border-top:1px solid var(--rule)}
+.fokat>h3+.forad,.fokat>.fopopis+.forad{border-top:0}
+.fonaz{font-family:var(--f-disp);font-size:1.25rem;color:var(--kat);text-decoration:none;margin-right:8px}.fonaz:hover{text-decoration:underline}
+.fojm p{font-size:.95rem;color:var(--muted);margin-top:2px}
+.fonum{text-align:center;line-height:1.1}.fonum b{display:block;font-size:1.15rem}.fonum small,.fopos small{display:block;color:var(--muted);font-size:.78rem}
+.fopos{font-size:.9rem;overflow-wrap:anywhere}.fopos a{color:var(--kat)}
+.fonastroje{margin:2px 0}.fonastroje .gbtn{text-decoration:none;display:inline-block}
+.fotem{border:1px solid var(--rule);background:var(--paper)}
+.fotr{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 14px;border-top:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.fotr:first-child{border-top:0}.fotr:hover{background:var(--land)}
+.fotn{font-weight:700;font-size:1.05rem}.fotmeta{font-size:.85rem;color:var(--muted)}.fotstav{margin:0}
+.fonovy .fotn{color:var(--kat)}.fotecka{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--kat);margin-right:7px;vertical-align:1px}
+.foprisp{display:flex;flex-direction:column;gap:10px}
+.fopris{display:grid;grid-template-columns:150px minmax(0,1fr);border:1px solid var(--rule);background:var(--paper)}
+.fopan{background:var(--land);padding:10px 12px;border-right:1px solid var(--rule);font-family:var(--f-label)}.fopan b{display:block;color:var(--kat)}.fopan small{color:var(--muted)}
+.foobs{padding:8px 14px 6px;min-width:0}.foobs header small,.foobs footer{color:var(--muted)}
+.fotxt p{margin:0 0 .6em;overflow-wrap:anywhere}.fohod{font-family:var(--f-label);border-left:3px solid var(--gold);padding-left:8px}
+.foobs footer{display:flex;gap:6px;justify-content:flex-end}.fobtn{font-family:var(--f-label);font-size:.8rem;background:none;border:1px solid var(--rule);color:var(--muted);border-radius:3px;padding:1px 8px;cursor:pointer}
+.foooc{border-style:dashed;background:transparent}.foskryto{opacity:.65}
+.fopredel{display:flex;align-items:center;gap:10px;color:var(--kat);font-family:var(--f-label);font-size:.85rem;margin:2px 0}
+.fopredel::before,.fopredel::after{content:"";flex:1;border-top:1px solid var(--kat)}
+.foform{display:flex;flex-direction:column;gap:10px;border:1px solid var(--rule);background:var(--paper);padding:12px 14px}
+.foform label{display:flex;flex-direction:column;gap:3px;font-family:var(--f-label)}.foform .fochk{flex-direction:row;align-items:center;gap:6px}
+.foform input[type=text],.foform input:not([type]),.foform textarea{font:inherit;padding:6px 8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;width:100%}
+.foucast{border:1px solid var(--rule);padding:6px 10px;display:flex;flex-wrap:wrap;gap:4px 14px}.foucast legend{font-family:var(--f-label);padding:0 4px}
+.foucast label{flex-direction:row;align-items:center;gap:5px}
+.foGm{border:1px dashed var(--rule);padding:6px 12px}.foGm summary{cursor:pointer;font-family:var(--f-label)}.fonastr{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.fonastr form{display:flex;flex-direction:column;gap:8px}
+@media (max-width:700px){
+  .forad{grid-template-columns:minmax(0,1fr) auto}.forad .fonum{display:none}.forad .fopos{grid-column:1/-1}
+  .fopris{grid-template-columns:minmax(0,1fr)}.fopan{border-right:0;border-bottom:1px solid var(--rule);display:flex;gap:8px;align-items:baseline;padding:6px 12px}
+}
+.fodatum{margin:0;color:var(--muted);font-family:var(--f-label)}
+.fohled{display:flex;gap:8px;align-items:center}.fohled input{flex:1;min-width:0;font:inherit;padding:6px 8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:3px}
+.fohled-t{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.fochip.fostoji{border-color:var(--gold);color:var(--gold);font-weight:700}
+.foav{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex:none}
+.fopan{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.fopan>span{display:block}
+.focitace{margin:0 0 8px;padding:4px 10px;border-left:3px solid var(--rule);color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}.focitace a{color:var(--kat);text-decoration:none}
+.focitbanner{border-left:3px solid var(--kat);padding:2px 10px;font-size:.92rem;overflow-wrap:anywhere}
+.fovloz{display:flex;flex-wrap:wrap;gap:6px}.fovloz select{font:inherit;font-size:.9rem;padding:3px 6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;max-width:100%}
+.fokostky{border:1px dashed var(--rule);padding:6px 12px}.fokostky summary{cursor:pointer;font-family:var(--f-label)}
+.fokrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.fokrow input:not([type=checkbox]){font:inherit;padding:4px 8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;min-width:0}
+.fokrow select{font:inherit;padding:4px 6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px}
+.fohodchip{margin:8px 0 0;font-family:var(--f-label);border-left:3px solid var(--gold);padding-left:8px}
+.fosloupec{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.fosloupec select{font:inherit;padding:4px 6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px}
+.fostrr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 14px;border-top:1px solid var(--rule);flex-wrap:wrap}
+.fostrom .fostrom>.fostrr{padding-left:calc(14px + 22px)}.fostrbtn{display:flex;gap:4px;flex-wrap:wrap}
+.fokat>h3 .fostrbtn{display:inline-flex;margin-left:10px;vertical-align:middle}.fokat>h3 .fobtn{color:var(--paper);border-color:var(--paper)}
+.fostradd{padding:8px 14px;border-top:1px solid var(--rule)}.fopraz{padding:10px 14px}
+.foedit{margin:6px 14px}
+.foobs header,.foform header{display:block;border:0;padding:0;gap:0}
+.fokdo{margin:8px 0 0;font-family:var(--f-label);color:var(--muted)}.fokdo small{font-size:.8rem}
+.fovyzvy{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.fovyzva{font-family:var(--f-label);border-left:3px solid var(--kat);padding:2px 8px;overflow-wrap:anywhere}.fovyzva .gbtn{padding:2px 10px;font-size:.85rem;margin-left:4px}
+.fochip.fook{border-color:var(--vrn);color:var(--vrn);font-weight:700}.fosoin{width:5.5em}
+/* lišta formátování příspěvku (24b) */
+.fopsani{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:3px;background:var(--bg)}
+.fopsani:focus-within{border-color:var(--kat)}
+.fopsani textarea{border:0!important;border-radius:0 0 3px 3px;outline:none;min-height:8em;resize:vertical}
+.fotb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;background:var(--land);border-bottom:1px solid var(--rule)}
+.fotbb{min-width:34px;height:32px;padding:0 9px;font-family:var(--f-label);font-size:.92rem;line-height:1;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:3px;cursor:pointer}
+.fotbb:hover{border-color:var(--ink)}.fotbb:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.fotbb[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fotb-b{font-weight:700}.fotb-i{font-style:italic;font-family:var(--f-body)}.fotb-u{text-decoration:underline}.fotb-s{text-decoration:line-through}
+.fotb-q,.fotb-ul{font-size:1.25rem}.fotb-nahled{margin-left:auto}
+.fotbsep{width:1px;height:22px;background:var(--rule);margin:0 2px}
+.fopsani .fovloz{padding:6px 8px;border-bottom:1px solid var(--rule)}
+.fonahled{padding:10px 12px;border-top:1px dashed var(--rule);background:var(--paper)}
+.fotxt .foh{font-family:var(--f-nadp);margin:.4em 0 .3em;font-size:1.15rem}.fotxt .foh1{font-size:1.35rem}.fotxt .foh3{font-size:1.02rem}
+.fotxt .foquote{margin:0 0 .6em;padding:4px 12px;border-left:3px solid var(--gold);background:var(--land);font-style:italic}
+.fotxt ul,.fotxt ol{margin:0 0 .6em;padding-left:1.4em}.fotxt hr{border:0;border-top:1px solid var(--rule);margin:.8em 0}
+.fospoil{background:var(--ink);color:transparent;border-radius:2px;padding:0 3px;cursor:pointer;user-select:none}
+.fospoil.on{background:var(--land);color:inherit;user-select:auto}
+.foooct{color:var(--muted);font-family:var(--f-label);font-size:.92em}
+@media (max-width:700px){.fotbb{min-width:40px;height:40px}.fotb-nahled{margin-left:0}}
+
+/* ===== audit 2026-11-01: základní vzhled polí a výběrů (dřív šedé pole prohlížeče, v tmavém režimu šedá na tmavé) ===== */
+/* :where() má nulovou specificitu – každé dosavadní pravidlo pro konkrétní formulář vyhrává */
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=image]):not([type=submit]):not([type=button]),select,textarea){font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:4px 7px;max-width:100%;box-sizing:border-box}
+:where(.bdm,.bdmlist) :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){color:var(--kb-tx);background:var(--kb-pan2);border-color:var(--kb-bd)}
+/* formuláře v řádku (kvlh, kucf) se na telefonu zalomí a nic nevyčnívá z rámu */
+.kvlh label,.kucf label{max-width:100%;flex-wrap:wrap}
+.kvlh select,.kvlh input:not([type=checkbox]):not([type=radio]),.kucf select{max-width:100%;min-width:0}
+/* fórum: tajné příspěvky a obrázky */
+.fopris.fotajny{border-color:var(--kat);border-style:dashed;background:color-mix(in srgb,var(--paper) 88%,var(--kat))}
+.fochip.fotajch{border-color:var(--kat);color:var(--kat);white-space:normal}
+.fopro{display:flex;flex-wrap:wrap;gap:4px 14px}.fopro .foprok{display:flex;flex-wrap:wrap;gap:4px 14px;flex-basis:100%;padding-left:1.4em}.fopro .foprok[hidden]{display:none}
+.fotxt .foimg{display:inline-block;max-width:100%;margin:4px 0}.fotxt .foimg img{display:block;max-width:100%;max-height:420px;width:auto;height:auto;border:1px solid var(--rule);border-radius:3px}
+/* ===== Fórum – návrh 2 (2026-11-01): kronika – vyprávění s iniciálou, medailony, pečeti hodů, kompaktní psaní ===== */
+.foik{flex:none;vertical-align:-.2em}
+.fomed{flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:var(--med,#5b1e27);color:#f4ecd8;border:2px solid var(--gold);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--gold);font-family:var(--f-disp);line-height:1}
+.fomed img{width:100%;height:100%;object-fit:cover}
+.fomed.fomedc{border-radius:3px}
+.fomed-v{width:52px;height:52px;font-size:24px}.fomed-m{width:32px;height:32px;font-size:15px;box-shadow:none;border-width:1px}
+.fonatahu .fomed{border-color:var(--kal);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--kal)}
+/* obsah fóra */
+.fohlava{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}.fohlava .fohled{flex:0 1 380px}
+.foh2{font-size:clamp(2rem,6vw,3rem)}
+.fodlazdice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.fodl{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--paper);border:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.fodl:hover{border-color:var(--ink)}.fodl.fodlred{border-color:var(--kal)}
+.fodl>span:last-child{display:flex;flex-direction:column;line-height:1.25}.fodl b{font-family:var(--f-nadp);font-size:1.08rem}.fodl small{color:var(--muted)}
+.fopc{flex:none;width:44px;height:44px;border-radius:50%;background:#8f1f24;color:#f4ecd8;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;box-shadow:inset 0 0 0 2px #b8484d;font-family:var(--f-label)}
+.fopc.fopcmodra{background:#2a4787;box-shadow:inset 0 0 0 2px #5c79b8}.fopc.fopcsvetla{background:var(--land);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
+.fokat>h3{background:#5b1e27;color:#f4ecd8;font-family:var(--f-disp);font-weight:500;font-size:1.55rem;letter-spacing:.01em;padding:8px 18px;border-bottom:2px solid var(--gold);box-shadow:inset 0 -4px 0 #5b1e27,inset 0 -5px 0 rgba(227,201,127,.5)}
+.forad{grid-template-columns:48px minmax(0,1fr) 70px minmax(0,240px);align-items:center;gap:14px;padding:12px 18px}
+.foerb{width:42px;height:48px;background:var(--erb,#5b1e27);color:#f4ecd8;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);display:flex;justify-content:center;padding-top:7px;box-sizing:border-box;font-family:var(--f-disp);font-size:1.35rem;line-height:1}
+.fojmr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.fonaz{font-family:var(--f-nadp);font-weight:700;font-size:1.2rem;margin:0}
+.fopos{display:flex;align-items:center;gap:10px;min-width:0}.fopost{display:flex;flex-direction:column;min-width:0;line-height:1.25}.fopost a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* hlavička tématu jako karta questu */
+.foquest{background:var(--paper);border:1px solid var(--rule);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--rule);padding:20px 26px;display:flex;flex-direction:column;gap:12px}
+.foqmeta{margin:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--f-label);letter-spacing:.04em;color:var(--muted)}.foqtyp{color:var(--kal);font-weight:700}
+.foqmez{flex:1}
+.foqnazev{font-family:var(--f-disp);font-weight:500;font-size:clamp(2rem,6vw,3rem);line-height:1.05;margin:0}
+.foqnazev::before{content:none}.foqnazev::first-letter{color:var(--kal)}
+.foqlidi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.foql{font-family:var(--f-label);color:var(--muted);letter-spacing:.05em}.foqmed{display:flex;flex-wrap:wrap;gap:10px}
+.foqdosud{border-top:1px solid var(--rule);padding-top:10px}.foqdosud summary{cursor:pointer;font-family:var(--f-nadp);font-weight:700;min-height:32px}
+.foqdosud .fotxt{font-style:italic;color:var(--muted);margin-top:6px;max-width:48em}
+/* příspěvky */
+.foprisp{gap:16px}
+.fopris{display:flex;gap:16px;border:1px solid var(--rule);background:var(--paper);padding:16px 20px}
+.fopris .fopan{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.fopris .foobs{padding:0;flex:1;min-width:0}
+.fopecz{display:flex;width:30px;height:30px;border-radius:50%;background:#8f1f24;color:#f4ecd8;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px #b8484d}
+.foobs>.foautor{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:6px}
+.foautor b{font-family:var(--f-nadp);font-weight:700;font-size:1.15rem;color:var(--kal)}.foautor small{font-family:var(--f-label);color:var(--muted)}
+.forubr{display:block;font-family:var(--f-label);font-weight:700;letter-spacing:.08em;color:var(--kal);font-size:.9rem;margin-bottom:6px}
+.fovyp{background:none;border:0;padding:4px 20px 0 22px;display:block}
+.fovyp .fotxt{font-size:1.1rem;line-height:1.6}
+.fovyp .fotxt>p:first-child::first-letter{float:left;font-family:var(--f-disp);font-size:2.8em;line-height:1;padding:.1em .14em .06em;margin:.06em .16em 0 0;background:#2a4787;color:#fff;border:3px solid #c99a3a;box-shadow:inset 0 0 0 2px #9fb6e8}
+.foooc{display:block;background:none;border:0;border-left:2px solid var(--rule);padding:2px 0 2px 14px;margin-left:min(10%,80px);font-family:var(--f-label);font-size:.95rem;color:var(--muted)}
+.foooc header{color:var(--ink)}.foooc .fotxt p{margin:0 0 .3em}.foooc footer{display:none}.foooc:hover footer,.foooc:focus-within footer{display:flex}
+.fopozn{display:block;background:none;border:1px dashed var(--gold);padding:10px 16px;font-family:var(--f-label);color:var(--muted)}
+.fopozn header,.foooc header,.fovyp header{border:0;padding:0}
+.fopozn header{display:flex;align-items:center;gap:6px;color:var(--ink);margin-bottom:4px}.fopozn .foik{color:var(--gold)}
+.fopris.fotajny:not(.fopozn){background:var(--land);border-style:solid}
+.fochip.fotajch{display:inline-flex;align-items:center;gap:5px;border-color:var(--kal);color:var(--kal);font-weight:700;margin-bottom:6px}
+/* pečeti hodů */
+.fohod{margin:8px 0 0}
+.fopecet{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:5px 14px 5px 5px;background:var(--land);border:1px solid var(--rule);border-radius:30px;font-family:var(--f-label);max-width:100%}
+.fopecet .fopc{width:40px;height:40px;font-size:1.05rem}
+.fopt{display:flex;flex-direction:column;line-height:1.2;min-width:0}.fopt small{color:var(--muted);font-size:.8rem}
+.fozav{display:inline-flex;align-items:center;gap:5px;color:var(--gold);font-weight:700;font-size:.9rem}.fozavt{color:var(--gold)!important;font-weight:700}
+.fokrit{color:var(--kal);font-weight:700;font-size:.9rem}
+.fopecet.fopectaj{background:none;border-style:dashed;border-color:var(--kat)}.fopecet.fopectaj .fopc{background:#2a4787;box-shadow:inset 0 0 0 2px #5c79b8}
+.fohodchip{display:inline-flex;align-items:center;gap:2px;margin:0;border:0;padding:0}
+.fohodyr{display:flex;flex-wrap:wrap;gap:8px}
+/* výzvy k hodu */
+.fovyzvy{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.fovyzva{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;background:var(--land);border:1px solid var(--rule);border-left:3px solid var(--kat);font-family:var(--f-label)}
+.fovyzt{display:inline-flex;align-items:center;gap:8px;flex:1 1 220px}.fovyzt .foik{color:var(--kat)}
+.fovyzva .fovhodb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;background:#5b1e27;color:#f4ecd8;border:1px solid var(--gold);font-weight:700}
+.fovyzpill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 4px 0 12px;background:#2a4787;color:#f4ecd8;border-radius:18px;font-family:var(--f-label);font-size:.9rem}
+.fovyzpill button{width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:inherit;cursor:pointer}
+.fovyzl{display:flex;flex-wrap:wrap;gap:8px}
+/* předěl nových */
+.fopredel{gap:12px;font-size:.92rem;letter-spacing:.05em}
+/* formulář odpovědi */
+.foformpsani{box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--rule);padding:16px 20px}
+.fokomp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.fokomp h3{font-family:var(--f-nadp);font-size:1.2rem}
+.fodruh{display:inline-flex;border:1px solid var(--ink);border-radius:3px;overflow:hidden}
+.fodruh label{position:relative;display:block}
+.fodruh input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.fodruh span{display:flex;align-items:center;min-height:36px;padding:0 13px;font-family:var(--f-label);font-size:.95rem;cursor:pointer}
+.fodruh input:checked+span{background:var(--ink);color:var(--paper)}.fodruh input:focus-visible+span{outline:2px solid var(--gold);outline-offset:-3px}
+.fouvidi{flex-direction:row!important;align-items:center;gap:8px!important}.fouvidi select{font:inherit;min-height:36px;padding:0 8px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:3px}
+.foformpsani .foprok{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-label)}.foformpsani .foprok[hidden]{display:none}
+.foformpsani .foprok label{flex-direction:row;align-items:center;gap:6px}
+.fopanel{border:1px dashed var(--rule);padding:8px 12px;background:var(--bg)}
+.fopanel[hidden]{display:none}
+.fojako{flex-direction:row!important;align-items:center;gap:8px!important}.fojako input{min-height:36px}
+.fopills{display:flex;flex-wrap:wrap;gap:8px}
+.fopill{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;font-family:var(--f-label);font-size:.95rem;color:var(--ink);background:var(--land);border:1px solid var(--rule);border-radius:20px;cursor:pointer}
+.fopill[aria-expanded=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.foceka summary{cursor:pointer;font-family:var(--f-label);color:var(--muted)}
+.foodesl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:flex-end}.fopak{font-family:var(--f-label);color:var(--muted)}.fopak b{color:var(--ink)}
+.foodeslat{min-height:44px;padding:0 24px;background:#5b1e27;color:#f4ecd8;border:1px solid var(--gold);font-weight:700;font-size:1rem}
+.fopsani{position:relative}
+.fozmen{position:absolute;left:12px;bottom:10px;z-index:3;min-width:220px;background:var(--paper);border:1px solid var(--rule);box-shadow:0 4px 14px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.fozmen[hidden]{display:none}
+.fozmen button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;background:none;border:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.fozmen button[aria-selected=true],.fozmen button:hover{background:var(--land)}.fozmen small{color:var(--muted);font-family:var(--f-label)}
+.fokartad summary{display:flex;align-items:center;gap:8px}
+.fodalsi{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-family:var(--f-label)}
+.fofab{display:none}
+@media (max-width:700px){
+  .forad{grid-template-columns:40px minmax(0,1fr) auto}.forad .fonum{display:none}.forad .fopos{grid-column:2/-1}
+  .foerb{width:36px;height:42px;font-size:1.15rem}
+  .foquest{padding:14px 14px}
+  .fopris{padding:12px 14px}
+  .fopris{gap:12px}
+  .fomed-v{width:40px;height:40px;font-size:19px}
+  .fovyp{padding:0 2px}.foooc{margin-left:8px}
+  .fotb{flex-wrap:nowrap;overflow-x:auto}
+  .fofab{display:inline-flex;position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:26px;background:#5b1e27;border:2px solid var(--gold);color:#f4ecd8;text-decoration:none;font-family:var(--f-label);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  .foformpsani{padding:12px}
+}
+.fopan>.fomed{display:inline-flex}
+.fohod{border:0;padding:0}
+.fopozn header,.foooc header{flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-bottom:4px}
+.fopozn .fotxt,.foooc .fotxt{font-family:var(--f-body);font-size:1rem}
+.fopris.fotajny:not(.fopozn){border-color:var(--rule)}
+.fotb .fotbb{flex:none}
+.foformpsani:focus-within~.fofab{display:none}
