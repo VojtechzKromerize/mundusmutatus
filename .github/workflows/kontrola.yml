@@ -76,7 +76,7 @@ jobs:
             testy: "boj2 tah scena"
             prohlidky: ""
           - cast: boj a reakce
-            testy: "boj reakce"
+            testy: "boj reakce rysy"
             prohlidky: ""
           - cast: potvrzování, karta – ostatní, editor
             testy: "potvrz karta_vse pecet editor" # potvrz před karta_vse: po něm zůstává stav, ve kterém potvrzování léčení neprojde

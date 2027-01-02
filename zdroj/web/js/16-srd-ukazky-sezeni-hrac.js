@@ -1308,7 +1308,7 @@ function vyzvyGmHtml() {
       .map(kid => {
         const o = (v.odpovedi || {})[kid],
           k = KARTBY[kid];
-        return `<li>${besc(k ? k.n : kid)}: ${o ? `<b class="${d.dc ? (o.tot >= d.dc ? "bkr" : "bmis") : ""}">${o.tot}</b> <small>${besc(o.txt || "")}</small>${o.zav ? ` <span class="bzv ${o.zav <= 2 ? "zp" : o.zav >= 5 ? "zb" : ""}">${o.zav <= 2 ? "Pokušení" : o.zav >= 5 ? "Požehnání" : "Závoj"} ${o.zav}</span>` : ""}${d.dc && d.typ !== "odp" ? (o.tot >= d.dc ? " ✓" : " ✗") : ""}` : `<i>čeká…</i>`}</li>`;
+        return `<li>${besc(k ? k.n : kid)}: ${o && o.tot == null ? `<small>${besc(o.txt || "vyřízeno")}</small>` : o ? `<b class="${d.dc ? (o.tot >= d.dc ? "bkr" : "bmis") : ""}">${o.tot}</b> <small>${besc(o.txt || "")}</small>${o.zav ? ` <span class="bzv ${o.zav <= 2 ? "zp" : o.zav >= 5 ? "zb" : ""}">${o.zav <= 2 ? "Pokušení" : o.zav >= 5 ? "Požehnání" : "Závoj"} ${o.zav}</span>` : ""}${d.dc && d.typ !== "odp" ? (o.tot >= d.dc ? " ✓" : " ✗") : ""}` : `<i>čeká…</i>`}</li>`;
       })
       .join("")}</ul></div>`;
   }).join("");

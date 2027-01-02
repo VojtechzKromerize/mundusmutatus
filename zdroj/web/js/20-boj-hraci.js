@@ -523,7 +523,9 @@ function bojJaHod() {
   {
     const K0 = bojKartaH(me),
       T0 = K0 && bojSikTypy(K0, w);
-    if (T0 && !BJU.sikOk) {
+    /* typ zranění už je vidět a vybraný ve formuláři útoku – neptat se podruhé */
+    const veForm = K0 && [...document.querySelectorAll("[data-bptyp]")].some(x => x.dataset.bptyp.startsWith(`${K0.id}|${w.n}|`));
+    if (T0 && !BJU.sikOk && !veForm) {
       bojJaSikVolba(K0, w, T0);
       return;
     }

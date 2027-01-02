@@ -636,7 +636,7 @@ function po(D){
     /* nová verze desek: místo okamžitého obnovení lišta „Obnovit“; stránka se obnoví sama, až telefon půl minuty nikdo nedrží v ruce */
     let NV=null,NVT=0;const kl=()=>{NVT=Date.now()};["pointerdown","keydown","scroll","touchstart"].forEach(t=>addEventListener(t,kl,{passive:true}));
     const obnov=()=>{try{sessionStorage.setItem("mm-obnova",JSON.stringify({h:location.hash,y:scrollY}))}catch(e){}location.reload()};
-    const novaVerze=t=>{if(NV)return;NV=document.createElement("div");NV.className="mmhlas mmnova on";NV.setAttribute("role","status");NV.innerHTML=(t||"Zemské desky byly doplněny.")+' <button type="button">Obnovit</button>';NV.querySelector("button").onclick=obnov;document.body.appendChild(NV);
+    const novaVerze=t=>{if(NV)return;NV=document.createElement("div");NV.className="mmhlas mmnova on";NV.setAttribute("role","status");NV.innerHTML=(t||"Zemské desky byly doplněny.")+' <button type="button">Obnovit</button>';NV.querySelector("button").onclick=obnov;hlasy().appendChild(NV);
       const tik=()=>{if(document.visibilityState==="visible"&&Date.now()-NVT>30000&&(typeof window.mmObnovaMozna!=="function"||window.mmObnovaMozna()))obnov();else setTimeout(tik,5000)};NVT=Date.now();setTimeout(tik,5000)};
     const kontrola=async()=>{if(document.visibilityState!=="visible")return;
       try{const v=await window.MMDB.verze();if(v!==null&&v!==MMV)novaVerze()}catch(e){}};
@@ -651,7 +651,9 @@ function po(D){
       try{const r=await fetch("./",{cache:"no-store"});if(!r.ok)return;const n=dilyH(await r.text());if(n&&n!==KOD)novaVerze("Web má novou verzi.")}catch(e){}};
     window.mmKontrolaKodu=()=>{KODT=0;return kontrolaKodu()};document.addEventListener("visibilitychange",kontrolaKodu);setInterval(kontrolaKodu,600000);setTimeout(kontrolaKodu,60000)}
 }
-function hlas(t,ms){const d=document.createElement("div");d.className="mmhlas";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);
+function hlasy(){let h=document.getElementById("mmhlasy");if(!h){h=document.createElement("div");h.id="mmhlasy";document.body.appendChild(h)}return h}
+function hlas(t,ms){const d=document.createElement("div");d.className="mmhlas";d.setAttribute("role","status");d.textContent=t;
+  hlasy().appendChild(d);
   requestAnimationFrame(()=>d.classList.add("on"));setTimeout(()=>{d.classList.remove("on");setTimeout(()=>d.remove(),400)},ms||4500)}
 window.mmHlas=hlas;
 /* herní stav se ve výřezu nepřepočítává při každé změně času (mm_hra) – načte se zvlášť, se starší databází zůstane ten z výřezu */

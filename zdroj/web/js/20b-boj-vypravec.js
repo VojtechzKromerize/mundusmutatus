@@ -2328,6 +2328,7 @@ document.addEventListener("click", async e => {
       h0 = (S.hraci || []).find(x => x.id === id),
       K = bojKartaH(h0);
     if (!h0 || !K) return;
+    if (!pcz.dataset.bpczt && bojPlosRucne(id, K)) return;
     const v = +pcz.dataset.z,
       typ = pcz.dataset.t || "Slashing",
       kr = !!pcz.dataset.k;

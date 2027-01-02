@@ -541,6 +541,10 @@ function bojPlosHod() {
     mmHlasG("Stav při neúspěchu potřebuje SO záchrany.", 3000);
     return;
   }
+  /* nový hod: postavy, kterým už se zranění zapsalo (samo i ručně), a výzva, která k němu běží */
+  P.hotove = new Set();
+  P.znovu = new Set();
+  P.vid = 0;
   const stN = [],
     cim0 = P.src ? P.src.replace(/^[^:]*:\s*/, "") : "Plošný zásah";
   const r = [],
@@ -662,7 +666,9 @@ function bojPlosHod() {
       ),
     })
       .then(id => {
+        P.vid = +id;
         BPLV[+id] = {
+          panel: P,
           dmg,
           pol: !!P.pol,
           t: P.t,

@@ -479,6 +479,27 @@ document.addEventListener("click", e => {
 });
 /* plošný zásah a iniciativa výzvou: odpovědi hráčů zpracuje vypravěčovo zařízení samo */
 const BPLV = {};
+/* ruční zápis u plošného zásahu vyřídí i výzvu k záchraně: hráči zmizí z telefonu a zranění se neodečte podruhé.
+   Vrátí true, když postava zranění z tohoto zásahu už má – odečte se až po druhém klepnutí. */
+function bojPlosRucne(hid, K) {
+  const Q = BPLOS;
+  if (!Q || !Q.hotove) return false;
+  if (Q.hotove.has(hid) && !Q.znovu.has(hid)) {
+    Q.znovu.add(hid);
+    mmHlasG(`${K.n}: zranění z tohoto zásahu už je zapsané. Klepni znovu, chceš-li ho odečíst ještě jednou.`, 6000);
+    return true;
+  }
+  Q.znovu.delete(hid);
+  Q.hotove.add(hid);
+  const P = Q.vid && BPLV[Q.vid];
+  if (P && !P.hot.has(K.id)) {
+    P.hot.add(K.id);
+    MMDB.gm("mm_vyzva_odpoved", {p_id: Q.vid, p_karta: K.id, p_hod: {txt: "zapsal vypravěč"}})
+      .then(vyzvyNacti)
+      .catch(e => mmHlasG(`Výzvu na telefonu se nepodařilo zrušit: ${e.message || e}`, 5000));
+  }
+  return false;
+}
 let BINIV = new Set();
 function bojVyzZpracuj() {
   if (!GMV || !BOJ.s || !(BOJ.s.aktivni || BOJ.s.priprava)) return;
@@ -494,6 +515,7 @@ function bojVyzZpracuj() {
         h = (s.hraci || []).find(x => x.id === hid),
         K = bojKartaH(h);
       if (!h || !K) return;
+      if (P.panel) P.panel.hotove.add(hid);
       const ok = P.dc ? o.tot >= P.dc : false,
         dmg = rysZachZraneni(P.dmg, ok, P.pol, P.ab, rysEvasion(kTridy(K), kStavy(K).includes("neschopný")));
       let r = {ph: 0, pt: 0, pd: false, msg: "bez zranění"};
