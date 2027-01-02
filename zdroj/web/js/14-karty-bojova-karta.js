@@ -441,7 +441,10 @@ document.addEventListener("click", async e => {
     await kThpDej(K2, n, K, "Rally");
     txt = `${K2.n}: dočasné životy ${n} (1${SD.k}: ${r.txt})`;
   } else if (m[0] === "bait") {
-    if (kMuze(K2)) await kartaStavZmen(K2.id, {uc: [...kUc(K2).filter(u => u.n !== "Bait and Switch"), {n: "Bait and Switch", ac: r.tot}]});
+    if (kMuze(K2)) {
+      const uc = [...kUc(K2).filter(u => u.n !== "Bait and Switch"), {n: "Bait and Switch", ac: r.tot}];
+      await kartaStavZmen(K2.id, {uc});
+    }
     KBAIT[K2.id] = tahKlic(BOJ.s);
     txt = `${K2.n}: AC +${r.tot} (1${SD.k}) do začátku příštího tahu${kMuze(K2) ? "" : " – vypravěč počítá ručně"}`;
   } else if (m[0] === "cmd") txt = `${K2.n}: reakcí jeden útok, ke zranění +${r.tot} (1${SD.k})`;
