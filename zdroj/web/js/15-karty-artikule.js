@@ -598,6 +598,19 @@ document.addEventListener(
   },
   true,
 );
+/* Oroduj za nás jde použít po neúspěšné záchraně: katolík se 2. stupněm, svědomím nad 0 a nevyčerpaným použitím */
+const kOroduj = K => {
+  const D = kDuse(K);
+  return D.vz === "kat" && D.fs >= 2 && D.sv > 0 && !(kartaStav(K.id).zdr || {})["Oroduj za nás"];
+};
+/* Ve jménu Páně!: v boji výběr démonů a nemrtvých, záchrany hodí web */
+const kVeJmenuCile = n => {
+  if (n !== "Ve jménu Páně!" || !(BOJ.s && bojBezi(BOJ.s))) return "";
+  const NP = (BOJ.s.npc || []).filter(bojCilMoz);
+  return NP.length
+    ? ` <select multiple size="${Math.min(4, NP.length)}" data-kcdc aria-label="Démoni a nemrtví, proti kterým pozvedáš kříž">${NP.map(x => `<option value="${besc(x.id)}">${besc(x.n)}</option>`).join("")}</select>`
+    : "";
+};
 function kDuseHtml(K) {
   const D = kDuse(K),
     s = D.sv,
@@ -642,7 +655,7 @@ function kDuseHtml(K) {
         ? `<h4 class="bsph">Feat víry <small>${D.vz ? KVZN[D.vz] : ""}, ${D.fs}. stupeň</small></h4>${s <= 0 ? `<p class="rsmall bhrich">Zatracený – feat víry nefunguje.</p>` : ""}<ul class="kfeat">${feat
             .map(([n, max, st, t]) => {
               const u = Math.min(max, +(U[n] || 0));
-              return `<li><b>${besc(n)}</b>${max ? ` <span class="bzd">${[...Array(max)].map((_, j) => `<button type="button" class="${j < u ? "on" : ""}" data-kzd="${besc(n)}" data-j="${j}" aria-label="${besc(n)} ${j + 1} z ${max}"></button>`).join("")}</span>` : ""} <button type="button" class="gbtn ghost" data-kfeat="${besc(n)}"${s <= 0 || (max && u >= max) ? " disabled" : ""}>Použít</button><br><small>${besc(t)}</small></li>`;
+              return `<li><b>${besc(n)}</b>${max ? ` <span class="bzd">${[...Array(max)].map((_, j) => `<button type="button" class="${j < u ? "on" : ""}" data-kzd="${besc(n)}" data-j="${j}" aria-label="${besc(n)} ${j + 1} z ${max}"></button>`).join("")}</span>` : ""} <button type="button" class="gbtn ghost" data-kfeat="${besc(n)}"${s <= 0 || (max && u >= max) ? " disabled" : ""}>Použít</button>${kVeJmenuCile(n)}<br><small>${besc(t)}</small></li>`;
             })
             .join("")}</ul>`
         : ""
@@ -712,7 +725,7 @@ async function kZpyt(K, tichy) {
   if (!tichy) mmHlasG(`${K.n}: Zpytování svědomí – ${txt}.`, 8000);
   return txt;
 }
-async function kFeat(K, n) {
+async function kFeat(K, n, box) {
   const D = kDuse(K),
     f = (KFEAT[D.vz] || []).find(x => x[0] === n);
   if (!f) return;
@@ -731,6 +744,20 @@ async function kFeat(K, n) {
   }
   const ch = {zdr: U};
   let txt = f[3];
+  if (n === "Ve jménu Páně!" && box && box.querySelector("[data-kcdc]")) {
+    if (!(await kKanalNaCile(K, box, n, "WIS", 12, false, 0))) {
+      mmHlasG("Nejdřív vyber démony nebo nemrtvé v seznamu vedle tlačítka.", 5000);
+      return;
+    }
+    txt = "nižší démoni jsou vyhoštěni, ostatní hází záchranu na WIS (SO 12)";
+  }
+  if (n === "Ktož sú Boží bojovníci!") {
+    const B = BOJ.s && bojBezi(BOJ.s) ? (BOJ.s.hraci || []).map(bojKartaH).filter(Boolean) : KARTY || [],
+      kdo = [...new Set([K, ...B])].map(k => k.n),
+      uc = kUc(K).filter(u => !u.n.startsWith(n + " ⇒ "));
+    ch.uc = [...uc, ...kdo.map(j => ({n: `${n} ⇒ ${j}`}))];
+    txt = `+1d4 k útokům a záchranám na 3 kola: ${kdo.join(", ")}`;
+  }
   if (n === "Přijímání podobojí") {
     const pb = kPB(K),
       sl = kSloty(K)

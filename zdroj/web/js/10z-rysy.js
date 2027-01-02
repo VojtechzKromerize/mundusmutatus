@@ -173,6 +173,9 @@ const rysPoHodu = (typ, S) => {
   /* Mage Slayer – Guarded Mind: neúspěšná záchrana na INT, WIS nebo CHA se změní v úspěch */
   if (typ === "za" && S.mysl > 0 && /^(INT|WIS|CHA)$/.test(S.ab || ""))
     r.push({id: "mind", n: "Guarded Mind – uspět", tip: `Mage Slayer: neúspěšnou záchranu na ${S.ab} změníš v úspěch (zbývá ${S.mysl}).`});
+  /* feat víry katolíků (Artikule): reakcí přehodí neúspěšnou záchranu */
+  if (typ === "za" && S.oroduj)
+    r.push({id: "oroduj", n: "↻ Oroduj za nás", tip: "Reakce, 1× za dlouhý odpočinek: přehodíš neúspěšnou záchranu; platí nový hod."});
   return r;
 };
 /* Battle Master mimo útok: [klíč, manévr, cena, co udělá]; Rally dává dočasné životy kostka + polovina úrovně bojovníka */

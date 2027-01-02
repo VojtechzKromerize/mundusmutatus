@@ -46,3 +46,11 @@ test("pruh tahu: Zealous Presence a Third Eye podle úrovně a rysu, SO Relentle
   assert.match(h, /data-btfeat="eye0"/);
   assert.equal(V(`rysRelentSO(${K})`), 10);
 });
+
+test("featy víry: chorál jde do účinků, Oroduj za nás po záchraně, Ve jménu Páně! vyděsí", () => {
+  assert.equal(V(`ucSecti([{n: "Ktož sú Boží bojovníci!"}])[0].e.kostka`), "1d4");
+  assert.deepEqual(V(`rysPoHodu("za", {tridy: [], oroduj: true}).map(x => x.id)`), ["oroduj"]);
+  assert.deepEqual(V(`rysPoHodu("ov", {tridy: [], oroduj: true})`), []);
+  S.ev("KSPD = KSPD || []");
+  assert.deepEqual(V(`bojSpStav("Ve jménu Páně!").st`), ["vyděšen"]);
+});

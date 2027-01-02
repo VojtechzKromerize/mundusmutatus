@@ -160,7 +160,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | Epic Boon | od 19. úrovně | mimo rozsah |
 
 **Featy víry (Artikule):** všechny mají popis a většina počítadlo; účinek dnes provádí Přijímání podobojí, Přímluva patrona
-a Zřídlo místa. Chybí účinky u Ktož sú Boží bojovníci!, Oroduj za nás, Ve jménu Páně! a Vtělení (cíl Ť).
+a Zřídlo místa. Chorál Ktož sú Boží bojovníci! přidá družině k4, Oroduj za nás je tlačítko po záchraně, Ve jménu Páně! vyděsí vybrané nepřátele; Vtělení zůstává na vypravěči.
 
 **Nehodnocené featy:** dalších víc než sto featů z doplňků (Eberron, Ravenloft, Forgotten Realms…). Vyhodnotí se ten,
 který se objeví na kartě; test úplnosti na to upozorní.

@@ -167,6 +167,14 @@ const UCINKY = {
   Invulnerability: {res: "vse", p: "Immunity vůči všemu zranění (karta počítá Resistance – zranění zapisuj jako 0)"},
   /* ---- kostky k hodům d20 (dřív tabulka KPRID v 17): Bless, Bane, Guidance přičte karta sama; Bardic až po hodu ---- */
   Bless: {kostka: "1d4", na: "ut za", tip: "+1d4 k útokům a záchranám", p: "+1d4 k útokům a záchranám"},
+  /* feat víry kališníků, 3. stupeň (Artikule, Vyznání) */
+  "Ktož sú Boží bojovníci!": {
+    kostka: "1d4",
+    na: "ut za",
+    skryt: 1,
+    tip: "+1d4 k útokům a záchranám (3 kola)",
+    p: "+1d4 k útokům a záchranám, 3 kola – pak účinek zruš",
+  },
   Bane: {kostka: "-1d4", na: "ut za", tip: "−1d4 k útokům a záchranám", p: "−1d4 k útokům a záchranám"},
   Guidance: {kostka: "1d4", na: "ov", tip: "+1d4 k ověřením (zvolená dovednost)", p: "+1d4 k ověřením (zvolená dovednost)"},
   "Emboldening Bond": {

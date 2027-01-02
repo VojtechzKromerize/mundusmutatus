@@ -781,7 +781,7 @@ document.addEventListener("click", async e => {
   }
   const fe = T("[data-kfeat]");
   if (fe) {
-    kFeat(K, fe.dataset.kfeat);
+    kFeat(K, fe.dataset.kfeat, fe.closest(".kduse"));
     return;
   }
   const pk = T("[data-kpok]");

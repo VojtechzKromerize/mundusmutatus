@@ -1167,13 +1167,13 @@ function kUpravHod(r, typ, arg) {
     const x = bK(10);
     r.mods.push(x);
     pop = `Tactical Mind +1d10 (${x})`;
-  } else if (typ === "indom" || typ === "ff") {
+  } else if (typ === "indom" || typ === "ff" || typ === "oroduj") {
     /* nový hod se stejnou výhodou či nevýhodou a bonusem rysu */
     const old = r.d1;
     r.d1 = bK(20);
     if (r.d2 != null) r.d2 = bK(20);
     r.mods.push(+arg || 0);
-    pop = `${typ === "ff" ? "Fanatical Focus" : "Indomitable"}: přehozeno ${old} → ${r.d1}, +${+arg || 0}`;
+    pop = `${typ === "ff" ? "Fanatical Focus" : typ === "oroduj" ? "Oroduj za nás" : "Indomitable"}: přehozeno ${old} → ${r.d1}${+arg ? `, +${+arg}` : ""}`;
   } else if (typ === "mind") {
     pop = "Guarded Mind: záchrana uspěla";
   } else if (typ === "insp") {
@@ -1232,7 +1232,7 @@ async function kPoslUprav(K, typ) {
   if (typ === "bard" && !N.bard) return;
   if (typ === "sd" && !N.sd) return;
   const rys = (N.rys || []).find(x => x.id === typ);
-  if (["tm", "indom", "ff", "mind"].includes(typ) && !rys) return;
+  if (["tm", "indom", "ff", "mind", "oroduj"].includes(typ) && !rys) return;
   const {r, pop} = kUpravHod(P, typ, typ === "sd" ? N.sd : rys ? rys.b : N.st),
     old = P.tot;
   Object.assign(P, r);
@@ -1257,7 +1257,11 @@ async function kPoslUprav(K, typ) {
     if (z) await kZdrUtrat(K, z);
   }
   if (typ === "insp") await kartaStavZmen(K.id, {insp: null});
-  if (typ === "ff") await kartaStavZmen(K.id, {zdr: Object.assign({}, kartaStav(K.id).zdr || {}, {"Fanatical Focus": 1})}, null, {bezZpet: true});
+  if (typ === "oroduj") {
+    const zdr = Object.assign({}, kartaStav(K.id).zdr || {}, {"Oroduj za nás": 1});
+    await kartaStavZmen(K.id, {zdr}, null, {bezZpet: true});
+  } else if (typ === "ff")
+    await kartaStavZmen(K.id, {zdr: Object.assign({}, kartaStav(K.id).zdr || {}, {"Fanatical Focus": 1})}, null, {bezZpet: true});
   else if (rys) {
     const z = kZdrN(K, typ === "tm" ? /^second wind$/i : typ === "mind" ? /^(guarded mind|mage slayer)$/i : /^indomitable$/i);
     if (z) await kZdrUtrat(K, z);

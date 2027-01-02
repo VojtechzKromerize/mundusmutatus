@@ -1141,6 +1141,7 @@ function kHodNabidka(K, co, zapocteno) {
           ab,
           rage: kPri(K).includes("Rage"),
           ffPouzito: !!(kartaStav(K.id).zdr || {})["Fanatical Focus"],
+          oroduj: kOroduj(K),
         }).filter(x => !z.has(x.id))
       : [];
   return {

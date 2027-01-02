@@ -61,6 +61,7 @@ test("kostky jednou za tah: Emboldening Bond jen k prvnímu hodu v tahu, Bardic 
 test("řádky KPRID pro přepínače zůstaly stejné jako dřív", () => {
   assert.deepEqual(V(`KPRID.map(r => r[0])`), [
     "Bless",
+    "Ktož sú Boží bojovníci!",
     "Bane",
     "Guidance",
     "Emboldening Bond",
