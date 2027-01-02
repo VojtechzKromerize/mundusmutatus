@@ -68,7 +68,7 @@ jsou jen historie. Zdroj pravdy je kód (`zdroj/web/js/NN-*.js`, `supabase/schem
 - 2026-10-29 **Sdílená sídla na mapě** (Vojta): místo, které je sídlem rodu i městem skupiny, se kreslí jednou podle jména (`rodM`/`grpM` v 02b), panel místa ukáže „Drží“ i „Patří k“; Kremnice (Jiskra + Uherská města) je pod jedním jménem a souřadnicemi, dolní značka hospodářství je jiná vrstva s posunem. Test v `mapa.test.mjs`.
 - 2027-01-02 **Liar's Dice** na webu: hráč ohlásí součet, vypravěč u útoku dá „Věřím“ / „Prokouknout“. **Při „nasaď“ pustit „schéma do ostré“** (nové pole `lhar` a manévr „Shield Bash“ v `mm_boj_utok`, stav „bezohledný“ v `mm_stavy_pc_ok`); bez něj se ostrý web zachová jako dřív, jen bez prokouknutí.
 - 2027-01-02 **Seznam rysů** (`10z-rysy.js`, `RYSY`): stupeň a stav každého rysu; karta pod Rysy ukazuje „Hlídej sám“. Nový rys povolání nebo feat = řádek v seznamu. Evasion, Danger Sense a Feral Instinct web počítá sám.
-- 2027-01-02 **Automatizace rysů a featů** (Vojta): jeden společný seznam, rozsah do 12. úrovně včetně featů, web neutratí zdroj bez ťuknutí. Soupis ke schválení v `docs/AUTOMATIZACE.md` – programovat až po schválení.
+- 2027-01-02 **Automatizace rysů a featů** (Vojta): jeden společný seznam, rozsah do 12. úrovně včetně featů, web neutratí zdroj bez ťuknutí. Schváleno a z velké části naprogramováno (barbar, klerik, kouzelník, bojovník, střelec, featy, featy víry); stav po řádcích v `docs/AUTOMATIZACE.md`. Otevřené: Know Your Enemy odolnosti hráči, reakce Shield Master na záchranu DEX, vzhled nových tlačítek neověřen v prohlížeči.
 
 ## Hotovo
 
