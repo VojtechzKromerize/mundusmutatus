@@ -1128,6 +1128,8 @@ function kHodNabidka(K, co, zapocteno) {
           tridy: kTridy(K),
           sw: zb(/^second wind$/i),
           indom: zb(/^indomitable$/i),
+          mysl: zb(/^(guarded mind|mage slayer)$/i),
+          ab,
           rage: kPri(K).includes("Rage"),
           ffPouzito: !!(kartaStav(K.id).zdr || {})["Fanatical Focus"],
         }).filter(x => !z.has(x.id))

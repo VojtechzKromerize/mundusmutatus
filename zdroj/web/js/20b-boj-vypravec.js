@@ -341,6 +341,9 @@ function bojUtokVyhodnot0(s, u) {
     if ((o.wme || []).length) o.gm += o.wme.map(e => " · " + e.txt).join("");
     if (o.mne) o.gm += " · " + o.mne.txt;
     {
+      const K = h && bojKartaH(h);
+      if (K && !u.plos && (n.stav || []).includes("soustředí") && kMaRys(K, /^mage slayer$/i))
+        o.gm += " · Mage Slayer: záchranu na udržení soustředění hází s nevýhodou";
       const gs = bojGutShot(h, u, krit && !o.obet);
       if (gs) {
         o.gm += " · " + gs;

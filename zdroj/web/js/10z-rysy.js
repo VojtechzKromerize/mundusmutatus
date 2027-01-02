@@ -99,12 +99,12 @@ Feat|1|Lucky|T|1
 Feat|4|Sharpshooter|S|1
 Feat|4|Crossbow Expert|S|2
 Feat|4|Heavy Armor Master|S|2
-Feat|4|Mage Slayer|T|1
+Feat|4|Mage Slayer|T|2
 Feat|4|Fey Touched;Shadow Touched;Telepathic;Ritual Caster|T|1
 Feat|1|Savage Attacker|T|2
 Feat|1|Lords' Alliance Agent;Protection|T|0
 Feat|4|Dual Wielder|T|2
-Feat|4|Shield Master|T|0
+Feat|4|Shield Master|T|1
 Feat|1|Great Weapon Fighting;Dueling;Thrown Weapon Fighting;Unarmed Fighting;Tavern Brawler|S|0
 Feat|4|Piercer;Crusher;Slasher;Charger;Elemental Adept;Poisoner|T|0
 Feat|1|Interception;Healer;Musician|T|0
@@ -169,6 +169,9 @@ const rysPoHodu = (typ, S) => {
       b: rysZurivost(ba),
       tip: `Přehodíš neúspěšnou záchranu s bonusem +${rysZurivost(ba)}; jednou za Rage, platí nový hod.`,
     });
+  /* Mage Slayer – Guarded Mind: neúspěšná záchrana na INT, WIS nebo CHA se změní v úspěch */
+  if (typ === "za" && S.mysl > 0 && /^(INT|WIS|CHA)$/.test(S.ab || ""))
+    r.push({id: "mind", n: "Guarded Mind – uspět", tip: `Mage Slayer: neúspěšnou záchranu na ${S.ab} změníš v úspěch (zbývá ${S.mysl}).`});
   return r;
 };
 /* Battle Master mimo útok: [klíč, manévr, cena, co udělá]; Rally dává dočasné životy kostka + polovina úrovně bojovníka */

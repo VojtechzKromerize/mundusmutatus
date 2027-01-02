@@ -1173,6 +1173,8 @@ function kUpravHod(r, typ, arg) {
     if (r.d2 != null) r.d2 = bK(20);
     r.mods.push(+arg || 0);
     pop = `${typ === "ff" ? "Fanatical Focus" : "Indomitable"}: přehozeno ${old} → ${r.d1}, +${+arg || 0}`;
+  } else if (typ === "mind") {
+    pop = "Guarded Mind: záchrana uspěla";
   } else if (typ === "insp") {
     const n = bK(20);
     if (!r.v || r.d2 == null) {
@@ -1229,7 +1231,7 @@ async function kPoslUprav(K, typ) {
   if (typ === "bard" && !N.bard) return;
   if (typ === "sd" && !N.sd) return;
   const rys = (N.rys || []).find(x => x.id === typ);
-  if (["tm", "indom", "ff"].includes(typ) && !rys) return;
+  if (["tm", "indom", "ff", "mind"].includes(typ) && !rys) return;
   const {r, pop} = kUpravHod(P, typ, typ === "sd" ? N.sd : rys ? rys.b : N.st),
     old = P.tot;
   Object.assign(P, r);
@@ -1256,7 +1258,7 @@ async function kPoslUprav(K, typ) {
   if (typ === "insp") await kartaStavZmen(K.id, {insp: null});
   if (typ === "ff") await kartaStavZmen(K.id, {zdr: Object.assign({}, kartaStav(K.id).zdr || {}, {"Fanatical Focus": 1})}, null, {bezZpet: true});
   else if (rys) {
-    const z = kZdrN(K, typ === "tm" ? /^second wind$/i : /^indomitable$/i);
+    const z = kZdrN(K, typ === "tm" ? /^second wind$/i : typ === "mind" ? /^(guarded mind|mage slayer)$/i : /^indomitable$/i);
     if (z) await kZdrUtrat(K, z);
   }
   if (L && L.z) {

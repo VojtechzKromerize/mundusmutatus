@@ -178,8 +178,8 @@ function bojWmVyhodnot(u, h, n, E, o) {
 /* manévr Battle Mastera se záchranou (2026-10-25): útok nese {n, dc} z přídavku manévru; při zásahu vypravěč hodí záchranu cíle sám
    a následek (MANZ v čistém 10p) se zapíše při potvrzení spolu s mistrovstvím (bojWmProved) */
 function bojManPayload(K, x) {
-  const r = K && (x.rid || []).find(q => q.g === "m" && MANZ[q.n]);
-  return r ? {n: r.n, dc: kSDdc(K)} : null;
+  const r = K && (x.rid || []).find(q => (q.g === "m" || q.g === "sm") && MANZ[q.n]);
+  return r ? {n: r.n, dc: r.dc || kSDdc(K)} : null;
 }
 function bojManVyhodnot(u, n, E) {
   const M = u && u.man && MANZ[u.man.n];

@@ -28,3 +28,14 @@ test("Dual Wielder: bonusový útok i nelehkou zbraní na blízko, obouruční n
   assert.equal(navic(["Dual Wielder"], ["Two-Handed", "Heavy"]), null);
   assert.equal(navic([], ["Versatile (1d10)"]), null);
 });
+
+test("Shield Master: úder štítem jde jako záchrana STR, po selhání sráží", () => {
+  const r = JSON.parse(S.ev(`JSON.stringify(manVysledek("Shield Bash", false))`));
+  assert.equal(r.st, "sražen");
+});
+
+test("Mage Slayer: Guarded Mind jen po záchraně na INT, WIS a CHA", () => {
+  const n = ab => JSON.parse(S.ev(`JSON.stringify(rysPoHodu("za", {tridy: [], mysl: 1, ab: "${ab}"}).map(x => x.id))`));
+  assert.deepEqual(n("WIS"), ["mind"]);
+  assert.deepEqual(n("DEX"), []);
+});

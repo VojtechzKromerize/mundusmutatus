@@ -106,6 +106,18 @@ function bojJaRidery(K, me, w, q, s, O) {
         pozn: `+${dfz} ${t} zranění: první zásah v tahu během zuřivosti`,
       }),
     );
+  /* Shield Master: po zásahu zbraní na blízko jednou za tah úder štítem (záchranu cíle hodí vypravěč) */
+  if (blizko && !uz("sm") && kMaRys(K, /^shield master$/i)) {
+    const dc = 8 + Math.floor(((kVl(K, "STR") || 10) - 10) / 2) + kPB(K);
+    R.push({
+      k: "sb",
+      g: "sm",
+      n: "Shield Bash",
+      cim: `úder štítem (STR SO ${dc})`,
+      dc,
+      pozn: `Shield Master: cíl hází STR proti SO ${dc}, jinak ho srazíš nebo odstrčíš o 5 stop (máš-li nasazený štít)`,
+    });
+  }
   const SD = kSD(K);
   if (SD && SD.zb > 0) {
     const M = kManevry(K),
@@ -182,7 +194,7 @@ function bojJaRid(k, hid) {
     const x = kk.x ? ` + ${kk.x} (${R.n})` : "";
     q.dmg = (+q.dmg || 0) + kk.t;
     q.zx = (q.zx || "") + x;
-    q.rid.push({k, g: R.g, n: R.n, t: kk.t, x, cena: R.cena || null, ba: R.ba || 0, cim: R.cim || R.n});
+    q.rid.push({k, g: R.g, n: R.n, t: kk.t, x, cena: R.cena || null, ba: R.ba || 0, cim: R.cim || R.n, ...(R.dc ? {dc: R.dc} : {})});
     txt = kk.x ? `${R.n} ${kk.x} = ${kk.t} → zranění ${q.dmg}` : `${R.n} přidán`;
   }
   if (ser.indexOf(q) === 0) O.dmg = String(q.dmg);
@@ -197,7 +209,7 @@ async function bojJaRidPo(K, me, SER, O) {
   O.ridT = tahObnov(O.ridT || {}, tahKlic(s));
   for (const q of SER || [])
     for (const r of q.rid || []) {
-      if (/^(ds|es|sa|dr|df|nl|cl|svg)$/.test(r.g)) tahJednouZapis(O.ridT, r.g);
+      if (/^(ds|es|sa|dr|df|nl|cl|svg|sm)$/.test(r.g)) tahJednouZapis(O.ridT, r.g);
       if (r.g === "nl" || r.g === "cl" || r.g === "svg") Object.values(O.zvt || {}).forEach(T => delete T[r.g]);
       const c = r.cena;
       try {

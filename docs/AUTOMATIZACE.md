@@ -142,8 +142,8 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | Two-Weapon Fighting | Ctibor | ✅ | S | |
 | Dual Wielder | Ctibor | ✅ | Ť | přepínač „Útok navíc“ i u jiné než lehké zbraně na blízko |
 | Protection | Jáchym | ✗ | Ť | reakce: nevýhoda útoku na spojence |
-| Shield Master | Jáchym | ✗ | Ť | úder štítem po zásahu; reakce u záchrany DEX |
-| Mage Slayer | Jáchym | ◐ počítadlo | Ť | Guarded Mind po neúspěšné záchraně; nevýhoda na soustředění cíle |
+| Shield Master | Jáchym | ◐ | Ť | úder štítem po zásahu se záchranou cíle; u záchrany DEX zatím ručně |
+| Mage Slayer | Jáchym | ✅ | Ť | tlačítko „Guarded Mind – uspět“ po neúspěšné záchraně; u útoku na soustředícího se cíle připomínka nevýhody |
 | Heavy Armor Master | Jáchym | ◐ obětování +1 (Artikule) | S | snížení zranění o PB před půlením |
 | Tough | Jáchym | ✅ | S | |
 

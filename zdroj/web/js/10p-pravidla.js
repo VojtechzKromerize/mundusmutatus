@@ -433,6 +433,7 @@ const bojKonDC = d => Math.min(30, Math.max(10, Math.floor((+d || 0) / 2)));
    zásahu (20g). st = stav cíle, ef = značka účinku, okdy "konec" = skončí na konci příštího tahu útočníka (jako Vex), vel = jen
    na tvora Velkého a menšího ---- */
 const MANZ = {
+  "Shield Bash": {ab: "STR", st: "sražen", txt: "sražen (Prone) – nebo ho místo toho odstrč o 5 stop a stav zruš"},
   "Trip Attack": {ab: "STR", st: "sražen", vel: true, txt: "sražen (Prone)"},
   "Menacing Attack": {ab: "WIS", st: "vyděšen", okdy: "konec", txt: "vyděšen (Frightened) do konce příštího tahu útočníka"},
   "Pushing Attack": {ab: "STR", vel: true, txt: "odstrčen až o 15 stop – posuň figurku"},
