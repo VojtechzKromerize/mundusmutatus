@@ -546,6 +546,11 @@ function kSchopHtml(K) {
       pa = kTrU(c, "Paladin"),
       o = [];
     if (kl) {
+      const NP = BOJ.s && bojBezi(BOJ.s) ? (BOJ.s.npc || []).filter(bojCilMoz) : [];
+      if (NP.length)
+        o.push(
+          `<select multiple size="${Math.min(4, NP.length)}" data-kcdc aria-label="Cíle Channel Divinity mezi nepřáteli" ${btip("Vyber nepřátele: záchrany a následek vyhodnotí web, vypravěč potvrdí")}>${NP.map(n => `<option value="${besc(n.id)}">${besc(n.n)}</option>`).join("")}</select>`,
+        );
       o.push(
         `<button type="button" class="gbtn ghost" data-kcd="spark-l">Divine Spark: léčení ${kSparkK(K)}d8${bsg(kMd(K, "WIS"))}</button>${kSpojSel(K, "data-kcdk", true)}`,
       );
@@ -803,7 +808,7 @@ document.addEventListener("click", async e => {
         const K2 = KARTBY[(box.querySelector("[data-kcdk]") || {}).value] || K;
         await kLecKarta(K2, r.tot, K, "Divine Spark");
         kHodZapis({k: K.id, kdo: K.n, co: "Divine Spark – léčení", tot: r.tot, txt: `${K2.n}: ${r.txt}`});
-      } else
+      } else if (!(await kKanalNaCile(K, box, "Divine Spark", "CON", dc, true, r.tot)))
         kHodZapis({
           k: K.id,
           kdo: K.n,
@@ -813,6 +818,11 @@ document.addEventListener("click", async e => {
         });
       mmHlasG(`Divine Spark: ${r.tot}`, 4000);
       return;
+    }
+    /* Turn Undead s vybranými cíli: záchrany, stavy a od 5. úrovně Sear Undead (svaté zranění) */
+    if (t === "turn") {
+      const se = kTrU(kCtx(K), "Cleric") >= 5 ? kVyraz(`${Math.max(1, w)}d8`) : null;
+      if (await kKanalNaCile(K, box, "Turn Undead", "WIS", dc, false, se ? se.tot : 0)) return;
     }
     const tx = {
       turn: `nemrtví do 30 stop: WIS záchrana SO ${dc}; neúspěch = Vyděšen (Frightened) a Neschopný (Incapacitated) 1 minutu nebo do zranění`,
@@ -1597,3 +1607,17 @@ const kRit = x =>
 const kRitI = () =>
   `<span class="kspi kspr" role="img" aria-label="Rituál" ${btip("Rituál (Ritual) – lze seslat o 10 minut déle bez slotu")}>${KIRIT}</span>`;
 const kSpZn = x => `${x.kon ? kKonI() : ""}${kRit(x) ? kRitI() : ""}`;
+/* Channel Divinity na vybrané nepřátele: jde vypravěči stejnou cestou jako plošné kouzlo (záchrany hodí web) */
+async function kKanalNaCile(K, box, cim, ab, dc, pol, dmg) {
+  const ci = [...((box.querySelector("[data-kcdc]") || {}).selectedOptions || [])].map(o => o.value).slice(0, 12),
+    s = BOJ.s,
+    me = s && (s.hraci || []).find(h => (bojKartaH(h) || {}).id === K.id);
+  if (!ci.length || !me) return false;
+  const u = {ci, cim, hod: 0, dmg: Math.min(300, dmg), t: "Radiant", plos: {ab, dc, pol}};
+  if (GMV) bojUtokProved(s, Object.assign({h: me.id}, u), null);
+  else await bojDB.utok(me.id, u);
+  kHodZapis({k: K.id, kdo: K.n, co: cim, txt: `${ci.length} cílů · ${ab} SO ${dc}${dmg ? ` · ${dmg} Radiant` : ""}`});
+  mmHlasG(`${cim}: ${GMV ? "vyhodnoceno" : "odesláno vypravěči"}.`, 4000);
+  kartyPrekresli();
+  return true;
+}

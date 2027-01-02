@@ -107,12 +107,12 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 |---|---|---|---|---|
 | 1 | Spellcasting | ✅ | S | |
 | 1 | Divine Order | – | T | |
-| 2 | Channel Divinity: Divine Spark | ◐ hod a zápis | Ť | zranění se záchranou rovnou na nepřítele |
-| 2 | Channel Divinity: Turn Undead | ◐ zápis | Ť | výběr nemrtvých, záchrany a stavy |
+| 2 | Channel Divinity: Divine Spark | ✅ | Ť | výběr nepřátel: záchrana CON a zranění jdou vypravěči |
+| 2 | Channel Divinity: Turn Undead | ✅ | Ť | výběr nemrtvých: záchrany WIS a stavy na minutu; zrušení při zranění hlídá vypravěč |
 | 3 | Peace Domain Spells, Emboldening Bond | ✅ | S/Ť | |
 | 3 | Implement of Peace | – | T | |
 | 3 | Balm of Peace | ◐ jen postavy s kartou | Ť | i společníci a NPC |
-| 5 | Sear Undead | ✗ | S | svaté zranění nemrtvým, kteří neuspějí |
+| 5 | Sear Undead | ✅ | S | od 5. úrovně přidá Turn Undead svaté zranění tomu, kdo neuspěje |
 | 6 | Protective Bond | ✅ | Ť | |
 | 7 | Blessed Strikes | ◐ jen Potent Spellcasting | Ť | volba Divine Strike (+1d8 zbraní) |
 | 10 | Divine Intervention | ◐ počítadlo | Ť | seslat kouzlo do 5. stupně bez slotu |

@@ -58,3 +58,10 @@ test("Brutal Strike: při zásahu přidá 1d10", () => {
   assert.equal(p.dmg, 18);
   assert.match(p.zx, /Brutal Strike/);
 });
+
+test("Turn Undead: po neúspěchu stavy na minutu", () => {
+  S.ev("KSPD = KSPD || []");
+  const r = JSON.parse(S.ev(`JSON.stringify(bojSpStav("Turn Undead"))`));
+  assert.deepEqual(r.st, ["vyděšen", "neschopný"]);
+  assert.equal(r.k, 10);
+});

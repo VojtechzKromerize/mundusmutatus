@@ -24,13 +24,13 @@ Barbarian|11|Relentless Rage|T|0
 Cleric|1|Spellcasting|S|2
 Cleric|1|Divine Order|X|2
 Cleric|2|Channel Divinity|T|2
-Cleric|2|Divine Spark|T|1
-Cleric|2|Turn Undead|T|1
+Cleric|2|Divine Spark|T|2
+Cleric|2|Turn Undead|T|2
 Cleric|3|Peace Domain Spells;Domain Spells|S|2
 Cleric|3|Implement of Peace|X|2
 Cleric|3|Emboldening Bond|T|2
 Cleric|3|Balm of Peace|T|1
-Cleric|5|Sear Undead|S|0
+Cleric|5|Sear Undead|S|2
 Cleric|6|Protective Bond|T|2
 Cleric|7|Blessed Strikes|T|1
 Cleric|10|Divine Intervention|T|1

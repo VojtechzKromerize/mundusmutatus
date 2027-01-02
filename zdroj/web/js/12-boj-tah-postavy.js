@@ -182,6 +182,8 @@ function bojSpStav(cim) {
       .replace(/\s*\(\d+\. st\.\)\s*$/, "")
       .trim(),
     d = kSpA(nm);
+  /* Channel Divinity klerika: Turn Undead není kouzlo, ale po neúspěšné záchraně dává stavy na minutu */
+  if (nm === "Turn Undead") return {n: nm, st: ["vyděšen", "neschopný"], k: 10, op: false, kon: false};
   if (!d) return null;
   const t = String(d.t || ""),
     EN = Object.fromEntries(Object.entries(SRDST).map(([k, v]) => [v.en, k])),
