@@ -186,6 +186,8 @@ function bojUtokVyhodnot(s, u) {
   const k =
     u.id +
     "|" +
+    u.dmg +
+    "|" +
     (u.ci || [])
       .map(ci => {
         const n = (s.npc || []).find(x => x.id === ci);
@@ -519,8 +521,10 @@ function bojUtokyNove() {
   if (!GMV || !BOJ.s || !BOJ.s.aktivni) return;
   const P = (BOJ.s.utoky || []).filter(u => u.stav === "ceka" && !bojUtokBezi(u.id));
   if (!P.length) return;
-  if (bojAuto.get()) P.forEach(u => bojUtokPotvrd(u.id));
-  else {
+  /* ohlášené Lhářské kostky se samy nezapisují – vypravěč musí říct, zda věří */
+  const sam = bojAuto.get() ? P.filter(u => u.lhar == null) : [];
+  sam.forEach(u => bojUtokPotvrd(u.id));
+  if (sam.length < P.length) {
     renderBoj();
     mmHlasG(`${P.length === 1 ? "Útok hráče čeká" : "Útoky hráčů čekají"} na potvrzení.`, 3500);
   }
@@ -689,7 +693,7 @@ function bojUtokyPanel(s) {
   if (!P.length) return navrhyGmHtml();
   return `${navrhyGmHtml()}<section class="butkp bmor bkonc"><b>Útoky hráčů k potvrzení</b><ul>${P.map(u => {
     const V = bojUtokVyhodnot(s, u);
-    return `<li><b>${besc(V.an)}</b> · ${besc(u.cim || "útok")}${bojUtEf(u) ? " · účinek kouzla bez hodu" : `${u.plos ? ` · plošně ${u.plos.ab} SO ${u.plos.dc}` : ` · útok ${u.hod}${u.d ? ` (d20 ${u.d})` : ""}`} · zranění ${u.dmg} ${besc(bojZrCz(u.t))}`}<br><small>${V.r.map(o => besc(o.gm) + (o.leg ? ` <button type="button" class="badd" data-bulr="${u.id}" data-ci="${o.ci}" ${btip("Nepřítel místo neúspěchu uspěje – spotřebuje jedno použití Legendární odolnosti")}>Legendární odolnost (${o.leg})</button>` : "")).join("<br>")}</small> <button type="button" class="gbtn" data-bupot="${u.id}">Zapsat</button><button type="button" class="gbtn ghost" data-buzam="${u.id}">Zamítnout</button></li>`;
+    return `<li><b>${besc(V.an)}</b> · ${besc(u.cim || "útok")}${bojUtEf(u) ? " · účinek kouzla bez hodu" : `${u.plos ? ` · plošně ${u.plos.ab} SO ${u.plos.dc}` : ` · útok ${u.hod}${u.d ? ` (d20 ${u.d})` : ""}`} · zranění ${u.dmg} ${besc(bojZrCz(u.t))}`}<br><small>${V.r.map(o => besc(o.gm) + (o.leg ? ` <button type="button" class="badd" data-bulr="${u.id}" data-ci="${o.ci}" ${btip("Nepřítel místo neúspěchu uspěje – spotřebuje jedno použití Legendární odolnosti")}>Legendární odolnost (${o.leg})</button>` : "")).join("<br>")}</small> ${u.lhar != null ? `<br><small><b>Lhářské kostky:</b> ohlašuje ${u.dmg}.</small> <button type="button" class="gbtn ghost" data-bulhar="${u.id}" ${btip("Prokouknout blaf: lhal-li, zraní polovinou hozeného; mluvil-li pravdu, dvojnásobkem")}>Prokouknout</button>` : ""} <button type="button" class="gbtn" data-bupot="${u.id}">${u.lhar != null ? "Věřím – zapsat" : "Zapsat"}</button><button type="button" class="gbtn ghost" data-buzam="${u.id}">Zamítnout</button></li>`;
   }).join("")}</ul></section>`;
 }
 /* statistika boje ze záznamu vypravěče */
@@ -2095,6 +2099,23 @@ document.addEventListener("click", async e => {
       BPRAV ? (matchMedia("(hover: hover)").matches ? "#bpravidla [data-hl]" : "#bpravidla .bprx") : BKRO ? "#bkritsup .bprx" : null,
     );
     if (x) x.focus({preventScroll: true});
+    return;
+  }
+  const blh = T("[data-bulhar]");
+  if (blh) {
+    const u = ((BOJ.s || {}).utoky || []).find(x => String(x.id) === blh.dataset.bulhar);
+    if (!u || u.lhar == null) return;
+    const d = strLharOdhal(u.dmg, u.lhar),
+      txt = `${u.dmg === u.lhar ? "mluvil pravdu" : "lhal"} (padlo ${u.lhar}, ohlásil ${u.dmg}) → zranění ${d}`;
+    bojZmen(z => {
+      const q = (z.utoky || []).find(x => x.id === u.id);
+      if (q) {
+        q.dmg = Math.min(300, d);
+        delete q.lhar;
+      }
+    });
+    mmHlasG(`Lhářské kostky: ${txt}.`, 6000);
+    renderBoj();
     return;
   }
   const bpo = T("[data-bupot]");

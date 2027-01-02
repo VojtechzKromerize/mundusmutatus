@@ -391,7 +391,7 @@ function bojJaUtokHtml(s, me) {
       return v
         ? `<p class="bjuvys ${v === "vedle" ? "bmis" : "bkr"}">${v === "vedle" ? "Vedle" : v === "zásah" ? "Zásah!" : "Kritický zásah!"}</p>`
         : "";
-    })()}${BJU.info ? `<p class="rsmall">${besc(BJU.info)}</p>` : ""}${!BJU.plos && ((BJU.serie && BJU.serie.length) || BJU.hod !== "") ? bojJaUprHtml(K) : ""}${BJU.serie && BJU.serie.length > 1 ? `<ol class="bjuser">${BJU.serie.map(x => `<li>útok <b>${x.hod}</b>${x.krit ? " (krit)" : x.d === 1 ? " (1)" : ""}${(x.upr || []).length ? ` <small>(${besc(x.upr.join(", "))})</small>` : ""}${x.vys ? ` <b class="bjuv ${x.vys === "vedle" ? "bmis" : "bkr"}">${x.vys}</b>` : ""} · zranění <b>${x.dmg}</b></li>`).join("")}</ol>` : ""}<p><button type="button" class="gbtn" data-juposl>${BJU.serie && BJU.serie.length > 1 ? `Poslat ${BJU.serie.length} útoky` : "Poslat vypravěči"}</button> <small class="rsmall">Hned vidíš, zda jsi zasáhl; zranění a jeho následky vyhodnotí vypravěč.</small></p>
+    })()}${BJU.info ? `<p class="rsmall">${besc(BJU.info)}</p>` : ""}${bojLharHtml()}${!BJU.plos && ((BJU.serie && BJU.serie.length) || BJU.hod !== "") ? bojJaUprHtml(K) : ""}${BJU.serie && BJU.serie.length > 1 ? `<ol class="bjuser">${BJU.serie.map(x => `<li>útok <b>${x.hod}</b>${x.krit ? " (krit)" : x.d === 1 ? " (1)" : ""}${(x.upr || []).length ? ` <small>(${besc(x.upr.join(", "))})</small>` : ""}${x.vys ? ` <b class="bjuv ${x.vys === "vedle" ? "bmis" : "bkr"}">${x.vys}</b>` : ""} · zranění <b>${x.dmg}</b></li>`).join("")}</ol>` : ""}<p><button type="button" class="gbtn" data-juposl>${BJU.serie && BJU.serie.length > 1 ? `Poslat ${BJU.serie.length} útoky` : "Poslat vypravěči"}</button> <small class="rsmall">Hned vidíš, zda jsi zasáhl; zranění a jeho následky vyhodnotí vypravěč.</small></p>
     ${moje.length ? `<ul class="bjumoje">${moje.map(u => `<li>${besc(u.cim || "útok")} → ${besc((u.ci || []).map(i => bojJm(s, i)).join(", "))}: <b>${u.stav === "ceka" ? "čeká na vypravěče" : besc(u.vys || u.stav)}</b></li>`).join("")}</ul>` : ""}</div></details>`;
 }
 /* Hex a Hunter's Mark: přídavek se přičte sám proti nepříteli se značkou od této postavy (a jen proti němu, když postava nějakou značku má) */
@@ -606,6 +606,13 @@ function bojJaHod() {
   }
   BJU.kmin = kmin;
   BJU.serie = ser;
+  /* Lhářské kostky (10x): první zásah na dálku po utracení kostky se ohlašuje – skutečný hod vidí jen hráč */
+  const lh = ser[ser.length - 1];
+  if (BJU.lhar === tahKlic(s) && w.dal && lh && lh.dmg > 0 && !ser.some(x => x.lhar != null)) {
+    lh.lhar = lh.dmg;
+    lh.lmax = Math.max(lh.dmg, lh.ru ? strLharMax(lh.dz && lh.dz.z, lh.krit) + ((lh.dz && lh.dz.plus) || 0) : strLharMax(lh.zx));
+    BJU.lharo = "";
+  }
   let zv = "";
   BJU.zav = null;
   if (K) {
@@ -618,6 +625,13 @@ function bojJaHod() {
   if (!NV && iU >= nU - 1) bojBptOznac("A");
   if (typeof bojWZalicPohyb === "function") bojWZalicPohyb(K, w, ZT);
   bojListPrekresli();
+}
+/* Lhářské kostky: kolik hráč ohlásí (skutečný hod vidí jen on) */
+function bojLharHtml() {
+  const x = (BJU.serie || []).find(q => q.lhar != null);
+  return x
+    ? `<p class="rsmall"><label>Lhářské kostky – ohlas <input type="number" data-ju="lharo" min="0" max="${x.lmax}" value="${besc(BJU.lharo === "" || BJU.lharo == null ? x.lhar : BJU.lharo)}" inputmode="numeric"></label> padlo ti ${x.lhar} (vidíš jen ty), ohlásit jde nejvýš ${x.lmax}.</p>`
+    : "";
 }
 /* hráč: poslat útok vypravěči */
 async function bojJaPosli() {
@@ -683,6 +697,13 @@ async function bojJaPosli() {
       }
       const man = bojManPayload(K, x);
       if (man) u.man = man;
+      /* Lhářské kostky: jde ohlášený součet, skutečný hod vypravěč uvidí až po prokouknutí */
+      if (x.lhar != null) {
+        u.lhar = Math.min(300, Math.round(+x.lhar));
+        const o = BJU.lharo === "" || BJU.lharo == null ? x.lhar : +BJU.lharo || 0;
+        u.dmg = Math.max(0, Math.min(x.lmax, 300, Math.round(o)));
+        x.zx = "";
+      }
       /* Šrám Střelce (Grazing Shot, 13): zranění při minutí – vypravěč ho při potvrzení odečte cíli */
       if (+x.sram > 0) u.sram = Math.min(40, Math.round(+x.sram));
       L.push(u);
@@ -725,10 +746,11 @@ async function bojJaPosli() {
         const r = await bojDB.utok(me.id, u);
         if (r && r.$fronta) fr = true;
       } catch (e) {
-        if (!(u.sl || u.zv || u.wm) || !/neplatný útok/.test(e.message || "")) throw e;
+        if (!(u.sl || u.zv || u.wm || u.lhar != null) || !/neplatný útok/.test(e.message || "")) throw e;
         delete u.sl;
         delete u.zv;
         delete u.wm;
+        delete u.lhar;
         await bojDB.utok(me.id, u);
       }
       ok++;
@@ -746,6 +768,7 @@ async function bojJaPosli() {
       BJU.sl = "";
     }
     BJU.hod = BJU.d = BJU.dmg = "";
+    if (L.some(u => u.lhar != null)) BJU.lhar = BJU.lharo = "";
     BJU.serie = null;
     BJU.info = fr
       ? "Bez připojení – útok odejde vypravěči, až bude signál."

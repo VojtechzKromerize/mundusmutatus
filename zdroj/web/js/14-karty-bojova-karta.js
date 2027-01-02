@@ -399,6 +399,7 @@ document.addEventListener("click", async e => {
   await kZdrUtrat(K, RD);
   tahOznac(P, "BA");
   let txt = x[5];
+  if (k === "lhar") BJU.lhar = tahKlic(BOJ.s);
   if (k === "zuby" && r) {
     const S = kartaStav(K.id),
       thp = strZuby(r.tot, kStrU(K), S.thp);

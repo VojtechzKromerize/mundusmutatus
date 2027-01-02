@@ -74,7 +74,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 2 👤 | Bite the Bullet, Grazing Shot, Maverick Spirit, Skin of Your Teeth | ✅ | Ť | |
 | 2 👤 | Blindfire, Dodge Roll | ◐ utratí kostku a zapíše | Ť+P | Blindfire: účinek na kartě do konce tahu; Dodge Roll: nabití zbraně |
 | 3 👤 | Poker Face | – | T | |
-| 3 👤 | Liar's Dice | ◐ utratí kostku a zapíše | Ť | tajný hod, ohlášený součet, vypravěč „věřím / prokouknuto“, následek spočítá web. Strop: maximum kostek + modifikátor |
+| 3 👤 | Liar's Dice | ✅ | Ť | tajný hod, ohlášený součet, vypravěč „věřím / prokouknuto“, následek spočítá web. Strop: maximum kostek + modifikátor |
 | 5 👤 | Extra Attack (i těžká rána) | ✅ | S | |
 | 5 👤 | Gut Shot | ◐ připomínka | Ť | vypravěč potvrdí a cíl dostane účinek na minutu |
 | 6 👤 | Risky Business | ✅ | Ť | |

@@ -170,3 +170,13 @@ test("vypravěč: Šrám zraní i při minutí, Gut Shot připomene střelu v t�
       S.ev(`BOJ.s = ${B0}`);
     }
   }));
+
+test("Liar's Dice: strop ohlášeného zranění a následek prokouknutí", async () => {
+  const {ciste} = await import("./ciste.mjs");
+  const C = ciste();
+  assert.equal(C.ev(`strLharMax("1d10(3)+4")`), 14);
+  assert.equal(C.ev(`strLharMax("2d10(3+7)+4 + 1d6(5) (Hex)")`), 30);
+  assert.equal(C.ev(`strLharMax("1d10", true) + 4`), 24);
+  assert.equal(C.ev("strLharOdhal(14, 6)"), 3, "lhal");
+  assert.equal(C.ev("strLharOdhal(9, 9)"), 18, "mluvil pravdu");
+});

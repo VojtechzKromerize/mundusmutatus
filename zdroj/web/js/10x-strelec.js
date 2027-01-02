@@ -32,3 +32,18 @@ const STRKOUSKY = [
 const strKousek = k => STRKOUSKY.find(x => x[0] === k) || null;
 /* Hazard (Risky Business, Karbaník 6): jednou za tah si dáš nevýhodu k útoku a vrátíš si jednu utracenou kostku */
 const strHazard = (u, karb, uz, zb, max) => (+u || 0) >= 6 && !!karb && !uz && (+zb || 0) < (+max || 0);
+/* Liar's Dice: nejvyšší zranění, které jde ohlásit = maximum kostek + modifikátor (Vojta 2027-01-02); z = rozpis hodu
+   („2d10(3+7)+4 + 1d6(5) (Hex)“) nebo výraz zbraně („1d10“), krit zdvojí kostky jen u výrazu (rozpis už je zdvojený) */
+function strLharMax(z, krit) {
+  let t = 0;
+  const zb = String(z || "")
+    .replace(/(\d*)d(\d+)(\([^)]*\))?/g, (m, n, s, hody) => {
+      t += (+n || 1) * +s * (krit && !hody ? 2 : 1);
+      return " ";
+    })
+    .replace(/\([^)]*\)/g, " ");
+  (zb.match(/[+-]\s*\d+/g) || []).forEach(x => (t += +x.replace(/\s+/g, "")));
+  return Math.max(0, t);
+}
+/* vypravěč blaf prokoukl: lhal-li hráč, zraní polovinou hozeného, mluvil-li pravdu, dvojnásobkem */
+const strLharOdhal = (ohlaseno, hozeno) => (ohlaseno === hozeno ? hozeno * 2 : Math.floor(hozeno / 2));
