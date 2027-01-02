@@ -381,6 +381,10 @@ async function kartaOdpocinek(K, dlouhy, bez) {
     });
     ch.zdr = Object.keys(U).length ? U : null;
     msg.push("zdroje s obnovou krátkým odpočinkem a sloty paktu obnoveny");
+    if (S.vycerp && kTrU(kCtx(K), "Ranger") >= 10) {
+      ch.vycerp = S.vycerp - 1 || null;
+      msg.push("Tireless: vyčerpání −1");
+    }
   }
   {
     const P = kPri(K),

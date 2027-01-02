@@ -210,13 +210,40 @@ function kRysyVarJednou(L) {
 const kRysyAktivni = K =>
   kRysyVarJednou([...(K.rysy2 || []).filter(r => (r.cas || r.max) && !KMAST.test(String(r.n || "").trim())), ...(kDopl(K).rysy || [])]);
 /* schopnosti s tlačítkem Použít (Vojta 2026-10-29): použití se odečte, výsledek uplatní a v boji se odškrtne čas (bonusová akce) */
-const KRYSPOUZ = [[/^second wind\b/i, "Second Wind (bonusová akce): obnoví 1d10 + úroveň bojovníka životů"]];
+const KRYSPOUZ = [
+  [/^second wind\b/i, "Second Wind (bonusová akce): obnoví 1d10 + úroveň bojovníka životů"],
+  [/^tireless\b/i, "Tireless (akce): dočasné životy 1d8 + WIS"],
+  [/^beguiling twist\b/i, "Beguiling Twist (reakce po úspěšné záchraně proti okouzlení či vyděšení): jiný tvor do 120 stop hází WIS záchranu"],
+];
 async function kRysPouzij(K, n) {
   const r = kRysyAktivni(K).find(x => x.n === n),
     U = Object.assign({}, kartaStav(K.id).zdr || {}),
     u = +(U[n] || 0);
   if (!r || (r.max && u >= r.max)) return;
-  if (/^second wind\b/i.test(n)) {
+  const vBoji = typeof bojBptOznac === "function" && BOJ.s && bojBezi(BOJ.s),
+    hotovo = () => (curView === "boj" ? bojPrekresli() : kartyPrekresli());
+  if (/^tireless\b/i.test(n)) {
+    const w = Math.max(1, kMd(K, "WIS")),
+      d = bK(8),
+      thp = Math.max(+kartaStav(K.id).thp || 0, d + w);
+    U[n] = u + 1;
+    await kartaStavZmen(K.id, {zdr: U, thp}, null, {bezZpet: true});
+    if (vBoji) bojBptOznac("A");
+    kHodZapis({k: K.id, kdo: K.n, co: "Tireless", tot: d + w, d, txt: `d8 ${d} + ${w} (WIS) = ${d + w} dočasných HP`});
+    (GMV ? mmHlasG : mmHlas)(`${K.n}: Tireless – dočasné životy ${thp}.`, 4500);
+    hotovo();
+  } else if (/^beguiling twist\b/i.test(n)) {
+    const dc = 8 + kPB(K) + kMd(K, "WIS");
+    if (vBoji) bojBptOznac("R");
+    kHodZapis({
+      k: K.id,
+      kdo: K.n,
+      co: "Beguiling Twist",
+      txt: `reakce – jiný tvor do 120 stop: WIS záchrana SO ${dc}, jinak minutu Okouzlený nebo Vyděšený`,
+    });
+    (GMV ? mmHlasG : mmHlas)(`Beguiling Twist: řekni vypravěči cíl (WIS záchrana SO ${dc}).`, 5500);
+    hotovo();
+  } else if (/^second wind\b/i.test(n)) {
     const lv = kTrU(kCtx(K), "Fighter") || kLv(K),
       d = bK(10),
       tot = d + lv;
@@ -498,7 +525,14 @@ function kPzKouzla(K) {
 }
 /* volné „sloty“ kouzla: u kouzla z předmětu volby počtu nábojů (každá se stupněm, který dá) */
 function kSlX(K, x) {
-  if (!x.pz) return kSloty(K).filter(q => q.st >= x.st && q.u < q.max);
+  if (!x.pz) {
+    const L = kSloty(K).filter(q => q.st >= x.st && q.u < q.max),
+      re = RYSZDARMA[x.n],
+      z = re && kZdrN(K, re);
+    /* seslání bez pozice z rysu (Favored Enemy, Fey Reinforcements) – nabízí se první */
+    if (z && z.zb > 0) L.unshift({k: z.q.n, st: x.st, max: z.q.max, u: z.q.max - z.zb, lab: `${z.q.n} zdarma`});
+    return L;
+  }
   const P = x.pz,
     R = [];
   for (let c = P.c; c <= P.mx && c <= P.zb; c++)
@@ -513,7 +547,7 @@ function kSlX(K, x) {
   if (P.c === 0 && !R.length) R.push({k: "pz0", st: x.st, max: 0, u: 0, nab: 0, lab: "bez náboje"});
   return R;
 }
-const kMaSl = (K, x) => (x.pz ? kSlX(K, x).length > 0 : x.st === 0 || kSloty(K).some(q => q.st >= x.st && q.u < q.max));
+const kMaSl = (K, x) => (x.pz ? kSlX(K, x).length > 0 : x.st === 0 || kSlX(K, x).length > 0);
 const kPzZn = x =>
   x.pz && x.pz.sv
     ? ` <small class="kpzz kpzsv" ${btip(x.pz.na ? `Svitek: seslání ho spotřebuje · SO ${x.pz.dc}, útok +${x.pz.ut}${x.pz.max > 1 ? ` · ve vybavení ${x.pz.max}` : ""}` : "Kouzlo není na seznamu tvého povolání – svitek je nesrozumitelný")}>📜 svitek${x.pz.max > 1 ? ` ×${x.pz.max}` : ""}${x.pz.na ? "" : " ✗"}</small>`

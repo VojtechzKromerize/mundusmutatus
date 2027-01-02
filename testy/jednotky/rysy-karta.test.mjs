@@ -1,6 +1,7 @@
 // Manévry Battle Mastera mimo útok na kartě: tlačítka v pruhu tahu jen pro manévry, které postava umí.
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {stranka} from "./stranka.mjs";
 
 const S = await stranka();
@@ -14,4 +15,11 @@ test("pruh tahu nabízí jen naučené manévry a Rally jen s volnou bonusovou a
   assert.match(h("{}"), /data-btman="sweep"/);
   assert.doesNotMatch(h("{}"), /data-btman="bait"/);
   assert.doesNotMatch(h("{b: 1}"), /data-btman="rally"/);
+});
+
+test("Favored Enemy: Hunter's Mark jde seslat bez pozice, dokud zbývá použití", () => {
+  const vzor = readFileSync(new URL("../zlate/karty/vzor-poutnik.json", import.meta.url), "utf8");
+  const K = `Object.assign(${vzor}, {zdroje: [{n: "Favored Enemy", max: 3}]})`;
+  const L = V(`kSlX(${K}, {n: "Hunter's Mark", st: 1}).map(q => q.k)`);
+  assert.equal(L[0], "Favored Enemy");
 });

@@ -556,6 +556,7 @@ const KZDRP = [
   [/large form/i, c => 1, "dlouhý odpočinek"],
   [/relentless endurance/i, c => 1, "dlouhý odpočinek"],
   [/divine intervention/i, c => (kTrU(c, "Cleric") >= 10 ? 1 : 0), "dlouhý odpočinek"],
+  [/fey reinforcements/i, c => (kTrU(c, "Ranger") >= 11 ? 1 : 0), "dlouhý odpočinek", "Fey Reinforcements"],
   [/tireless/i, c => (kTrU(c, "Ranger") >= 10 ? Math.max(1, c.md("WIS")) : 0), "dlouhý odpočinek"],
   [
     /favored enemy/i,

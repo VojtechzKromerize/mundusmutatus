@@ -51,7 +51,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | Úr. | Rys | Dnes | Cíl | Co přibude |
 |---|---|---|---|---|
 | 1 👤 | Spellcasting, Weapon Mastery | ✅ | S | |
-| 1 👤 | Favored Enemy | ◐ počítadlo | Ť | Hunter's Mark bez slotu přímo z Kouzel |
+| 1 👤 | Favored Enemy | ✅ | Ť | Hunter's Mark bez slotu přímo z Kouzel |
 | 2 👤 | Deft Explorer | – | T | |
 | 2 👤 | Fighting Style | viz featy | | |
 | 3 👤 | Dreadful Strikes | ✅ | Ť | |
@@ -59,10 +59,10 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 3 👤 | Otherworldly Glamour | ✅ | S | |
 | 5 👤 | Extra Attack | ✅ | S | |
 | 6 👤 | Roving | ✅ rychlost | S | |
-| 7 👤 | Beguiling Twist | ✗ | S+Ť | výhoda proti Charmed a Frightened sama; reakce na cizí úspěch pošle cíli záchranu |
+| 7 👤 | Beguiling Twist | ◐ | S+Ť | výhoda proti Charmed a Frightened sama; reakce na cizí úspěch pošle cíli záchranu (hotová reakce; výhodu proti Charmed/Frightened si hráč zapíná sám) |
 | 9 | Expertise | – | S | |
-| 10 | Tireless | ◐ počítadlo | Ť | dočasné HP 1d8 + WIS; krátký odpočinek ubere stupeň vyčerpání |
-| 11 | Fey Reinforcements | ◐ kouzlo a počítadlo | Ť | Summon Fey bez slotu a bez soustředění |
+| 10 | Tireless | ✅ | Ť | dočasné HP 1d8 + WIS; krátký odpočinek ubere stupeň vyčerpání |
+| 11 | Fey Reinforcements | ◐ | Ť | Summon Fey bez slotu a bez soustředění (hotové seslání bez slotu; bez soustředění zatím ne) |
 
 ## Gunslinger + Karbaník
 

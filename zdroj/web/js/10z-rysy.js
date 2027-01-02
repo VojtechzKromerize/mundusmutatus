@@ -55,7 +55,7 @@ Fighter|10|Improved Combat Superiority|S|2
 Fighter|11|Two Extra Attacks|S|2
 Ranger|1|Spellcasting|S|2
 Ranger|1|Weapon Mastery|T|2
-Ranger|1|Favored Enemy|T|1
+Ranger|1|Favored Enemy|T|2
 Ranger|2|Deft Explorer|X|2
 Ranger|2|Fighting Style|S|2
 Ranger|3|Dreadful Strikes|T|2
@@ -63,9 +63,9 @@ Ranger|3|Fey Wanderer Spells|S|2
 Ranger|3|Otherworldly Glamour|S|2
 Ranger|5|Extra Attack|S|2
 Ranger|6|Roving|S|2
-Ranger|7|Beguiling Twist|T|0
+Ranger|7|Beguiling Twist|T|1
 Ranger|9|Expertise|S|2
-Ranger|10|Tireless|T|1
+Ranger|10|Tireless|T|2
 Ranger|11|Fey Reinforcements|T|1
 Gunslinger|1|Quick Draw|S|2
 Gunslinger|1|Weapon Mastery|T|2
@@ -177,3 +177,5 @@ const RYSMAN = [
   ["sweep", "Sweeping Attack", "", "po zásahu na blízko: druhý cíl do 5 stop utrpí kostku převahy, pokud by ho hod zasáhl"],
 ];
 const rysRally = (d, u) => d + Math.floor(u / 2);
+/* kouzlo, které rys dovolí seslat bez pozice: jméno kouzla → jméno zdroje na kartě */
+const RYSZDARMA = {"Hunter's Mark": /^favored enemy$/i, "Summon Fey": /^fey reinforcements$/i};
