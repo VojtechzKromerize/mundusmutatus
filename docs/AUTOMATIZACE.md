@@ -74,7 +74,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 2 👤 | Bite the Bullet, Grazing Shot, Maverick Spirit, Skin of Your Teeth | ✅ | Ť | |
 | 2 👤 | Blindfire, Dodge Roll | ◐ utratí kostku a zapíše | Ť+P | Blindfire: účinek na kartě do konce tahu; Dodge Roll: nabití zbraně |
 | 3 👤 | Poker Face | – | T | |
-| 3 👤 | Liar's Dice | ◐ utratí kostku a zapíše | Ť | tajný hod, ohlášený součet, vypravěč „věřím / prokouknuto“, následek spočítá web. Potřebuje rozhodnutí o stropu (viz níže) |
+| 3 👤 | Liar's Dice | ◐ utratí kostku a zapíše | Ť | tajný hod, ohlášený součet, vypravěč „věřím / prokouknuto“, následek spočítá web. Strop: maximum kostek + modifikátor |
 | 5 👤 | Extra Attack (i těžká rána) | ✅ | S | |
 | 5 👤 | Gut Shot | ◐ připomínka | Ť | vypravěč potvrdí a cíl dostane účinek na minutu |
 | 6 👤 | Risky Business | ✅ | Ť | |
@@ -144,7 +144,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | Protection | Jáchym | ✗ | Ť | reakce: nevýhoda útoku na spojence |
 | Shield Master | Jáchym | ✗ | Ť | úder štítem po zásahu; reakce u záchrany DEX |
 | Mage Slayer | Jáchym | ◐ počítadlo | Ť | Guarded Mind po neúspěšné záchraně; nevýhoda na soustředění cíle |
-| Heavy Armor Master | Jáchym | ◐ obětování +1 (Artikule) | S | snížení zranění o PB – viz rozhodnutí |
+| Heavy Armor Master | Jáchym | ◐ obětování +1 (Artikule) | S | snížení zranění o PB před půlením |
 | Tough | Jáchym | ✅ | S | |
 
 ## Ostatní featy
@@ -167,8 +167,8 @@ který se objeví na kartě; test úplnosti na to upozorní.
 
 **Mimo rozsah:** rysy druhů (Stonecunning, Shifting…), nejsou to rysy povolání ani featy.
 
-## K rozhodnutí (Vojta)
+## Rozhodnuto (Vojta 2. 1. 2027)
 
-1. **Liar's Dice:** strop ohlášeného zranění? Návrh: maximum kostek + modifikátor.
-2. **Heavy Armor Master:** platí vedle půlení zranění zbrojí i snížení o PB, nebo ho Artikule nahrazují obětováním +1?
-   Návrh: nahrazují (rozhodnutí „žádné pevné snížení“).
+1. **Liar's Dice:** ohlášené zranění má strop maximum kostek + modifikátor.
+2. **Heavy Armor Master:** platí i pevné snížení drtivého, bodného a sečného zranění o PB (v těžké zbroji, při zásahu útokem),
+   a to vedle půlení zbrojí a obětování +1. Pořadí podle 2024: nejdřív odečíst PB, potom půlit.

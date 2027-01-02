@@ -8,7 +8,7 @@ jsou jen historie. Zdroj pravdy je kód (`zdroj/web/js/NN-*.js`, `supabase/schem
 
 - 2026-10-09 Hraje se podle **D&D 2024**; pravidla = SRD 5.2.1 česky, přepsaná Artikulemi (Artikule mají přednost).
 - 2026-10-09 **Weapon Mastery zůstává**; domácí vlastnosti zbraní jsou fyzika zbraně a platí každému, kdo ji drží (vedle mastery).
-- 2026-10-09 **Zbroj půlí zranění** (Resistance podle druhu), žádné pevné snížení; obětování zbroje ruší krit (vycpávaná a štít 1×, kroužková 2×, plátová/komplexní 3×).
+- 2026-10-09 **Zbroj půlí zranění** (Resistance podle druhu), žádné pevné snížení od zbroje (výjimka: feat Heavy Armor Master snižuje o PB – 2. 1. 2027); obětování zbroje ruší krit (vycpávaná a štít 1×, kroužková 2×, plátová/komplexní 3×).
 - 2026-10-09 **Kostka Závoje k6** vedle k20: 1–2 Pokušení, 5–6 Požehnání, přirozená 20 + 6 Boží prst, přirozená 1 + 1 Ďáblovo dílo. Svědomí 0–10 se čtyřmi stavy (Zatracený · Na scestí · Na vážkách · V milosti).
 - 2026-10-09 Šermířské techniky a zápas za **Výdrž** (bojovník = bonus zdatnosti, ostatní martial polovina nahoru; v Artikulích se zdroj jmenuje Výdrž, dřívější „Dech“ je jen pracovní název).
 - 2026-10-10 **Tři vyznání** (Kališník, Katolík, Starověrec) a feat víry o **třech stupních**; čtvrté vyznání Pravoslavný (pro Kirila) je zatím jen záměr, v kódu není.
