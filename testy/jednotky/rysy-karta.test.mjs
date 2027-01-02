@@ -32,3 +32,17 @@ test("Heavy Armor Master: snížení platí jen v těžké zbroji a jen na útok
   assert.equal(dmg("Plate Armor", false), 10, "plošné zranění se nesnižuje");
   assert.equal(dmg("Leather Armor", true), 20, "lehká zbroj nic");
 });
+
+test("Divine Intervention: klerické kouzlo do 5. stupně jde seslat bez pozice", () => {
+  const K = `({id: "di", n: "Zkouška", povolani: "Cleric 10", uroven: 10, vl: {STR: 10, DEX: 10, CON: 14, INT: 10, WIS: 16, CHA: 10}, zdroje: [{n: "Divine Intervention", max: 1}]})`;
+  assert.ok(V(`kSlX(${K}, {n: "Revivify", st: 3}).map(q => q.k)`).includes("Divine Intervention"));
+  assert.ok(!V(`kSlX(${K}, {n: "Heal", st: 6}).map(q => q.k)`).includes("Divine Intervention"));
+});
+
+test("pruh tahu: Zealous Presence a Third Eye podle úrovně a rysu, SO Relentless Rage 10", () => {
+  const K = `({id: "ze", n: "Zkouška", povolani: "Barbarian 10", uroven: 10, vl: {STR: 16, DEX: 10, CON: 14, INT: 10, WIS: 10, CHA: 10}, rysy: ["Zealous Presence", "The Third Eye"], zdroje: [{n: "Zealous Presence", max: 1}]})`;
+  const h = V(`bdmFeatTahHtml(${K}, {})`);
+  assert.match(h, /data-btfeat="zeal"/);
+  assert.match(h, /data-btfeat="eye0"/);
+  assert.equal(V(`rysRelentSO(${K})`), 10);
+});

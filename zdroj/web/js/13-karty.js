@@ -385,6 +385,7 @@ async function kartaOdpocinek(K, dlouhy, bez) {
       ch.vycerp = S.vycerp - 1 || null;
       msg.push("Tireless: vyčerpání −1");
     }
+    if (kTrU(kCtx(K), "Wizard") >= 5) msg.push("Memorize Spell: můžeš vyměnit jedno připravené kouzlo za jiné z knihy");
   }
   {
     const P = kPri(K),

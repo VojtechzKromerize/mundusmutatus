@@ -118,6 +118,13 @@ function bojJaRidery(K, me, w, q, s, O) {
       pozn: `Shield Master: cíl hází STR proti SO ${dc}, jinak ho srazíš nebo odstrčíš o 5 stop (máš-li nasazený štít)`,
     });
   }
+  /* Blessed Strikes: Divine Strike (klerik 7) – jednou za tah +1d8 k zásahu zbraní */
+  if (kTrU(kCtx(K), "Cleric") >= 7 && kMaRys(K, /(^|: ?)divine strike$/i) && !uz("bs")) {
+    const k8 = kTrU(kCtx(K), "Cleric") >= 14 ? "2d8" : "1d8";
+    ["Radiant", "Necrotic"].forEach(t =>
+      R.push({k: "bs:" + t, g: "bs", n: `Divine Strike (${t})`, zr: k8, cim: `Divine Strike (${t})`, pozn: `+${k8} ${t} zranění, jednou za tah`}),
+    );
+  }
   const SD = kSD(K);
   if (SD && SD.zb > 0) {
     const M = kManevry(K),
@@ -209,7 +216,7 @@ async function bojJaRidPo(K, me, SER, O) {
   O.ridT = tahObnov(O.ridT || {}, tahKlic(s));
   for (const q of SER || [])
     for (const r of q.rid || []) {
-      if (/^(ds|es|sa|dr|df|nl|cl|svg|sm|bru)$/.test(r.g)) tahJednouZapis(O.ridT, r.g);
+      if (/^(ds|es|sa|dr|df|nl|cl|svg|sm|bru|bs)$/.test(r.g)) tahJednouZapis(O.ridT, r.g);
       if (r.g === "nl" || r.g === "cl" || r.g === "svg" || r.g === "bru") Object.values(O.zvt || {}).forEach(T => delete T[r.g]);
       const c = r.cena;
       try {

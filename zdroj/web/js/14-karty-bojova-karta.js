@@ -416,6 +416,7 @@ document.addEventListener("click", async e => {
 });
 /* featy s vlastní akcí v boji: Lords' Alliance Agent, Protection, Alert (Artikule: Předstih jednou za boj – hlídá se
    herní hodinou, po ní se tlačítko vrátí) */
+const rysRelentSO = K => 10 + 5 * ((kartaStav(K.id).zdr || {})["Relentless Rage"] || 0);
 function bdmFeatTahHtml(K, P) {
   const B = [],
     t = (id, n, tip) => B.push(`<button type="button" class="bdmmini" data-btfeat="${id}" ${btip(tip)}>${n}</button>`);
@@ -429,6 +430,19 @@ function bdmFeatTahHtml(K, P) {
     t("prot", "Protection", "Reakce se štítem: útoky na spojence do 5 stop od tebe mají nevýhodu do začátku tvého příštího tahu");
   if (kMaRys(K, /^alert$/i) && !kUc(K).some(u => u.n === "Předstih použit"))
     t("pred", "Předstih", "Pohotovost: jednou za boj uskutečníš svůj tah před tahem libovolného nepřítele");
+  const ba = kTrU(kCtx(K), "Barbarian");
+  if (ba >= 10 && (kZdrN(K, /^zealous presence$/i) || {}).zb > 0)
+    t("zeal", "Zealous Presence", "Bonusová akce: až 10 spojenců do 60 stop má výhodu na útoky a záchrany do začátku tvého dalšího tahu");
+  if (ba >= 11 && kPri(K).includes("Rage") && kartaStav(K.id).hp === 0)
+    t(
+      "relent",
+      `Relentless Rage (CON SO ${rysRelentSO(K)})`,
+      "Na 0 životů v zuřivosti: uspěješ-li v záchraně CON, máš dvojnásobek úrovně barbara v životech",
+    );
+  if (kMaRys(K, /^the third eye$/i) && !kUc(K).some(u => u.n.startsWith("The Third Eye")))
+    ["Darkvision", "See Invisibility", "Greater Comprehension"].forEach((n, i) =>
+      t("eye" + i, `Third Eye: ${n}`, "The Third Eye (bonusová akce): jeden z účinků do odpočinku – po odpočinku ho na kartě zruš"),
+    );
   if (!B.length) return "";
   return `<span class="bdmtsp bdmfeat">${agent ? kSpojSel(K, "data-btfk") : ""}${B.join("")}</span>`;
 }
@@ -457,6 +471,27 @@ document.addEventListener("click", async e => {
     });
     co = "Reckless Attack";
     txt = "útoky zblízka s výhodou, útoky na tebe také – do začátku tvého příštího tahu";
+  } else if (f === "zeal") {
+    const z = kZdrN(K, /^zealous presence$/i);
+    if (z) await kZdrUtrat(K, z);
+    co = "Zealous Presence";
+    txt = "spojenci do 60 stop mají výhodu na útoky a záchrany do začátku tvého dalšího tahu";
+  } else if (f === "relent") {
+    const so = rysRelentSO(K),
+      r = await kartaHod(K, "Záchrana CON (Relentless Rage)", kZach(K, "CON"), {});
+    if (!r) return;
+    const ok = r.tot >= so,
+      zdr = Object.assign({}, kartaStav(K.id).zdr || {});
+    zdr["Relentless Rage"] = (zdr["Relentless Rage"] || 0) + 1;
+    const ch = ok ? {zdr, hp: Math.min(kHPmax(K), 2 * kTrU(kCtx(K), "Barbarian")), ds: null} : {zdr};
+    await kartaStavZmen(K.id, ch);
+    co = "Relentless Rage";
+    txt = `${r.tot} proti SO ${so} – ${ok ? `stojíš s ${ch.hp} životy` : "neúspěch, padáš"}`;
+  } else if (/^eye\d$/.test(f)) {
+    const n = "The Third Eye: " + ["Darkvision", "See Invisibility", "Greater Comprehension"][+f.slice(3)];
+    await kartaStavZmen(K.id, {uc: [...kUc(K), {n}]});
+    co = "The Third Eye";
+    txt = n.slice(15);
   } else if (f === "cest") {
     BJU.adv = "1";
     co = "Obnova cti";

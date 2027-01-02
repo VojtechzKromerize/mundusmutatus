@@ -531,6 +531,9 @@ function kSlX(K, x) {
       z = re && kZdrN(K, re);
     /* seslání bez pozice z rysu (Favored Enemy, Fey Reinforcements) – nabízí se první */
     if (z && z.zb > 0) L.unshift({k: z.q.n, st: x.st, max: z.q.max, u: z.q.max - z.zb, lab: `${z.q.n} zdarma`});
+    /* Divine Intervention (klerik 10): klerické kouzlo do 5. stupně bez pozice */
+    const di = x.st >= 1 && x.st <= 5 && kZdrN(K, /^divine intervention$/i);
+    if (di && di.zb > 0) L.push({k: di.q.n, st: x.st, max: di.q.max, u: di.q.max - di.zb, lab: "Divine Intervention zdarma"});
     return L;
   }
   const P = x.pz,

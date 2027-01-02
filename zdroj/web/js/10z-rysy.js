@@ -19,8 +19,8 @@ Barbarian|6|Fanatical Focus|T|2
 Barbarian|7|Feral Instinct|S|2
 Barbarian|7|Instinctive Pounce|P|2
 Barbarian|9|Brutal Strike|T|2
-Barbarian|10|Zealous Presence|T|0
-Barbarian|11|Relentless Rage|T|0
+Barbarian|10|Zealous Presence|T|1
+Barbarian|11|Relentless Rage|T|2
 Cleric|1|Spellcasting|S|2
 Cleric|1|Divine Order|X|2
 Cleric|2|Channel Divinity|T|2
@@ -32,8 +32,8 @@ Cleric|3|Emboldening Bond|T|2
 Cleric|3|Balm of Peace|T|1
 Cleric|5|Sear Undead|S|2
 Cleric|6|Protective Bond|T|2
-Cleric|7|Blessed Strikes|T|1
-Cleric|10|Divine Intervention|T|1
+Cleric|7|Blessed Strikes|T|2
+Cleric|10|Divine Intervention|T|2
 Fighter|1|Fighting Style|S|2
 Fighter|1|Second Wind|T|2
 Fighter|1|Weapon Mastery|T|2
@@ -87,9 +87,9 @@ Wizard|1|Ritual Adept|S|1
 Wizard|2|Scholar|X|2
 Wizard|3|Divination Savant|X|2
 Wizard|3|Portent|T|2
-Wizard|5|Memorize Spell|T|0
+Wizard|5|Memorize Spell|T|1
 Wizard|6|Expert Divination|S|2
-Wizard|10|The Third Eye|T|0
+Wizard|10|The Third Eye|T|2
 Feat|4|Ability Score Improvement;Resilient;Skilled;Skill Expert;Keen Mind;Observant;Crafter;Magic Initiate;Weapon Master;Medium Armor Master;Heavily Armored;Moderately Armored;Lightly Armored;Martial Weapon Training|X|2
 Feat|1|Archery;Defense;Tough;Two-Weapon Fighting|S|2
 Feat|4|Great Weapon Master;Speedy;War Caster;Martial Adept|S|2

@@ -98,8 +98,8 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 7 | Feral Instinct | ✅ | S | výhoda na iniciativu |
 | 7 | Instinctive Pounce | ✅ | P | připomínka při zapnutí Rage |
 | 9 | Brutal Strike | ✅ | Ť | přepínač u zbraně: bez výhody, při zásahu +1d10; účinek určí vypravěč |
-| 10 | Zealous Presence | ✗ | Ť | výběr až 10 spojenců, výhoda do tvého tahu |
-| 11 | Relentless Rage | ✗ | Ť | pád na 0 HP: záchrana CON, SO roste |
+| 10 | Zealous Presence | ◐ | Ť | tlačítko utratí použití a zapíše; výhodu si spojenci zapnou sami |
+| 11 | Relentless Rage | ✅ | Ť | na 0 životů v zuřivosti tlačítko se záchranou CON, SO roste |
 
 ## Cleric + Peace
 
@@ -114,8 +114,8 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 3 | Balm of Peace | ◐ jen postavy s kartou | Ť | i společníci a NPC |
 | 5 | Sear Undead | ✅ | S | od 5. úrovně přidá Turn Undead svaté zranění tomu, kdo neuspěje |
 | 6 | Protective Bond | ✅ | Ť | |
-| 7 | Blessed Strikes | ◐ jen Potent Spellcasting | Ť | volba Divine Strike (+1d8 zbraní) |
-| 10 | Divine Intervention | ◐ počítadlo | Ť | seslat kouzlo do 5. stupně bez slotu |
+| 7 | Blessed Strikes | ✅ | Ť | Potent Spellcasting sám, Divine Strike jako přídavek k zásahu |
+| 10 | Divine Intervention | ✅ | Ť | v Kouzlech volba seslání do 5. stupně bez pozice |
 
 ## Wizard + Divination
 
@@ -126,9 +126,9 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 2 | Scholar | – | T | |
 | 3 | Divination Savant | – | T | kouzla přijdou z PDF |
 | 3 | Portent | ✅ | Ť | |
-| 5 | Memorize Spell | ✗ | Ť | výměna kouzla po krátkém odpočinku |
+| 5 | Memorize Spell | ◐ | Ť | připomínka po krátkém odpočinku |
 | 6 | Expert Divination | ✅ | S | |
-| 10 | The Third Eye | ✗ | Ť | volba účinku do odpočinku |
+| 10 | The Third Eye | ✅ | Ť | tři tlačítka, účinek na kartě do zrušení |
 
 ## Featy nahraných postav
 
