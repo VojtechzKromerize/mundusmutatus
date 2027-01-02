@@ -1,0 +1,174 @@
+# Automatizace rysů a featů – soupis ke schválení
+
+Stav k 2. 1. 2027 podle kódu `dev`. Rozsah: povolání do **12. úrovně** a featy (Vojta 2. 1. 2027).
+**Zatím jen soupis – programovat se začne, až ho Vojta schválí.**
+
+**Dnes:** ✅ hotovo · ◐ částečně · ✗ chybí · – není co počítat (je to v PDF postavy nebo jen příběh).
+Hodnocení vychází ze čtení a prohledání kódu, ne z proklikání každého rysu; před úpravou rysu se ověří znovu.
+
+**Cíl:** **S** samo · **Ť** na jedno ťuknutí · **P** připomínka vypravěči nebo hráči · **T** jen text.
+Zásada: web nikdy neutratí kostku ani použití bez ťuknutí.
+
+👤 = má ho některá z nahraných postav: Jáchym (Fighter 8, Battle Master), Ctibor (Ranger 8, Fey Wanderer),
+Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré databázi nemají.
+
+## Pořadí prací
+
+1. Společný seznam rysů (kdy · co stojí · co udělá), test úplnosti, převod hotového beze změny chování.
+2. Rysy tří nahraných postav.
+3. Barbar, klerik, kouzelník.
+4. Zbytek do 12. úrovně.
+5. Featy (nejdřív ty s 👤).
+
+## Fighter + Battle Master
+
+| Úr. | Rys | Dnes | Cíl | Co přibude |
+|---|---|---|---|---|
+| 1 | Fighting Style | viz featy | | |
+| 1 👤 | Second Wind | ✅ | Ť | |
+| 1 👤 | Weapon Mastery | ✅ | Ť | |
+| 2 👤 | Action Surge | ✅ | Ť | |
+| 2 👤 | Tactical Mind | ✗ | Ť | po neúspěšném ověření +1d10 ze Second Wind; použití se vrátí, když ani tak neuspěje |
+| 3 👤 | Combat Superiority | ✅ | Ť | |
+| 3 👤 | Student of War | – | T | |
+| 3 👤 | Bait and Switch | ✗ | Ť | výměna místa, hod kostkou, +AC sobě nebo spojenci |
+| 3 👤 | Evasive Footwork | ✅ | Ť | |
+| 3 👤 | Goading, Pushing Attack | ✅ | Ť | |
+| 3 👤 | Tactical Assessment | ✅ | Ť | |
+| 3 | Trip, Menacing, Disarming, Precision, Riposte, Parry, Commanding Presence | ✅ | Ť | |
+| 3 | Lunging, Distracting, Feinting, Maneuvering Attack | ◐ jen kostka ke zranění | Ť+P | výhoda pro dalšího útočníka, reakce spojence na pohyb |
+| 3 | Rally, Commander's Strike, Sweeping Attack | ✗ | Ť | nabídka spojenci na telefon, druhý cíl |
+| 5 👤 | Extra Attack | ✅ | S | |
+| 5 👤 | Tactical Shift | ✗ | P | při Second Wind pohyb o půl rychlosti bez příležitostných útoků |
+| 7 👤 | Know Your Enemy | ◐ tlačítko a zápis | Ť | odolnosti a imunity cíle rovnou hráči; obnova kostkou převahy |
+| 9 | Indomitable | ◐ jen počítadlo | Ť | přehození neúspěšné záchrany s bonusem |
+| 9 | Tactical Master | ✗ | Ť | volba Push, Sap nebo Slow místo mistrovství zbraně |
+| 10 | Improved Combat Superiority | ✅ (k10) – ověřit | S | |
+| 11 | Two Extra Attacks | ✅ | S | |
+
+## Ranger + Fey Wanderer
+
+| Úr. | Rys | Dnes | Cíl | Co přibude |
+|---|---|---|---|---|
+| 1 👤 | Spellcasting, Weapon Mastery | ✅ | S | |
+| 1 👤 | Favored Enemy | ◐ počítadlo | Ť | Hunter's Mark bez slotu přímo z Kouzel |
+| 2 👤 | Deft Explorer | – | T | |
+| 2 👤 | Fighting Style | viz featy | | |
+| 3 👤 | Dreadful Strikes | ✅ | Ť | |
+| 3 👤 | Fey Wanderer Spells | ✅ | S | |
+| 3 👤 | Otherworldly Glamour | ✅ | S | |
+| 5 👤 | Extra Attack | ✅ | S | |
+| 6 👤 | Roving | ✅ rychlost | S | |
+| 7 👤 | Beguiling Twist | ✗ | S+Ť | výhoda proti Charmed a Frightened sama; reakce na cizí úspěch pošle cíli záchranu |
+| 9 | Expertise | – | S | |
+| 10 | Tireless | ◐ počítadlo | Ť | dočasné HP 1d8 + WIS; krátký odpočinek ubere stupeň vyčerpání |
+| 11 | Fey Reinforcements | ◐ kouzlo a počítadlo | Ť | Summon Fey bez slotu a bez soustředění |
+
+## Gunslinger + Karbaník
+
+| Úr. | Rys | Dnes | Cíl | Co přibude |
+|---|---|---|---|---|
+| 1 👤 | Quick Draw | ✅ iniciativa | S | tasení dvou zbraní je jen text |
+| 1 👤 | Weapon Mastery | ✅ | Ť | |
+| 2 👤 | Critical Shot, Risk | ✅ | S | |
+| 2 👤 | Bite the Bullet, Grazing Shot, Maverick Spirit, Skin of Your Teeth | ✅ | Ť | |
+| 2 👤 | Blindfire, Dodge Roll | ◐ utratí kostku a zapíše | Ť+P | Blindfire: účinek na kartě do konce tahu; Dodge Roll: nabití zbraně |
+| 3 👤 | Poker Face | – | T | |
+| 3 👤 | Liar's Dice | ◐ utratí kostku a zapíše | Ť | tajný hod, ohlášený součet, vypravěč „věřím / prokouknuto“, následek spočítá web. Potřebuje rozhodnutí o stropu (viz níže) |
+| 5 👤 | Extra Attack (i těžká rána) | ✅ | S | |
+| 5 👤 | Gut Shot | ◐ připomínka | Ť | vypravěč potvrdí a cíl dostane účinek na minutu |
+| 6 👤 | Risky Business | ✅ | Ť | |
+| 7 👤 | Evasion | ✗ | S | záchrana DEX: úspěch nic, neúspěch polovina |
+| 10 | Risk Taker | ✅ | S | |
+| 11 | Overkill | ✅ | S | |
+
+## Barbarian + Zealot
+
+| Úr. | Rys | Dnes | Cíl | Co přibude |
+|---|---|---|---|---|
+| 1 | Rage | ✅ zranění, odolnosti, STR | Ť | hlídání konce zuřivosti |
+| 1 | Unarmored Defense, Weapon Mastery | ✅ | S | |
+| 2 | Danger Sense | ✗ | S | výhoda na záchrany DEX |
+| 2 | Reckless Attack | ✗ (jen ikona) | Ť | výhoda na útoky STR a značka „útoky na tebe s výhodou“ |
+| 3 | Primal Knowledge | ✗ | Ť | v zuřivosti vybraná ověření přes STR |
+| 3 | Divine Fury | ✅ | Ť | |
+| 3 | Warrior of the Gods | ✅ | Ť | |
+| 5 | Extra Attack, Fast Movement | ✅ | S | |
+| 6 | Fanatical Focus | ✗ | Ť | přehození záchrany jednou za zuřivost |
+| 7 | Feral Instinct | ✗ | S | výhoda na iniciativu |
+| 7 | Instinctive Pounce | ✗ | P | pohyb při zapnutí Rage |
+| 9 | Brutal Strike | ✗ | Ť | vzdát se výhody za 1d10 a účinek |
+| 10 | Zealous Presence | ✗ | Ť | výběr až 10 spojenců, výhoda do tvého tahu |
+| 11 | Relentless Rage | ✗ | Ť | pád na 0 HP: záchrana CON, SO roste |
+
+## Cleric + Peace
+
+| Úr. | Rys | Dnes | Cíl | Co přibude |
+|---|---|---|---|---|
+| 1 | Spellcasting | ✅ | S | |
+| 1 | Divine Order | – | T | |
+| 2 | Channel Divinity: Divine Spark | ◐ hod a zápis | Ť | zranění se záchranou rovnou na nepřítele |
+| 2 | Channel Divinity: Turn Undead | ◐ zápis | Ť | výběr nemrtvých, záchrany a stavy |
+| 3 | Peace Domain Spells, Emboldening Bond | ✅ | S/Ť | |
+| 3 | Implement of Peace | – | T | |
+| 3 | Balm of Peace | ◐ jen postavy s kartou | Ť | i společníci a NPC |
+| 5 | Sear Undead | ✗ | S | svaté zranění nemrtvým, kteří neuspějí |
+| 6 | Protective Bond | ✅ | Ť | |
+| 7 | Blessed Strikes | ◐ jen Potent Spellcasting | Ť | volba Divine Strike (+1d8 zbraní) |
+| 10 | Divine Intervention | ◐ počítadlo | Ť | seslat kouzlo do 5. stupně bez slotu |
+
+## Wizard + Divination
+
+| Úr. | Rys | Dnes | Cíl | Co přibude |
+|---|---|---|---|---|
+| 1 | Spellcasting, Arcane Recovery | ✅ | Ť | |
+| 1 | Ritual Adept | ◐ rituály obecně | S | rituál i z knihy bez přípravy |
+| 2 | Scholar | – | T | |
+| 3 | Divination Savant | – | T | kouzla přijdou z PDF |
+| 3 | Portent | ✅ | Ť | |
+| 5 | Memorize Spell | ✗ | Ť | výměna kouzla po krátkém odpočinku |
+| 6 | Expert Divination | ✅ | S | |
+| 10 | The Third Eye | ✗ | Ť | volba účinku do odpočinku |
+
+## Featy nahraných postav
+
+| Feat | Kdo | Dnes | Cíl | Co přibude |
+|---|---|---|---|---|
+| Archery | Mikuláš | ✅ | S | |
+| Alert | Mikuláš | ◐ bonus k iniciativě | Ť | Artikule Pohotovost: jednou za boj tah před nepřítelem |
+| Crossbow Expert | Mikuláš | ◐ střelba kuší | S | bez nevýhody v kontaktu – ověřit |
+| Savage Attacker | Mikuláš | ✗ | Ť | zranění zbraně dvakrát, vybrat |
+| Lords' Alliance Agent | Mikuláš | ✗ | Ť | inspirace spojenci po kritu; výhoda po zranění spojence |
+| Two-Weapon Fighting | Ctibor | ✅ | S | |
+| Dual Wielder | Ctibor | ✗ | Ť | bonusový útok druhou zbraní |
+| Protection | Jáchym | ✗ | Ť | reakce: nevýhoda útoku na spojence |
+| Shield Master | Jáchym | ✗ | Ť | úder štítem po zásahu; reakce u záchrany DEX |
+| Mage Slayer | Jáchym | ◐ počítadlo | Ť | Guarded Mind po neúspěšné záchraně; nevýhoda na soustředění cíle |
+| Heavy Armor Master | Jáchym | ◐ obětování +1 (Artikule) | S | snížení zranění o PB – viz rozhodnutí |
+| Tough | Jáchym | ✅ | S | |
+
+## Ostatní featy
+
+| Skupina | Featy | Dnes |
+|---|---|---|
+| Hotovo | Great Weapon Master, Sentinel, Defensive Duelist, War Caster, Speedy, Defense, Martial Adept | ✅ |
+| Částečně | Lucky (přehození po hodu, Artikule ani útok na tebe ověřit), Sharpshooter (krytí), Fey Touched, Shadow Touched, Telepathic, Ritual Caster (kouzla a počítadlo) | ◐ |
+| Úprava hodu nebo zranění – cíl Ť/S | Great Weapon Fighting, Dueling, Thrown Weapon Fighting, Unarmed Fighting, Tavern Brawler, Piercer, Crusher, Slasher, Charger, Elemental Adept, Poisoner | ✗ (u Dueling a Thrown ověřit, zda číslo nese PDF) |
+| Akce, reakce, odpočinek – cíl Ť | Polearm Master, Interception, Inspiring Leader, Chef, Healer, Musician, Durable | ✗ |
+| Pozice a pohyb – cíl P | Mounted Combatant, Athlete, Grappler, Skulker, Blind Fighting, Spell Sniper, Telekinetic, Actor | ✗ |
+| Jen čísla z PDF | Ability Score Improvement, Resilient, Skilled, Skill Expert, Keen Mind, Observant, Crafter, Magic Initiate, Weapon Master, Medium Armor Master, Heavily / Moderately / Lightly Armored, Martial Weapon Training | – |
+| Epic Boon | od 19. úrovně | mimo rozsah |
+
+**Featy víry (Artikule):** všechny mají popis a většina počítadlo; účinek dnes provádí Přijímání podobojí, Přímluva patrona
+a Zřídlo místa. Chybí účinky u Ktož sú Boží bojovníci!, Oroduj za nás, Ve jménu Páně! a Vtělení (cíl Ť).
+
+**Nehodnocené featy:** dalších víc než sto featů z doplňků (Eberron, Ravenloft, Forgotten Realms…). Vyhodnotí se ten,
+který se objeví na kartě; test úplnosti na to upozorní.
+
+**Mimo rozsah:** rysy druhů (Stonecunning, Shifting…), nejsou to rysy povolání ani featy.
+
+## K rozhodnutí (Vojta)
+
+1. **Liar's Dice:** strop ohlášeného zranění? Návrh: maximum kostek + modifikátor.
+2. **Heavy Armor Master:** platí vedle půlení zranění zbrojí i snížení o PB, nebo ho Artikule nahrazují obětováním +1?
+   Návrh: nahrazují (rozhodnutí „žádné pevné snížení“).
