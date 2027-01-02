@@ -131,7 +131,7 @@ function bojJaRidery(K, me, w, q, s, O) {
   return R;
 }
 /* přídavky bez kostek (perk, mistrovství, útok navíc): u zvoleného jen ✓ */
-const BRIDBEZ = new Set(["zv", "wm", "nl", "cl", "tr"]);
+const BRIDBEZ = new Set(["zv", "wm", "nl", "cl", "tr", "svg"]);
 function bojJaRidHtml(K, q, hid) {
   if (!K || !q) return "";
   const F = bojForm(hid),
@@ -197,8 +197,8 @@ async function bojJaRidPo(K, me, SER, O) {
   O.ridT = tahObnov(O.ridT || {}, tahKlic(s));
   for (const q of SER || [])
     for (const r of q.rid || []) {
-      if (/^(ds|es|sa|dr|df|nl|cl)$/.test(r.g)) tahJednouZapis(O.ridT, r.g);
-      if (r.g === "nl" || r.g === "cl") Object.values(O.zvt || {}).forEach(T => delete T[r.g]);
+      if (/^(ds|es|sa|dr|df|nl|cl|svg)$/.test(r.g)) tahJednouZapis(O.ridT, r.g);
+      if (r.g === "nl" || r.g === "cl" || r.g === "svg") Object.values(O.zvt || {}).forEach(T => delete T[r.g]);
       const c = r.cena;
       try {
         if (c && c.kz) await kartaSeslat(K, {n: c.kz, st: c.st, kon: false}, c.slot);

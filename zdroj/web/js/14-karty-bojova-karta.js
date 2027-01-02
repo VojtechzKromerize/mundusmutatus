@@ -897,7 +897,11 @@ const bojTrikZvol = (K, O, w) => {
   const T = bojTrikIdx(K).find(([e, i]) => (O.ef || []).includes(i) && !(e.blizko && w && w.dal) && !(e.jen && w && !e.jen(w)));
   return T ? T[0].n : null;
 };
-/* přídavky pro „čím“ u útoku navíc (Light / Nick / Cleave) a u triku ke zbrani */
+/* přídavky pro „čím“ u útoku navíc (Light / Nick / Cleave / Dual Wielder), triku ke zbrani a Savage Attackera */
+const bojRid = (NV, TR, svg) => [
+  ...(svg ? [{k: "svg", g: "svg", n: "Savage Attacker", t: 0, x: "", cim: "Savage Attacker"}] : []),
+  ...bojRidNavic(NV, TR),
+];
 const bojRidNavic = (NV, TR) => [
   ...(NV ? [{k: "nv:" + NV.g, g: NV.g, n: `útok navíc (${NV.n})`, t: 0, x: "", ba: NV.ba, cim: `útok navíc (${NV.n})`}] : []),
   ...(TR ? [{k: "tr:" + TR, g: "tr", n: TR, t: 0, x: "", cim: TR}] : []),
@@ -1169,7 +1173,8 @@ function bojGmHod(hid, i) {
       AC = bojCilAC(s, h, c, w);
     /* stejný hod jako z telefonu hráče (2026-10-20): Hex / Hunter's Mark na cíli, Magic Weapon, vyčerpání, Lucky; zranění jen po zásahu */
     /* Bless / Bane na postavě se přičtou i při hodu vypravěče (pd), jako na telefonu hráče */
-    const P = bojUtokPriprav({s, h, K, w: wH, c, v, ac: AC, sel: TR ? G0.ef : [], pd: true, vp: !!ZT.vp, pm: !!ZT.pm});
+    const P = bojUtokPriprav({s, h, K, w: wH, c, v, ac: AC, sel: TR ? G0.ef : [], pd: true, vp: !!ZT.vp, pm: !!ZT.pm, svg: !!ZT.svg}),
+      RID = bojRid(NV, TR, P.svg);
     G0.kmin = P.kmin;
     if (ZT.pm) G0.pm = 1;
     ser.push({
@@ -1188,7 +1193,7 @@ function bojGmHod(hid, i) {
       dz: P.dz,
       pdn: P.pdn,
       ...(wH.dal ? {dal: 1} : {}),
-      ...(NV || TR ? {rid: bojRidNavic(NV, TR)} : {}),
+      ...(RID.length ? {rid: RID} : {}),
     });
     tx.push(
       `${NV ? `Útok navíc (${NV.n}${NV.ba ? ", bonusová akce" : ""}) · ` : ""}${c ? besc(c.n) + ": " : "<b>bez cíle</b> · "}${P.txtHod}${AC != null && !P.zas ? ` · vedle (AC ${AC}) – zranění se nehází` : P.txtZr.replace(/^, /, " · ")}`,

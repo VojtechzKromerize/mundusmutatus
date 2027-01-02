@@ -36,11 +36,14 @@ function bojWTr(K, w) {
 }
 const bojWmJm = t => (ZBRMS[t] ? `${t} (${ZBRMS[t][0]})` : t);
 const bojWvlTip = k => (ZBRVL[k] ? `${k} (${ZBRVL[k][0]}): ${ZBRVL[k][1]}` : k);
+/* Dual Wielder: po útoku lehkou zbraní bonusový útok i jinou než lehkou zbraní na blízko, která není obouruční */
+const bojDvojity = (K, w, R) => !w.dal && !R.vl.Light && !R.vl["Two-Handed"] && kMaRys(K, /^dual wielder$/i);
 /* útok navíc (Light / Nick / Cleave) podle voleb před hodem: {g, n, ba} nebo null */
 function bojWmNavic(K, w, T) {
   const R = T && bojWTr(K, w);
   if (!R) return null;
   if (T.nl && R.vl.Light) return R.ma === "Nick" ? {g: "nl", n: "Nick", ba: 0} : {g: "nl", n: "Light", ba: 1};
+  if (T.nl && bojDvojity(K, w, R)) return {g: "nl", n: "Dual Wielder", ba: 1};
   if (T.cl && R.ma === "Cleave" && !w.dal) return {g: "cl", n: "Cleave", ba: 0};
   return null;
 }
@@ -91,6 +94,14 @@ function bojWmVolbyHtml(K, w, h, gm) {
       R.ma === "Nick" ? "Útok navíc · v akci" : "Útok navíc · bonusová akce",
       `${bojWvlTip("Light")}${R.ma === "Nick" ? ` · ${bojWmJm("Nick")}: v rámci akce Útok, jednou za tah` : ""}${kMaRys(K, /^two-weapon fighting$/i) ? " · Two-Weapon Fighting: modifikátor se přičte" : ""}`,
     ]);
+  if (bojDvojity(K, w, R) && (tahJednouVolne(U, "nl") || T.nl))
+    L.push([
+      "nl",
+      "Útok navíc · bonusová akce",
+      "Dual Wielder: po akci Útok s lehkou zbraní bonusovou akcí touto zbraní, bez kladného modifikátoru ke zranění",
+    ]);
+  if (kMaRys(K, /^savage attacker$/i) && (tahJednouVolne(U, "svg") || T.svg))
+    L.push(["svg", "Savage Attacker", "Jednou za tah: kostky zranění zbraně se při zásahu hodí dvakrát a platí vyšší hod"]);
   if (R.ma === "Cleave" && !w.dal && (tahJednouVolne(U, "cl") || T.cl))
     L.push(["cl", "Cleave – další cíl", `${bojWmJm("Cleave")}: ${ZBRMS.Cleave[1]}`]);
   const ma = R.ma

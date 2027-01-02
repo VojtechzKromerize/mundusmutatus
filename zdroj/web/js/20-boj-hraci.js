@@ -441,15 +441,24 @@ function bojUtokPriprav(o) {
       c0 = m ? +m[1] : 0;
     return {t: Math.max(0, n + c0), x: `${n} (ručně)${c0 ? (c0 > 0 ? "+" : "") + c0 : ""}`};
   };
-  const k = zas && w.z ? (rz != null ? kRuc(w.z, rz) : bojKostky(w.z, krit)) : null,
-    ek = zas
-      ? E.filter(e => typeof e.zr === "string")
-          .map(e => {
-            const q = bojKostky(e.zr, krit);
-            return q ? Object.assign(q, {n: e.n}) : null;
-          })
-          .filter(Boolean)
-      : [];
+  let k = zas && w.z ? (rz != null ? kRuc(w.z, rz) : bojKostky(w.z, krit)) : null;
+  /* Savage Attacker: kostky zbraně dvakrát, platí vyšší hod (ručně zadané kostky si hráč hodí dvakrát sám) */
+  const svg = !!(o.svg && k && rz == null);
+  if (svg) {
+    const k2 = bojKostky(w.z, krit);
+    if (k2) {
+      const [a, z2] = k2.t > k.t ? [k2, k] : [k, k2];
+      k = Object.assign({}, a, {x: `${a.x} (Savage Attacker, druhý hod ${z2.t})`});
+    }
+  }
+  const ek = zas
+    ? E.filter(e => typeof e.zr === "string")
+        .map(e => {
+          const q = bojKostky(e.zr, krit);
+          return q ? Object.assign(q, {n: e.n}) : null;
+        })
+        .filter(Boolean)
+    : [];
   /* Vpřed! (Artikule): po rozjezdu se kostky zranění zdvojnásobí (při kritickém zásahu 4×) – web přihodí kostky zbraně ještě jednou */
   const vpm = o.vp && zas && w.z ? String(w.z).match(/^\d*d\d+/) : null,
     vk = vpm ? bojKostky(vpm[0], krit) : null;
@@ -472,6 +481,7 @@ function bojUtokPriprav(o) {
     pd: PD.txt,
     pdn: PD.n || [],
     kmin,
+    svg,
     plus,
     dmg,
     zx,
@@ -564,7 +574,9 @@ function bojJaHod() {
         dalsi: i > 0,
         vp: !!ZT.vp,
         pm: !!ZT.pm,
-      });
+        svg: !!ZT.svg && !ser.some(x => x.svg),
+      }),
+      RID = bojRid(NV, TR, P.svg);
     ser.push({
       ci: ci ? ci.id : "",
       hod: P.hod,
@@ -583,7 +595,8 @@ function bojJaHod() {
       zx: P.zx,
       dz: P.dz,
       ...(wH.dal ? {dal: 1} : {}),
-      ...(NV || TR ? {rid: bojRidNavic(NV, TR)} : {}),
+      ...(P.svg ? {svg: 1} : {}),
+      ...(RID.length ? {rid: RID} : {}),
     });
     txt.push(
       `${NV ? `Útok navíc (${NV.n}${NV.ba ? ", bonusová akce" : ""}): ` : ""}${nU > 1 ? `Útok ${i + 1} z ${nU}: ` : ""}${TL.length > 1 && ci ? ci.n + ": " : ""}${P.txtHod}${P.vys ? ` → ${P.vys.toUpperCase()}` : ""}${P.txtZr}`,

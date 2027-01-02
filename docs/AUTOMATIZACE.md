@@ -136,11 +136,11 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 |---|---|---|---|---|
 | Archery | Mikuláš | ✅ | S | |
 | Alert | Mikuláš | ◐ bonus k iniciativě | Ť | Artikule Pohotovost: jednou za boj tah před nepřítelem |
-| Crossbow Expert | Mikuláš | ◐ střelba kuší | S | bez nevýhody v kontaktu – ověřit |
-| Savage Attacker | Mikuláš | ✗ | Ť | zranění zbraně dvakrát, vybrat |
+| Crossbow Expert | Mikuláš | ✅ | S | web nevýhodu střelby v kontaktu neuplatňuje, těžká rána ho zohledňuje |
+| Savage Attacker | Mikuláš | ✅ | Ť | přepínač u zbraně, jednou za tah; ručně zadané kostky si hráč hodí dvakrát sám |
 | Lords' Alliance Agent | Mikuláš | ✗ | Ť | inspirace spojenci po kritu; výhoda po zranění spojence |
 | Two-Weapon Fighting | Ctibor | ✅ | S | |
-| Dual Wielder | Ctibor | ✗ | Ť | bonusový útok druhou zbraní |
+| Dual Wielder | Ctibor | ✅ | Ť | přepínač „Útok navíc“ i u jiné než lehké zbraně na blízko |
 | Protection | Jáchym | ✗ | Ť | reakce: nevýhoda útoku na spojence |
 | Shield Master | Jáchym | ✗ | Ť | úder štítem po zásahu; reakce u záchrany DEX |
 | Mage Slayer | Jáchym | ◐ počítadlo | Ť | Guarded Mind po neúspěšné záchraně; nevýhoda na soustředění cíle |
