@@ -555,7 +555,7 @@ function bojPlosHod() {
         neu = rysZachZraneni(dmg, false, P.pol, P.ab, ev),
         pul = rysZachZraneni(dmg, true, P.pol, P.ab, ev);
       r.push(
-        `<li>${besc(h.n)}: ${P.ab} záchrana DC ${P.dc || "?"}${K ? ` (${P.ab} ${bsg(kZach(K, P.ab))})` : ""} – neúspěch <b>${neu}</b>${P.pol ? `, úspěch <b>${pul}</b>` : ", úspěch 0"}${ev && P.pol && P.ab === "DEX" ? " · Evasion" : ""} ${besc(BZRT[P.t])} <small>(hráč hází sám)</small>${K ? ` <button type="button" class="badd" data-bpcz="${h.id}" data-z="${neu}" data-t="${P.t}">neúspěch −${neu}</button>${pul ? `<button type="button" class="badd" data-bpcz="${h.id}" data-z="${pul}" data-t="${P.t}">úspěch −${pul}</button>` : ""}` : ""}</li>`,
+        `<li>${besc(h.n)}: ${P.ab} záchrana DC ${P.dc || "?"}${K ? ` (${P.ab} ${bsg(kZach(K, P.ab))})` : ""} – neúspěch <b>${neu}</b>${P.pol ? `, úspěch <b>${pul}</b>` : ", úspěch 0"}${ev && P.pol && P.ab === "DEX" ? " · Evasion" : ""} ${besc(BZRT[P.t])} <small>(hráč hází sám)</small>${K ? ` <button type="button" class="badd" data-bpcz="${h.id}" data-z="${neu}" data-t="${P.t}">neúspěch −${neu}</button>${pul ? `<button type="button" class="badd" data-bpcz="${h.id}" data-z="${pul}" data-t="${P.t}"${P.ab === "DEX" ? ' data-sv="DEX – úspěch"' : ""}>úspěch −${pul}</button>` : ""}` : ""}</li>`,
       );
       return;
     }
@@ -1819,6 +1819,10 @@ function bojPcObnov(zaznam) {
 const BJENBOJ = ["zapřeno", "zbraň uvízla", "zbraň selhala", "odkrytý", "zaskočen", "přibodnut", "ve vazbě", "v dýmu", "úhyb", "odzbrojen"];
 function bojPcKonecBoje(z) {
   ((z && z.hraci) || []).forEach(h => {
+    /* účinky „do začátku dalšího tahu“ skončí s bojem – jinak by výhoda zůstala spojencům natrvalo */
+    const K = GMV ? bojKartaH(h) : null,
+      kratke = u => u.n === "Reckless Attack" || u.n.startsWith("Zealous Presence ⇒ ");
+    if (K && kUc(K).some(kratke)) kartaStavZmen(K.id, {uc: kUc(K).filter(u => !kratke(u))});
     if (!h._k || !h.stav) return;
     const ef = (h.ef || []).map(e => e.st).filter(Boolean);
     h.stav = h.stav.filter(x => !BJENBOJ.includes(x) && !ef.includes(x));

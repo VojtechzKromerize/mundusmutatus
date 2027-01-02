@@ -2578,7 +2578,7 @@ async function bojNacti() {
 /* Know Your Enemy: hráč pošle cíl (h.kye), vypravěčovo zařízení mu k němu doplní imunity, odolnosti a zranitelnosti (h.kyeI) */
 function bojKyeInfo(s, id) {
   const n = (s.npc || []).find(o => o.id === id);
-  if (!n) return null;
+  if (!n || n.skryt) return null;
   const E = bojEff(n);
   if (!E) return {id, n: n.n, txt: "statistiky nejsou – řekne ti je vypravěč"};
   const R = bojOdolnosti(E),
@@ -2717,6 +2717,10 @@ function bojNaScenu(z) {
   ["priprava", "ticha", "lead", "hod", "dm", "prekv", "pocty", "hotovo", "ready", "mom", "cile", "tahy"].forEach(k => delete z[k]);
   Object.assign(z, {scena: true, aktivni: true, kolo: 1, tah: 0, sloty: [], obsazeni: {}, utOk: Date.now()});
   z.npc = (z.npc || []).filter(o => !out(o));
+  (z.hraci || []).forEach(h => {
+    delete h.kye;
+    delete h.kyeI;
+  });
   if (!z.zac) z.zac = Date.now();
   return z;
 }

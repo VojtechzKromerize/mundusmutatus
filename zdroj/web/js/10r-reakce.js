@@ -15,6 +15,8 @@
 const RKELEM = /Acid|Cold|Fire|Lightning|Thunder/;
 const rkZtr = e => (+e.ph || 0) + (+e.pt || 0);
 /* reakční kouzlo podle jména (bez ohledu na velikost písmen) */
+/* zranění ze záchrany (plošný zásah, dech): reakce na zásah hodem na útok se k němu nenabízejí */
+const rkZach = e => /^(STR|DEX|CON|INT|WIS|CHA)( \d+)? – (ne)?úspěch/.test(e.v || "");
 const rkKz = (f, re) => (f.kouzla || []).find(x => re.test(x.n));
 const rkRys = (f, re) => (f.rysy || []).some(x => re.test(x));
 const rkMan = (f, n) => (f.man || []).includes(n);
@@ -33,7 +35,7 @@ const REAKCE = [
     "zasah",
     (f, e) => {
       const x = rkKz(f, /^silvery barbs$/i);
-      if (!x) return null;
+      if (!x || rkZach(e)) return null;
       const hod = +e.hod,
         AC = +e.ac,
         mz = !e.kr && hod && AC && +e.d > 0;
@@ -65,7 +67,7 @@ const REAKCE = [
     "zasah",
     (f, e) => {
       const x = rkKz(f, /^shield$/i);
-      if (!x) return null;
+      if (!x || rkZach(e)) return null;
       const hod = +e.hod,
         AC = +e.ac,
         pom = !e.kr && hod && AC && hod < AC + 5;
@@ -107,7 +109,7 @@ const REAKCE = [
     "ud",
     "zasah",
     (f, e) =>
-      rkRys(f, /^uncanny dodge$/i) && rkZtr(e) > 0
+      rkRys(f, /^uncanny dodge$/i) && rkZtr(e) > 0 && !rkZach(e)
         ? {n: "Uncanny Dodge – polovina", t: `Polovina zranění: vrátí ${Math.ceil(rkZtr(e) / 2)} HP`}
         : null,
   ],
@@ -115,7 +117,7 @@ const REAKCE = [
     "da",
     "zasah",
     (f, e) =>
-      rkRys(f, /^deflect attacks?$/i) && rkZtr(e) > 0 && /Bludgeoning|Piercing|Slashing/.test(e.t || "")
+      rkRys(f, /^deflect attacks?$/i) && rkZtr(e) > 0 && !rkZach(e) && /Bludgeoning|Piercing|Slashing/.test(e.t || "")
         ? {n: "Deflect Attacks", t: "Sníží zranění o 1d10 + DEX + úroveň mnicha"}
         : null,
   ],
@@ -123,7 +125,7 @@ const REAKCE = [
     "parry",
     "zasah",
     (f, e) =>
-      f.sd && f.sd.zb > 0 && rkMan(f, "Parry") && rkZtr(e) > 0 && !e.dal
+      f.sd && f.sd.zb > 0 && rkMan(f, "Parry") && rkZtr(e) > 0 && !e.dal && !rkZach(e)
         ? {
             n: "Parry – méně zranění",
             t: `Kostka převahy: zranění −(1${f.sd.k}+${Math.max(+f.str || 0, +f.agi || 0)}), zbývá ${f.sd.zb} kostek`,
@@ -135,7 +137,7 @@ const REAKCE = [
     "smaster",
     "zasah",
     (f, e) =>
-      f.smaster && rkZtr(e) > 0 && /^DEX \d+ – úspěch/.test(e.v || "")
+      f.smaster && rkZtr(e) > 0 && /^DEX( \d+)? – úspěch/.test(e.v || "")
         ? {n: "Shield Master – bez zranění", t: `Reakce se štítem po úspěšné záchraně DEX: vrátí ${rkZtr(e)} HP`}
         : null,
   ],
@@ -167,7 +169,7 @@ const REAKCE = [
     "zasah",
     (f, e) => {
       const R = f.rd;
-      if (!R || !(R.zb > 0 || R.zdarma)) return null;
+      if (!R || !(R.zb > 0 || R.zdarma) || rkZach(e)) return null;
       const k = R.zb > 0 ? R.k : "d6",
         hod = +e.hod,
         AC = +e.ac;

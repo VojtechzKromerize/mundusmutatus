@@ -142,5 +142,25 @@ test("Shield Master: po úspěšné záchraně DEX s polovičním zraněním rea
   const e = {v: "DEX 16 – úspěch, 9", ph: 9, t: "Fire"};
   assert.ok(ok({smaster: true}, e, "zasah").o.some(r => r.k === "smaster"));
   assert.ok(!ok({smaster: true}, {...e, v: "DEX 8 – neúspěch, 18"}, "zasah").o.some(r => r.k === "smaster"));
+  assert.ok(
+    ok({smaster: true}, {...e, v: "DEX – úspěch, −9 HP"}, "zasah").o.some(r => r.k === "smaster"),
+    "ručně zapsaný úspěch",
+  );
   assert.equal(V(`reakceVysledek("smaster", ${JSON.stringify(e)}, {}, {}).n`), 9);
+});
+
+test("zranění ze záchrany nenabízí reakce na hod na útok (Shield, Uncanny Dodge)", () => {
+  const f = {
+    kouzla: [
+      {n: "Shield", i: 0, st: 1},
+      {n: "Absorb Elements", i: 1, st: 1},
+    ],
+    rysy: ["Uncanny Dodge"],
+  };
+  const k = e => ok(f, e, "zasah").o.map(r => r.k);
+  const zach = k({v: "DEX 16 – úspěch, 9", ph: 9, t: "Fire"});
+  assert.ok(!zach.includes("shield") && !zach.includes("ud"), zach.join());
+  assert.ok(zach.includes("absorb"), "Absorb Elements platí i na záchranu");
+  const zas = k({v: "zásah", ph: 9, t: "Fire", hod: 17, ac: 16, d: 12});
+  assert.ok(zas.includes("shield") && zas.includes("ud"), zas.join());
 });

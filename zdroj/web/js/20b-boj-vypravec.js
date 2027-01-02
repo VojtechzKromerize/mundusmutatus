@@ -2333,8 +2333,26 @@ document.addEventListener("click", async e => {
       kr = !!pcz.dataset.k;
     pcz.disabled = true;
     if (pcz.dataset.bpczt) BPCZ.add(+pcz.dataset.bpczt);
-    const msg = bojPCZmena(id, o => bojZranPC(o, K, v, typ, kr, {drt: !!pcz.dataset.drt, pru: !!pcz.dataset.pru, utok: !!pcz.dataset.bpczt}));
-    bojZaz({a: "", c: h0.n, ci: id, cim: "", v: String(msg || "").replace(/\s*\(\d+\/\d+\)/, "")});
+    let ph = 0,
+      pt = 0;
+    const msg = bojPCZmena(id, o => {
+      const hp0 = o.hp != null ? +o.hp : kHPmax(K),
+        thp0 = +o.thp || 0,
+        q = bojZranPC(o, K, v, typ, kr, {drt: !!pcz.dataset.drt, pru: !!pcz.dataset.pru, utok: !!pcz.dataset.bpczt});
+      ph = hp0 - (o.hp != null ? +o.hp : kHPmax(K));
+      pt = thp0 - (+o.thp || 0);
+      return q;
+    });
+    const vys = String(msg || "").replace(/\s*\(\d+\/\d+\)/, "");
+    /* úspěch v záchraně DEX s polovičním zraněním jde do záznamu – podle něj se nabídne Shield Master */
+    bojZaz({
+      a: "",
+      c: h0.n,
+      ci: id,
+      cim: "",
+      v: pcz.dataset.sv ? `${pcz.dataset.sv}, ${vys}` : vys,
+      ...(pcz.dataset.sv ? {z: v, t: typ, ph, pt} : {}),
+    });
     return;
   }
   const hk = T("[data-bhkarta]");

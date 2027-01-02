@@ -60,6 +60,7 @@ test("Know Your Enemy: odpověď nese imunity, odolnosti a zranitelnosti cíle",
     V(`(() => { const e = bojEff, o = bojOdolnosti; bojEff = () => ({}); bojOdolnosti = () => ({res: new Set(["Fire"]), resZ: new Set(), imu: new Set(["Poison"]), zra: new Set()});
     const q = bojKyeInfo({npc: [{id: "n1", n: "Vlk"}]}, "n1"); bojEff = e; bojOdolnosti = o; return q; })()`);
   assert.equal(r.n, "Vlk");
+  assert.equal(V(`bojKyeInfo({npc: [{id: "n1", n: "Vlk", skryt: true}]}, "n1")`), null, "skrytého tvora neprozradí");
   assert.match(r.txt, /^Imunní: \S+ · Odolá: \S+$/);
 });
 
