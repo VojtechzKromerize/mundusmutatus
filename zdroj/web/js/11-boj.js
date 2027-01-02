@@ -2569,10 +2569,41 @@ async function bojNacti() {
       bojTahObnovZBoje(BOJ.s);
       if (prevod) setTimeout(() => bojZmen(() => {}, true), 0);
       if (GMV) setTimeout(bojUtokyNove, 0);
+      if (GMV) setTimeout(bojKyeZprac, 0);
       return true;
     }
   } catch (e) {}
   return false;
+}
+/* Know Your Enemy: hráč pošle cíl (h.kye), vypravěčovo zařízení mu k němu doplní imunity, odolnosti a zranitelnosti (h.kyeI) */
+function bojKyeInfo(s, id) {
+  const n = (s.npc || []).find(o => o.id === id);
+  if (!n) return null;
+  const E = bojEff(n);
+  if (!E) return {id, n: n.n, txt: "statistiky nejsou – řekne ti je vypravěč"};
+  const R = bojOdolnosti(E),
+    L = [
+      ["Imunní", R.imu],
+      ["Odolá", new Set([...R.res, ...R.resZ])],
+      ["Zranitelný", R.zra],
+    ]
+      .filter(([, S]) => S.size)
+      .map(([t, S]) => `${t}: ${[...S].map(x => BZRT[x] || x).join(", ")}`);
+  return {id, n: n.n, txt: L.join(" · ") || "žádné imunity, odolnosti ani zranitelnosti"};
+}
+function bojKyeZprac() {
+  if (!GMV || !BOJ.s) return;
+  const ceka = h => h.kye && (h.kyeI || {}).id !== h.kye && (BOJ.s.npc || []).some(o => o.id === h.kye);
+  if (!(BOJ.s.hraci || []).some(ceka)) return;
+  bojZmen(z => {
+    (z.hraci || []).forEach(h => {
+      if (h.kye && (h.kyeI || {}).id !== h.kye) {
+        const q = bojKyeInfo(z, h.kye);
+        if (q) h.kyeI = q;
+      }
+    });
+  });
+  mmHlasG("Know Your Enemy: odpověď odeslána hráči.", 3000);
 }
 /* vypravěč: co hráči změnili z telefonu (stavy, kryt, hody proti smrti, připravená akce) – hláška a záznam boje */
 function bojHracDiff(a, b, pre) {

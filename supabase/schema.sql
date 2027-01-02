@@ -867,6 +867,15 @@ begin
     else
       raise exception 'neplatné životy';
     end if;
+  elsif p_pole = 'kye' then
+    -- Know Your Enemy: koho si hráč prohlíží; odpověď (kyeI) doplní zařízení vypravěče
+    if jsonb_typeof(x) = 'null' or x = '""'::jsonb then
+      s := s #- array['hraci', i::text, 'kye'];
+    elsif jsonb_typeof(x) = 'string' and char_length(x #>> '{}') <= 60 then
+      s := jsonb_set(s, array['hraci', i::text, 'kye'], x);
+    else
+      raise exception 'neplatný cíl';
+    end if;
   elsif p_pole = 'zdr' then
     if jsonb_typeof(x) = 'null' or x = '{}'::jsonb then
       s := s #- array['hraci', i::text, 'zdr'];

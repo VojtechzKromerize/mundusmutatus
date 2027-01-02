@@ -336,8 +336,9 @@ function bdmTahPas(K, P) {
 function bdmManTahHtml(K, P) {
   const SD = kSD(K),
     ef = SD && SD.zb > 0 && kManMa(K, "Evasive Footwork") && !kUc(K).some(u => u.n === "Evasive Footwork"),
-    kye = kMaRys(K, /^know your enemy$/i) && !P.b;
-  return `${ef ? `<button type="button" class="bdmmini" data-btef ${btip(`Evasive Footwork: při pohybu přičti 1${SD.k} k AC, dokud se nezastavíš (kostka převahy, zbývá ${SD.zb})`)}>Evasive Footwork</button>` : ""}${kye ? `<button type="button" class="bdmmini" data-btkye ${btip("Know Your Enemy (bonusová akce): vypravěč ti prozradí imunity, odolnosti a zranitelnosti tvora do 30 stop")}>Know Your Enemy</button>` : ""}${bdmManevryHtml(K, P, SD)}`;
+    kye = kMaRys(K, /^know your enemy$/i) && !P.b,
+    q = (((BOJ.s || {}).hraci || []).find(h => bojKartaH(h) === K) || {}).kyeI;
+  return `${ef ? `<button type="button" class="bdmmini" data-btef ${btip(`Evasive Footwork: při pohybu přičti 1${SD.k} k AC, dokud se nezastavíš (kostka převahy, zbývá ${SD.zb})`)}>Evasive Footwork</button>` : ""}${kye ? `<button type="button" class="bdmmini" data-btkye ${btip("Know Your Enemy (bonusová akce): vypravěč ti prozradí imunity, odolnosti a zranitelnosti tvora do 30 stop")}>Know Your Enemy</button>` : ""}${q && kMaRys(K, /^know your enemy$/i) ? `<small class="bdmnote">${besc(q.n)} – ${besc(q.txt)}</small>` : ""}${bdmManevryHtml(K, P, SD)}`;
 }
 function bdmManevryHtml(K, P, SD) {
   if (!SD || SD.zb <= 0) return "";
@@ -475,8 +476,16 @@ document.addEventListener("click", async e => {
   } else if (f === "zeal") {
     const z = kZdrN(K, /^zealous presence$/i);
     if (z) await kZdrUtrat(K, z);
+    const kdo = (BOJ.s.hraci || [])
+      .map(bojKartaH)
+      .filter(k => k && k !== K)
+      .slice(0, 10)
+      .map(k => k.n);
+    await kartaStavZmen(K.id, {
+      uc: [...kUc(K).filter(u => !u.n.startsWith("Zealous Presence ⇒ ")), ...kdo.map(j => ({n: `Zealous Presence ⇒ ${j}`}))],
+    });
     co = "Zealous Presence";
-    txt = "spojenci do 60 stop mají výhodu na útoky a záchrany do začátku tvého dalšího tahu";
+    txt = `výhoda na útoky a záchrany do začátku tvého dalšího tahu: ${kdo.join(", ") || "spojenci do 60 stop"}`;
   } else if (f === "relent") {
     const so = rysRelentSO(K),
       r = await kartaHod(K, "Záchrana CON (Relentless Rage)", kZach(K, "CON"), {});
@@ -576,14 +585,21 @@ document.addEventListener("click", async e => {
     kHodZapis({k: K.id, kdo: K.n, co: "Evasive Footwork", txt: `AC +${r.tot} (1${SD.k}: ${r.txt}), dokud se pohybuje – skončí s koncem tahu`});
     mmHlasG(`Evasive Footwork: AC +${r.tot} do konce pohybu.`, 4000);
   } else {
+    const L = (BOJ.s.npc || []).filter(bojCilMoz),
+      cil = L.find(o => o.id === BJU.cil) || (L.length === 1 ? L[0] : null);
+    if (!cil) {
+      mmHlasG("Know Your Enemy: nejdřív vyber cíl v útoku.", 3500);
+      return;
+    }
+    const z = kZdrN(K, /^know your enemy$/i);
+    if (z && z.zb > 0) await kZdrUtrat(K, z);
     tahOznac(bojBpt(BOJ.s), "BA");
-    kHodZapis({
-      k: K.id,
-      kdo: K.n,
-      co: "Know Your Enemy",
-      txt: "bonusová akce – vypravěč prozradí imunity, odolnosti a zranitelnosti zvoleného tvora",
+    await bojHracAkce(me.id, (h, zz) => {
+      h.kye = cil.id;
+      if (GMV) h.kyeI = bojKyeInfo(zz, cil.id);
     });
-    mmHlasG("Know Your Enemy: řekni vypravěči, kterého tvora si prohlížíš.", 4500);
+    kHodZapis({k: K.id, kdo: K.n, co: "Know Your Enemy", txt: `bonusová akce – ${cil.n}`});
+    mmHlasG(`Know Your Enemy: ${cil.n} – odpověď se ukáže u tlačítek tahu.`, 4500);
   }
   bojPrekresli();
 });
@@ -967,7 +983,7 @@ const bojRucHtml = (h, w, o) => {
         `<label ${btip(q.k === "k hodu" ? `Kostka ${q.n} (${q.x}) k hodu na útok.` : `Součet kostek ${q.n} (${q.x}, při kritickém zásahu dvojnásob kostek).`)}>${besc(q.n)} ${besc(q.x)} <input type="number" inputmode="numeric" min="0" max="200" data-bruc="${besc(h.id)}|x:${besc(q.n)}" value="${besc(R["x:" + q.n] ?? "")}" aria-label="${besc(q.n)} – padlo"></label>`,
     )
     .join("");
-  return `<details class="bphruc" data-otv="ruc-${besc(h.id)}"${BOTV.has("ruc-" + h.id) || R.d20 || R.d6 || R.dmg || port ? " open" : ""}><summary>Zadat ručně <small>– hodil jsem kostkami u stolu${port ? ", předzvěst" : ""}</small></summary><div class="bphr">
+  return `<details class="bphruc" data-otv="ruc-${besc(h.id)}"${BOTV.has("ruc-" + h.id) || mmRucZap() || Object.values(R).some(v => v !== "") || port ? " open" : ""}><summary>Zadat ručně <small>– hodil jsem kostkami u stolu${port ? ", předzvěst" : ""}</small></summary><div class="bphr">
     ${
       o.jenZr
         ? ""
@@ -975,7 +991,7 @@ const bojRucHtml = (h, w, o) => {
     <label ${btip("Kostka Závoje: 1–2 Pokušení, 5–6 Požehnání")}>d6 Závoje <input type="number" inputmode="numeric" min="1" max="6" data-bruc="${besc(h.id)}|d6" value="${besc(R.d6 ?? "")}" aria-label="Hozená kostka Závoje"></label>`
     }
     ${kz ? `<label ${btip(`Součet kostek zranění ${kz} (při kritickém zásahu dvojnásob kostek). Modifikátor se přičte sám.`)}>zranění ${besc(kz)} <input type="number" inputmode="numeric" min="0" max="300" data-bruc="${besc(h.id)}|dmg" value="${besc(R.dmg ?? "")}" aria-label="Součet kostek zranění"></label>` : ""}${ex}
-    </div><small class="bphnav">Co nevyplníš, hodí web. Platí pro první útok; vyplněná čísla se po hodu smažou.</small></details>`;
+    </div><small class="bphnav">Co nevyplníš, hodí web. Platí pro první útok; vyplněná čísla se po hodu smažou.</small><label class="kmmk" ${btip("Web se před každým dalším hodem z karty zeptá, co padlo, a formulář u útoku bude rozbalený")}><input type="checkbox" data-mmruc${mmRucZap() ? " checked" : ""}> Házím vlastními kostkami</label></details>`;
 };
 addEventListener("input", e => {
   const t = e.target;

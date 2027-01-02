@@ -3176,6 +3176,8 @@ button.bdmsri{cursor:pointer}
 .bphruc .bphr{margin:6px 0 4px}
 .bphruc label{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;color:var(--kb-mu)}
 .bphruc input{width:3.6em;padding:4px 6px;background:var(--kb-bg);border:1px solid var(--kb-bd2);border-radius:6px;color:var(--kb-tx);font:inherit;font-size:1rem}
+.bphruc input[type=checkbox]{width:auto}
+.bphruc .kmmk{display:flex;margin-top:8px}
 /* Svědomí v šestiúhelníku: body hříchu a dobrých skutků; list Svědomí */
 .bdmsvb{display:flex;gap:4px;margin-top:2px}
 .bdmsvb i{font-style:normal;font-size:.7rem;font-weight:700;min-width:1.3em;padding:0 3px;border-radius:999px;text-align:center}

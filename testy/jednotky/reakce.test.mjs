@@ -137,3 +137,10 @@ test("stránka: řádek „opouští dosah“ nabídne příležitostný útok; 
   assert.deepEqual(o.pre, ["Příležitostný útok: ", "Příležitostný útok (Sentinel): ", "Sentinel: ", "Riposte: "]);
   assert.deepEqual(o.rip, [true, false], "kostka převahy jen u Riposte");
 });
+
+test("Shield Master: po úspěšné záchraně DEX s polovičním zraněním reakce vrátí všechno", () => {
+  const e = {v: "DEX 16 – úspěch, 9", ph: 9, t: "Fire"};
+  assert.ok(ok({smaster: true}, e, "zasah").o.some(r => r.k === "smaster"));
+  assert.ok(!ok({smaster: true}, {...e, v: "DEX 8 – neúspěch, 18"}, "zasah").o.some(r => r.k === "smaster"));
+  assert.equal(V(`reakceVysledek("smaster", ${JSON.stringify(e)}, {}, {}).n`), 9);
+});

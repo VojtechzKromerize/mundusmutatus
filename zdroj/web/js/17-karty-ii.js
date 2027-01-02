@@ -254,7 +254,8 @@ async function kRysPouzij(K, n) {
     await kLecKarta(K, tot, K, "Second Wind");
     if (typeof bojBptOznac === "function" && BOJ.s && bojBezi(BOJ.s)) bojBptOznac("BA");
     kHodZapis({k: K.id, kdo: K.n, co: "Second Wind", tot, d, txt: `d10 ${d} + ${lv} (úroveň bojovníka) = +${tot} HP`});
-    (GMV ? mmHlasG : mmHlas)(`${K.n}: Second Wind +${tot} HP (d10 ${d} + ${lv}).`, 4500);
+    const posun = kTrU(kCtx(K), "Fighter") >= 5 ? " Tactical Shift: hned se smíš pohnout až o polovinu rychlosti bez příležitostných útoků." : "";
+    (GMV ? mmHlasG : mmHlas)(`${K.n}: Second Wind +${tot} HP (d10 ${d} + ${lv}).${posun}`, posun ? 7000 : 4500);
     if (curView === "boj") bojPrekresli();
     else kartyPrekresli();
   }
@@ -1615,6 +1616,7 @@ function kStavVliv(K, co) {
     }
   });
   if (typ === "za" && ab && typeof kBufAdv === "function") kBufAdv(K, ab).forEach(n => r.push([1, n]));
+  if (typ === "ut" && typeof kBufAdvUt === "function") kBufAdvUt(K).forEach(n => r.push([1, n]));
   if (kPri(K).includes("Rage") && (typ === "ov" || typ === "za") && ab === "STR") r.push([1, "Rage"]);
   /* Primal Knowledge: v zuřivosti jsou tyto dovednosti ověřením síly – výhoda ze zuřivosti platí i pro ně */
   else if (

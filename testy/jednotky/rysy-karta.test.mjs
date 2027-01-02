@@ -54,3 +54,19 @@ test("featy víry: chorál jde do účinků, Oroduj za nás po záchraně, Ve jm
   S.ev("KSPD = KSPD || []");
   assert.deepEqual(V(`bojSpStav("Ve jménu Páně!").st`), ["vyděšen"]);
 });
+
+test("Know Your Enemy: odpověď nese imunity, odolnosti a zranitelnosti cíle", () => {
+  const r =
+    V(`(() => { const e = bojEff, o = bojOdolnosti; bojEff = () => ({}); bojOdolnosti = () => ({res: new Set(["Fire"]), resZ: new Set(), imu: new Set(["Poison"]), zra: new Set()});
+    const q = bojKyeInfo({npc: [{id: "n1", n: "Vlk"}]}, "n1"); bojEff = e; bojOdolnosti = o; return q; })()`);
+  assert.equal(r.n, "Vlk");
+  assert.match(r.txt, /^Imunní: \S+ · Odolá: \S+$/);
+});
+
+test("Zealous Presence: spojenec má výhodu na útoky a záchrany", () => {
+  const K = `{id: "zp", n: "Spojenec", povolani: "Fighter 1", uroven: 1, vl: {STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10}}`;
+  S.ev(`window.__a = kBufy; kBufy = () => [{n: "Zealous Presence", od: "Barbar"}]`);
+  assert.deepEqual(V(`kBufAdvUt(${K})`), ["Zealous Presence"]);
+  assert.deepEqual(V(`kBufAdv(${K}, "DEX")`), ["Zealous Presence"]);
+  S.ev(`kBufy = window.__a`);
+});

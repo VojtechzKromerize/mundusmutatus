@@ -342,6 +342,9 @@ function bojPcZac(s, id) {
   if (!h) return;
   /* Reckless Attack skončí na začátku dalšího tahu postavy */
   const KR = GMV && !BTICHO ? bojKartaH(h) : null;
+  /* Zealous Presence skončí na začátku dalšího tahu barbara */
+  const zp = u => u.n.startsWith("Zealous Presence ⇒ ");
+  if (KR && kUc(KR).some(zp)) kartaStavZmen(KR.id, {uc: kUc(KR).filter(u => !zp(u))});
   if (KR && kUc(KR).some(u => u.n === "Reckless Attack"))
     setTimeout(() => {
       kartaStavZmen(KR.id, {uc: kUc(KR).filter(u => u.n !== "Reckless Attack")});
@@ -1518,7 +1521,7 @@ async function bojHracAkce(id, fn, msg) {
   if (fn(h, z) === false) return;
   const ch = [],
     naKarte = h._k && bojKartaH(h);
-  ["stav", "kryt", "ds", "hp", "thp", "zdr"].forEach(k => {
+  ["stav", "kryt", "ds", "hp", "thp", "zdr", "kye"].forEach(k => {
     if (naKarte && (k === "stav" || k === "ds")) return;
     if (JSON.stringify(h[k] ?? null) !== JSON.stringify(h0[k] ?? null)) ch.push([k, h[k] ?? null]);
   });

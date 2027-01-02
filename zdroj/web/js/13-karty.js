@@ -330,6 +330,12 @@ function kartaZraneni(K, a, krit, ef) {
   });
   return {t, x};
 }
+/* ruční kostky (11b): před zraněním zbraně se zeptá na kostky zbraně a přídavků; false = zrušeno (web nehází, zapíše se nic) */
+async function kartaZraneniRuc(K, a, krit, ef) {
+  const X = [String(a.z || ""), ...(ef || []).filter(e => typeof e.zr === "string").map(e => e.zr)].join("+");
+  return mmRucV(`${K.n}: zranění – ${a.n}${krit ? " (kritický zásah)" : ""}`, krit ? kKritVyraz(X) : X);
+}
+const kKritVyraz = v => String(v || "").replace(/(\d*)d(\d+)/gi, (q, n, s) => `${2 * (n || 1)}d${s}`);
 /* odpočinky (D&D 2024 + Artikule): krátký – kostky životů, zdroje „krátký odpočinek“, sloty paktu; dlouhý – vše včetně všech kostek životů (D&D 2024), vyčerpání −1 */
 async function kartaOdpocinek(K, dlouhy, bez) {
   const S = kartaStav(K.id),
@@ -805,7 +811,7 @@ document.addEventListener("click", async e => {
           skryty: skr,
           ut: +a,
         });
-        if (r && (r.krit || !r.mis)) {
+        if (r && (r.krit || !r.mis) && (await kartaZraneniRuc(K, at, r.krit, E))) {
           const zr = kartaZraneni(K, at, r.krit, E);
           kEfPouzij(K, E, KEF[K.id]);
           kHodZapis({
@@ -828,6 +834,7 @@ document.addEventListener("click", async e => {
     const at = kUtoky(K)[+zr.dataset.kzr],
       E = kEfAkt(K, KEF[K.id], at);
     if (!at) return;
+    if (!(await kartaZraneniRuc(K, at, !!zr.dataset.krit, E))) return;
     const r = kartaZraneni(K, at, !!zr.dataset.krit, E);
     kEfPouzij(K, E, KEF[K.id]);
     const H = {
@@ -1308,7 +1315,7 @@ async function kPoslUprav(K, typ) {
   if (P.utok && P.ut != null && P.bylMis && !P.mis) {
     const at = kUtoky(K)[P.ut],
       E = (K.efekty || []).filter((x, i) => (KEF[K.id] || []).includes(i));
-    if (at && at.z) {
+    if (at && at.z && (await kartaZraneniRuc(K, at, P.krit, E))) {
       const zr = kartaZraneni(K, at, P.krit, E);
       kHodZapis({
         k: K.id,

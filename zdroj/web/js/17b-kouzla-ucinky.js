@@ -31,6 +31,11 @@ const kBufAC = (K, N) =>
     kMd(K, "DEX"),
   );
 const kBufRes = K => ucRes(kBufEf(K));
+/* účinky, které dávají výhodu na útoky (Zealous Presence) – jména */
+const kBufAdvUt = K =>
+  kBufEf(K)
+    .filter(b => b.e.advUt)
+    .map(b => b.n);
 const kBufAdv = (K, ab) => ucAdv(kBufEf(K), ab);
 /* přehled na kartě: co na postavě právě působí. Značka soustředění jen u kouzel, která ho drží; v oddílu Kouzla (akce = true)
    jde vlastní účinek ukončit a soustředění přerušit – s ním skončí i účinky toho kouzla (2026-10-23) */

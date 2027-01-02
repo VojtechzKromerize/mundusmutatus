@@ -39,8 +39,8 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 3 | Lunging, Distracting, Feinting, Maneuvering Attack | ✅ | Ť+P | Distracting dá cíli stav s výhodou; u ostatních tří pokyn u přídavku (pohyb a fintu hlídá hráč) |
 | 3 | Rally, Commander's Strike, Sweeping Attack | ✅ | Ť | nabídka spojenci na telefon, druhý cíl |
 | 5 👤 | Extra Attack | ✅ | S | |
-| 5 👤 | Tactical Shift | ✗ | P | při Second Wind pohyb o půl rychlosti bez příležitostných útoků |
-| 7 👤 | Know Your Enemy | ◐ tlačítko a zápis | Ť | odolnosti a imunity cíle rovnou hráči; obnova kostkou převahy |
+| 5 👤 | Tactical Shift | ✓ | P | Second Wind připomene pohyb o půl rychlosti bez příležitostných útoků |
+| 7 👤 | Know Your Enemy | ✓ | Ť | hráči se ukážou imunity a odolnosti cíle; obnova kostkou převahy ručně |
 | 9 | Indomitable | ✅ | Ť | přehození neúspěšné záchrany s bonusem |
 | 9 | Tactical Master | ✅ | Ť | volba Push, Sap nebo Slow u zásahu |
 | 10 | Improved Combat Superiority | ✅ (k10) – ověřit | S | |
@@ -98,7 +98,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 7 | Feral Instinct | ✅ | S | výhoda na iniciativu |
 | 7 | Instinctive Pounce | ✅ | P | připomínka při zapnutí Rage |
 | 9 | Brutal Strike | ✅ | Ť | přepínač u zbraně: bez výhody, při zásahu +1d10; účinek určí vypravěč |
-| 10 | Zealous Presence | ◐ | Ť | tlačítko utratí použití a zapíše; výhodu si spojenci zapnou sami |
+| 10 | Zealous Presence | ✓ | Ť | spojenci mají výhodu sami do barbarova dalšího tahu |
 | 11 | Relentless Rage | ✅ | Ť | na 0 životů v zuřivosti tlačítko se záchranou CON, SO roste |
 
 ## Cleric + Peace
@@ -142,7 +142,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | Two-Weapon Fighting | Ctibor | ✅ | S | |
 | Dual Wielder | Ctibor | ✅ | Ť | přepínač „Útok navíc“ i u jiné než lehké zbraně na blízko |
 | Protection | Jáchym | ✅ | Ť | tlačítko utratí reakci a zapíše; nevýhodu útoku uplatní vypravěč |
-| Shield Master | Jáchym | ◐ | Ť | úder štítem po zásahu se záchranou cíle; u záchrany DEX zatím ručně |
+| Shield Master | Jáchym | ✓ | Ť | úder štítem po zásahu; po úspěšné záchraně DEX reakce bez zranění |
 | Mage Slayer | Jáchym | ✅ | Ť | tlačítko „Guarded Mind – uspět“ po neúspěšné záchraně; u útoku na soustředícího se cíle připomínka nevýhody |
 | Heavy Armor Master | Jáchym | ◐ obětování +1 (Artikule) | S | snížení zranění o PB před půlením |
 | Tough | Jáchym | ✅ | S | |

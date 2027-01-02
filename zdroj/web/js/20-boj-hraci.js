@@ -311,6 +311,8 @@ function bojAdvHrac(s, me, c, dal, w) {
   if (c) (c.ef || []).forEach(e => BZNADV[e.n] && plus.push(BZNADV[e.n]));
   if (c && (c.ef || []).some(e => e.n === "Vex" && e.od === me.id)) plus.push("Vex (příští útok)");
   if (w && typeof bojWAdv === "function") bojWAdv(me, w, plus, minus);
+  const K = typeof bojKartaH === "function" ? bojKartaH(me) : null;
+  if (K && typeof kBufAdvUt === "function") plus.push(...kBufAdvUt(K));
   if (c) srdAdv([], c.stav || [], dal, plus, minus);
   const v = plus.length && !minus.length ? 1 : minus.length && !plus.length ? -1 : 0;
   return {v, why: v > 0 ? plus : v < 0 ? minus : plus.length ? ["výhoda i nevýhoda se ruší"] : []};

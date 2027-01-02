@@ -130,6 +130,15 @@ const REAKCE = [
           }
         : null,
   ],
+  /* Shield Master: uspěl jsem v záchraně DEX, po které je poloviční zranění – reakcí se štítem žádné */
+  [
+    "smaster",
+    "zasah",
+    (f, e) =>
+      f.smaster && rkZtr(e) > 0 && /^DEX \d+ – úspěch/.test(e.v || "")
+        ? {n: "Shield Master – bez zranění", t: `Reakce se štítem po úspěšné záchraně DEX: vrátí ${rkZtr(e)} HP`}
+        : null,
+  ],
   [
     "cw",
     "zasah",
@@ -235,6 +244,7 @@ function reakceVysledek(k, e, f, x) {
     d = +(x && x.d) || 0;
   if (k === "shield") return !e.kr && hod < AC + 5 ? {n: ztr, proc: "Shield – útok minul"} : {n: 0, proc: "Shield (+5 AC)"};
   if (k === "absorb") return RKELEM.test(e.t || "") ? {n: Math.ceil(ztr / 2), proc: "Absorb Elements"} : {n: 0, proc: "Absorb Elements"};
+  if (k === "smaster") return {n: ztr, proc: "Shield Master"};
   if (k === "ud") return {n: Math.ceil(ztr / 2), proc: "Uncanny Dodge"};
   if (k === "dd") return {n: ztr, proc: "Defensive Duelist – útok minul"};
   if (k === "da") {

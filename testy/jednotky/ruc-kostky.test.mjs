@@ -125,11 +125,11 @@ test("rys: mmRucV si vyžádá kostky výrazu, zrušení vrátí false", async (
   const p = pole();
   assert.deepEqual(
     p.map(x => x.dataset.mmrucs),
-    ["8", "8", "6"],
+    ["8", "6"],
   );
-  ["7", "2", "5"].forEach((v, i) => (p[i].value = v));
+  ["9", "5"].forEach((v, i) => (p[i].value = v));
   odesli();
-  assert.deepEqual([...(await S.ev(`window.__v`))], [7, 2, 5]);
+  assert.deepEqual([...(await S.ev(`window.__v`))], [5, 4, 5]);
   S.w.eval(`window.__v = mmRucV("Second Wind", "1d10")`);
   await flush();
   dlg().querySelector("[data-mmrucz]").click();
@@ -146,4 +146,30 @@ test("útok: ručně zadané přídavné kostky (Hex, Bless) nehází web", () =
   assert.equal(P.dmg, 6 + 3 + 5);
   assert.match(P.zx, /5 \(ručně\) \(Hex\)/);
   S.ev(`kKostkyNaSobe = window.__uc`);
+});
+
+test("více stejných kostek se zadá jedním součtem a rozloží se tak, aby součet seděl", async () => {
+  S.ev(`localStorage.setItem("mm-ruc", "1")`);
+  S.w.eval(`window.__v = mmRucV("Fireball", "8d6").then(ok => ok ? kVyraz("8d6").tot : ok)`);
+  await flush();
+  assert.equal(pole().length, 1);
+  pole()[0].value = "7";
+  odesli();
+  assert.ok(dlg(), "součet menší než počet kostek okno nezavře");
+  pole()[0].value = "31";
+  odesli();
+  assert.equal(await S.ev(`window.__v`), 31);
+});
+
+test("zranění zbraně z karty: okno se zeptá, při kritickém zásahu na dvojnásob kostek", async () => {
+  S.ev(`localStorage.setItem("mm-ruc", "1")`);
+  S.w.eval(
+    `window.__v = kartaZraneniRuc(KARTBY.balduin, {n: "Meč", z: "1d8+3"}, true, []).then(ok => ok ? kartaZraneni(KARTBY.balduin, {z: "1d8+3"}, true, []).t : ok)`,
+  );
+  await flush();
+  assert.equal(pole().length, 1);
+  assert.equal(pole()[0].max, "16");
+  pole()[0].value = "11";
+  odesli();
+  assert.equal(await S.ev(`window.__v`), 14);
 });

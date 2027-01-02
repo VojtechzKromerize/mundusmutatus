@@ -136,6 +136,7 @@ function kReakceFakta(K, h, s, e) {
     odv: bojZbrVse(s, h).some(w => !w.dal && w.z && (w.vl || []).includes("Odvetná")),
     zbl: bojZbrVse(s, h).some(w => !w.dal && w.z),
     sentinel: kMaRys(K, /^sentinel$/i),
+    smaster: kMaRys(K, /^shield master$/i) && !!(kZbrU(K) || {}).s,
   };
 }
 /* reakce, které postava může použít na zásah (okno reakce 10r) + obětování zbroje při kritu (Artikule – není to reakce) */
@@ -385,6 +386,7 @@ async function kZasahReakce(K, k, i) {
   if (k === "barbs") {
     const sp = kSeznam(K)[+i];
     if (!sp || (await kartaSeslat(K, sp)) === false) return;
+    await mmRucV("Silvery Barbs: útočník přehazuje", "1d20");
     const d0 = +e.d || 0,
       V = reakceVysledek("barbs", e, {}, {d20: bK(20)}),
       {d2, nd, tot, kr} = V;
@@ -449,7 +451,9 @@ async function kZasahReakce(K, k, i) {
   /* kolik HP vrátit: okno reakce (čistý 10r) – kostky se hodí tady */
   {
     const f = kReakceFakta(K, h, s, e),
-      d =
+      st = k === "da" ? 10 : k === "parry" ? +String((f.sd || {}).k || "d8").slice(1) : k === "cw" ? kBardSt(K) : VL ? +VL.k.slice(1) : 0;
+    if (st) await mmRucV(`${K.n}: reakce`, `1d${st}`);
+    const d =
         k === "da"
           ? bK(10)
           : k === "parry"

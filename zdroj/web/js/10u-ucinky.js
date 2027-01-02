@@ -175,6 +175,13 @@ const UCINKY = {
     tip: "+1d4 k útokům a záchranám (3 kola)",
     p: "+1d4 k útokům a záchranám, 3 kola – pak účinek zruš",
   },
+  /* Zealous Presence (Barbarian 10): spojenci – výhoda na útoky (advUt) a záchrany do začátku dalšího tahu barbara */
+  "Zealous Presence": {
+    adv: ["STR", "DEX", "CON", "INT", "WIS", "CHA"],
+    advUt: 1,
+    skryt: 1,
+    p: "výhoda na útoky a záchrany do začátku dalšího tahu barbara",
+  },
   Bane: {kostka: "-1d4", na: "ut za", tip: "−1d4 k útokům a záchranám", p: "−1d4 k útokům a záchranám"},
   Guidance: {kostka: "1d4", na: "ov", tip: "+1d4 k ověřením (zvolená dovednost)", p: "+1d4 k ověřením (zvolená dovednost)"},
   "Emboldening Bond": {
