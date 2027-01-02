@@ -100,3 +100,50 @@ test("výhoda: jen druhá kostka zadaná, první hodí web", async () => {
   assert.equal(V(`KPOSL.balduin.d2`), 20);
   S.ev(`KADV = 0`);
 });
+
+test("Bless na postavě: okno se zeptá i na d4 a zadané číslo se přičte", async () => {
+  S.ev(`localStorage.setItem("mm-ruc", "1"); KADV = 0; window.__uc = kKostkyNaSobe; kKostkyNaSobe = () => new Set(["Bless"])`);
+  S.w.eval(`window.__p = kartaHod(KARTBY.balduin, "Záchrana STR", 1)`);
+  await flush();
+  assert.deepEqual(
+    pole().map(x => x.dataset.mmrucs),
+    ["20", "4"],
+  );
+  const p = pole();
+  p[0].value = "10";
+  p[1].value = "3";
+  odesli();
+  const r = await S.ev(`window.__p`);
+  assert.equal(r.tot, 10 + 1 + 3);
+  S.ev(`kKostkyNaSobe = window.__uc`);
+});
+
+test("rys: mmRucV si vyžádá kostky výrazu, zrušení vrátí false", async () => {
+  S.ev(`localStorage.setItem("mm-ruc", "1")`);
+  S.w.eval(`window.__v = mmRucV("Second Wind", "2d8+1d6").then(ok => ok ? [bK(8), bK(8), bK(6)] : ok)`);
+  await flush();
+  const p = pole();
+  assert.deepEqual(
+    p.map(x => x.dataset.mmrucs),
+    ["8", "8", "6"],
+  );
+  ["7", "2", "5"].forEach((v, i) => (p[i].value = v));
+  odesli();
+  assert.deepEqual([...(await S.ev(`window.__v`))], [7, 2, 5]);
+  S.w.eval(`window.__v = mmRucV("Second Wind", "1d10")`);
+  await flush();
+  dlg().querySelector("[data-mmrucz]").click();
+  assert.equal(await S.ev(`window.__v`), false);
+});
+
+test("útok: ručně zadané přídavné kostky (Hex, Bless) nehází web", () => {
+  S.ev(`localStorage.removeItem("mm-ruc"); window.__uc = kKostkyNaSobe; kKostkyNaSobe = () => new Set(["Bless"])`);
+  const P = V(
+    `bojUtokPriprav({s: {}, h: {id: "x"}, K: KARTBY.balduin, c: null, v: 0, pd: true, w: {n: "Meč", b: 5, z: "1d8+3", t: "Slashing"},
+      E: [{n: "Hex", zr: "1d6"}], ruc: {d20: 12, dmg: 6, x: {Bless: 4, Hex: 5}}})`,
+  );
+  assert.equal(P.hod, 12 + P.b0 + 4);
+  assert.equal(P.dmg, 6 + 3 + 5);
+  assert.match(P.zx, /5 \(ručně\) \(Hex\)/);
+  S.ev(`kKostkyNaSobe = window.__uc`);
+});

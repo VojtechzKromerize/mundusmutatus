@@ -676,7 +676,9 @@ document.addEventListener("click", async e => {
     const z = kZdrN(K, /^warrior of the gods$/i);
     if (!z || !z.zb) return;
     const n = Math.max(1, Math.min(z.zb, Math.round(+(box.querySelector("[data-kwgv]") || {}).value || 1))),
-      r = kVyraz(`${n}d12`);
+      kostky = `${n}d12`;
+    if (!(await mmRucV("Warrior of the Gods", kostky))) return;
+    const r = kVyraz(kostky);
     if (!r) return;
     await kZdrUtrat(K, z, n);
     await kLecKarta(K, r.tot, K, "Warrior of the Gods");
@@ -687,8 +689,9 @@ document.addEventListener("click", async e => {
     const P = [...(S.port || [])];
     if (b.matches("[data-kportn]")) {
       if (P.length) return;
-      const n = kMaRys(K, /^greater portent$/i) ? 3 : 2,
-        N = [...Array(n)].map(() => bK(20));
+      const n = kMaRys(K, /^greater portent$/i) ? 3 : 2;
+      if (!(await mmRucV(`${K.n}: Předzvěst`, `${n}d20`))) return;
+      const N = [...Array(n)].map(() => bK(20));
       await kartaStavZmen(K.id, {port: N}, `${K.n}: Předzvěst ${N.join(", ")}.`);
       kHodZapis({k: K.id, kdo: K.n, co: "Portent", txt: `předzvěst: ${N.join(", ")}`});
       return;
@@ -789,8 +792,9 @@ document.addEventListener("click", async e => {
       w = kMd(K, "WIS");
     if (t === "balm") {
       const dal = KBALM[K.id] && Date.now() - KBALM[K.id] < 120e3,
-        K2 = KARTBY[(box.querySelector("[data-kcdk]") || {}).value] || K,
-        r = kVyraz(`2d6${w ? (w > 0 ? "+" : "") + w : ""}`),
+        K2 = KARTBY[(box.querySelector("[data-kcdk]") || {}).value] || K;
+      if (!(await mmRucV("Balm of Peace", "2d6"))) return;
+      const r = kVyraz(`2d6${w ? (w > 0 ? "+" : "") + w : ""}`),
         hp = Math.max(1, r ? r.tot : 1);
       if (!dal) await kZdrUtrat(K, z);
       KBALM[K.id] = Date.now();
@@ -800,10 +804,11 @@ document.addEventListener("click", async e => {
       kartyPrekresli();
       return;
     }
-    await kZdrUtrat(K, z);
     if (t === "spark-l" || t === "spark-z") {
+      if (!(await mmRucV("Divine Spark", `${n}d8`))) return;
       const r = kVyraz(`${n}d8${w ? (w > 0 ? "+" : "") + w : ""}`);
       if (!r) return;
+      await kZdrUtrat(K, z);
       if (t === "spark-l") {
         const K2 = KARTBY[(box.querySelector("[data-kcdk]") || {}).value] || K;
         await kLecKarta(K2, r.tot, K, "Divine Spark");
@@ -820,8 +825,11 @@ document.addEventListener("click", async e => {
       return;
     }
     /* Turn Undead s vybranými cíli: záchrany, stavy a od 5. úrovně Sear Undead (svaté zranění) */
+    const sear = t === "turn" && kTrU(kCtx(K), "Cleric") >= 5 ? `${Math.max(1, w)}d8` : "";
+    if (sear && !(await mmRucV("Turn Undead – Sear Undead", sear))) return;
+    const se = sear ? kVyraz(sear) : null;
+    await kZdrUtrat(K, z);
     if (t === "turn") {
-      const se = kTrU(kCtx(K), "Cleric") >= 5 ? kVyraz(`${Math.max(1, w)}d8`) : null;
       if (await kKanalNaCile(K, box, "Turn Undead", "WIS", dc, false, se ? se.tot : 0)) return;
     }
     const tx = {

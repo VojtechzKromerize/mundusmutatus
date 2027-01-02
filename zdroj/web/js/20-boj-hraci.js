@@ -268,7 +268,7 @@ function bojJaHodKouzlo(s, me, sp) {
       d2 = v && !ru ? bK(20) : null,
       d = d2 == null ? d1 : v > 0 ? Math.max(d1, d2) : Math.min(d1, d2),
       krit = d === 20,
-      PD = kPriHod(K, "Útok", i > 0),
+      PD = kPriHod(K, "Útok", i > 0, i === 0 ? RU.x : null),
       r = i === 0 && rz != null ? rucDmg(rz, 1) : bojJaSpDmg(B, krit),
       vys = bojJaZas(ci, d + b + PD.t, d, krit);
     ser.push({
@@ -422,7 +422,7 @@ function bojUtokPriprav(o) {
     plus = E.reduce((a, e) => a + (typeof e.zr === "string" ? 0 : +e.zr || 0), 0),
     ez = E.filter(e => typeof e.zr === "string").map(e => e.zr);
   const b0 = (+w.b || 0) - (K ? 2 * kVycerp(K) : 0) + (typeof kEfUt === "function" ? kEfUt(E) : 0),
-    PD = o.pd && K ? kPriHod(K, "Útok", !!o.dalsi) : {t: 0, txt: ""},
+    PD = o.pd && K ? kPriHod(K, "Útok", !!o.dalsi, (o.ruc || {}).x) : {t: 0, txt: ""},
     b = b0 + PD.t;
   const R = o.ruc || {},
     r20 = bRucN(R.d20, 1, 20),
@@ -455,7 +455,8 @@ function bojUtokPriprav(o) {
   const ek = zas
     ? Ez.filter(e => typeof e.zr === "string")
         .map(e => {
-          const q = bojKostky(e.zr, krit);
+          const r = (R.x || {})[e.n],
+            q = r != null ? {t: r, x: `${r} (ručně)`} : bojKostky(e.zr, krit);
           return q ? Object.assign(q, {n: e.n}) : null;
         })
         .filter(Boolean)
@@ -571,7 +572,7 @@ function bojJaHod() {
         c: ci,
         v,
         ac: ci && ci.ac != null ? ci.ac : null,
-        ruc: {d20: r20, dmg: rz},
+        ruc: {d20: r20, dmg: rz, x: RU.x},
         pd: true,
         dalsi: i > 0,
         vp: !!ZT.vp,

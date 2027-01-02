@@ -212,6 +212,8 @@ async function kartaHod(K, co, b, o = {}) {
   if (!mmRucZap()) return kartaHodTelo(K, co, b, o);
   const v = kAdvSum(o.adv != null ? o.adv : KADV, kStavVliv(K, co).r),
     kostky = [{s: 20, n: v ? 2 : 1, t: "d20", lbl: v > 0 ? "výhoda, platí vyšší" : v < 0 ? "nevýhoda, platí nižší" : ""}];
+  /* Bless, Guidance, Bane apod. se přihazují samy – ve stejném pořadí, v jakém je hod spotřebuje */
+  if (typeof kPriKostky === "function") kPriKostky(K, co).forEach(q => kostky.push(...mmRucKostky(q.x, q.n)));
   if (!zavBezZach(co)) kostky.push({s: 6, n: 1, t: "d6 Závoje", lbl: "1–2 Pokušení, 5–6 Požehnání"});
   return mmRucS({popis: `${K.n}: ${co}`, kostky}, () => kartaHodTelo(K, co, b, o));
 }
@@ -1071,8 +1073,9 @@ document.addEventListener("click", async e => {
       mx = mxHp(K),
       cur = S.hp != null ? +S.hp : mx;
     if (spent >= kzMax || cur >= mx) return;
-    const s = pool[spent] || 8,
-      d = bK(s),
+    const s = pool[spent] || 8;
+    if (!(await mmRucV(`${K.n}: kostka životů`, `1d${s}`))) return;
+    const d = bK(s),
       con = kMd(K, "CON"),
       heal = Math.max(0, d + con),
       hp = Math.min(mx, Math.max(0, cur) + heal);
@@ -1204,6 +1207,18 @@ function kUpravHod(r, typ, arg) {
   r.upr.push(pop);
   return {r, pop};
 }
+/* kostka, kterou úprava hodu potřebuje (pro ruční zadání); st = počet stěn u Bardic / kostky převahy */
+function kUpravKostka(r, typ, st) {
+  if (typ === "b4" || typ === "m4") return "1d4";
+  if (typ === "bard") return `1d${+st || 6}`;
+  if (typ === "prec") return `1d${+st || 8}`;
+  if (typ === "sd") return `1d${+String((st && st.k) || "d8").replace(/^d/, "") || 8}`;
+  if (typ === "tm") return "1d10";
+  if (typ === "indom" || typ === "ff" || typ === "oroduj") return r.d2 != null ? "2d20" : "1d20";
+  if (typ === "insp") return "1d20";
+  if (typ === "luck") return r.v < 0 ? "" : "1d20";
+  return "";
+}
 function kPoslBox(K) {
   const P = KPOSL[K.id];
   if (!P || Date.now() - P.cas > 15 * 60e3 || !kMuze(K)) return "";
@@ -1233,7 +1248,9 @@ async function kPoslUprav(K, typ) {
   if (typ === "sd" && !N.sd) return;
   const rys = (N.rys || []).find(x => x.id === typ);
   if (["tm", "indom", "ff", "mind", "oroduj"].includes(typ) && !rys) return;
-  const {r, pop} = kUpravHod(P, typ, typ === "sd" ? N.sd : rys ? rys.b : N.st),
+  const arg = typ === "sd" ? N.sd : rys ? rys.b : N.st;
+  if (!(await mmRucV(`${K.n}: úprava hodu`, kUpravKostka(P, typ, arg)))) return;
+  const {r, pop} = kUpravHod(P, typ, arg),
     old = P.tot;
   Object.assign(P, r);
   P.pri = [
@@ -1496,13 +1513,14 @@ async function bojJaUprav(typ, hid) {
   const i0 = Math.min(+BJU.ui || 0, Math.max(0, (BJU.serie || []).length - 1)),
     N = kHodNabidka(K, "Útok", ((BJU.serie || [])[i0] || {}).pdn);
   if (typ === "bard" && !N.bard) return;
-  if (typ === "bard") await kBardSpotrebuj(K, N.bard);
   if (!(BJU.serie && BJU.serie.length)) {
     if (BJU.hod === "" || !/^(b4|m4|bard)$/.test(typ)) return;
-    const st = typ === "bard" ? N.st : 4,
-      x = bK(st),
+    const st = typ === "bard" ? N.st : 4;
+    if (!(await mmRucV("Úprava hodu na útok", `1d${st}`))) return;
+    const x = bK(st),
       zn = typ === "m4" ? -1 : 1;
     BJU.hod = String(+BJU.hod + zn * x);
+    if (typ === "bard") await kBardSpotrebuj(K, N.bard);
     BJU.info = `${BJU.info ? BJU.info + " · " : ""}${typ === "b4" ? "Bless +1d4" : typ === "m4" ? "Bane −1d4" : `Bardic +1d${st}`} (${x}) → ${BJU.hod}`;
     bojListPrekresli();
     return;
@@ -1513,6 +1531,7 @@ async function bojJaUprav(typ, hid) {
     const RD = K ? kRD(K) : null,
       P = BOJ.s ? bojBpt(BOJ.s) : null;
     if (!(RD && RD.zb > 0 && q.vys === "vedle" && q.dal && !q.sram && (!P || tahJednouVolne(P, "Šrám")))) return;
+    if (!(await mmRucV("Šrám (Grazing Shot)", `1${RD.k}`))) return;
     const d = bK(+RD.k.slice(1)),
       dex = kMod(kVl(K, "DEX") || 10),
       x = strSram(d, dex);
@@ -1529,13 +1548,13 @@ async function bojJaUprav(typ, hid) {
   if (q.d1 == null && /^(insp|luck)$/.test(typ)) return;
   const SDp = typ === "prec" && K ? kSD(K) : null;
   if (typ === "prec" && !(SDp && SDp.zb > 0)) return;
-  const {r, pop} = kUpravHod(
-      {d1: q.d1, d2: q.d2, v: q.v, b: q.b, mods: q.mods, upr: q.upr, utok: true, kmin: BJU.kmin || 20},
-      typ,
-      SDp ? +SDp.k.slice(1) : N.st,
-    ),
+  const puvodni = {d1: q.d1, d2: q.d2, v: q.v, b: q.b, mods: q.mods, upr: q.upr, utok: true, kmin: BJU.kmin || 20},
+    st = SDp ? +SDp.k.slice(1) : N.st;
+  if (!(await mmRucV("Úprava hodu na útok", kUpravKostka(puvodni, typ, st)))) return;
+  const {r, pop} = kUpravHod(puvodni, typ, st),
     old = q.hod;
   if (SDp) await kZdrUtrat(K, SDp);
+  if (typ === "bard") await kBardSpotrebuj(K, N.bard);
   const pouz = typ === "bard" ? N.bard : typ === "m4" ? "Bane" : typ === "b4" ? "Bless" : null,
     n = Object.assign({}, q, {
       d1: r.d1,

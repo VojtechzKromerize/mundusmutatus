@@ -1,6 +1,6 @@
 /* ===== Ruční kostky (2026-10-29, Vojta): „Házím vlastními kostkami“ =====
-   Přepínač je u Hodu kostkou (kHodForm). Je-li zapnutý, hody d20 z karty, hody proti smrti, iniciativa a ověření NPC vypravěče
-   se před hodem zeptají na výsledek kostek hozených u stolu (okno `mmRucOkno`). Zadaná čísla se uloží do fronty a stávající kód hodu
+   Přepínač je u Hodu kostkou (kHodForm). Je-li zapnutý, hody d20 z karty (i s kostkami jako Bless), přehození a úpravy hodu, kostky rysů
+   a předmětů, hody proti smrti, iniciativa a ověření NPC vypravěče se před hodem zeptají na výsledek kostek hozených u stolu (okno `mmRucOkno`). Zadaná čísla se uloží do fronty a stávající kód hodu
    je převezme ve funkci bK (11): zadaná kostka se nehází ani nepřehrává ve 3D; prázdné pole hodí web jako dřív.
    Fronta se sama zruší po dokončení synchronní části obsluhy (setTimeout 0), takže nespotřebovaná čísla nepřeskočí do jiného hodu. */
 const MMRUC = {q: null, t: 0};
@@ -86,6 +86,17 @@ async function mmRucPred(spec) {
     MMRUC.q = null;
   }, 0);
   return true;
+}
+/* kostky výrazu („2d8+3“, „1d4 + 1d6“) jako položky okna; volitelný název se ukáže místo „dX“ */
+function mmRucKostky(vyraz, nazev) {
+  return [...String(vyraz || "").matchAll(/(\d*)d(\d+)/gi)].map(m => Object.assign({s: +m[2], n: +(m[1] || 1)}, nazev ? {t: nazev} : {}));
+}
+/* hod rysu, předmětu nebo úpravy hodu: v ručním režimu se zeptá na kostky výrazu; false = zrušeno (nic se neutratí ani nehodí).
+   Volat těsně před hodem – mezi tímto voláním a hodem nesmí být žádné další `await`. */
+async function mmRucV(popis, vyraz) {
+  if (!mmRucZap()) return true;
+  const kostky = mmRucKostky(vyraz);
+  return kostky.length ? mmRucPred({popis, kostky}) : true;
 }
 /* synchronní místo hodu: fn se provede hned (režim vypnutý), nebo po zadání kostek (promise) */
 function mmRucS(spec, fn) {

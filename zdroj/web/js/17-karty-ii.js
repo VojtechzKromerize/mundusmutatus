@@ -223,8 +223,9 @@ async function kRysPouzij(K, n) {
   const vBoji = typeof bojBptOznac === "function" && BOJ.s && bojBezi(BOJ.s),
     hotovo = () => (curView === "boj" ? bojPrekresli() : kartyPrekresli());
   if (/^tireless\b/i.test(n)) {
-    const w = Math.max(1, kMd(K, "WIS")),
-      d = bK(8),
+    const w = Math.max(1, kMd(K, "WIS"));
+    if (!(await mmRucV("Tireless", "1d8"))) return;
+    const d = bK(8),
       thp = Math.max(+kartaStav(K.id).thp || 0, d + w);
     U[n] = u + 1;
     await kartaStavZmen(K.id, {zdr: U, thp}, null, {bezZpet: true});
@@ -244,8 +245,9 @@ async function kRysPouzij(K, n) {
     (GMV ? mmHlasG : mmHlas)(`Beguiling Twist: řekni vypravěči cíl (WIS záchrana SO ${dc}).`, 5500);
     hotovo();
   } else if (/^second wind\b/i.test(n)) {
-    const lv = kTrU(kCtx(K), "Fighter") || kLv(K),
-      d = bK(10),
+    const lv = kTrU(kCtx(K), "Fighter") || kLv(K);
+    if (!(await mmRucV("Second Wind", "1d10"))) return;
+    const d = bK(10),
       tot = d + lv;
     U[n] = u + 1;
     await kartaStavZmen(K.id, {zdr: U}, null, {bezZpet: true});
@@ -1087,14 +1089,23 @@ function kKostkyNaSobe(K) {
 /* kostky „jednou za tah“ (Emboldening Bond) podle karty: v běžícím boji účet tahu (10t) – kostka se přičte k prvnímu hodu
    v každém tahu (i k záchraně v tahu nepřítele), další hod téhož tahu ji už nedostane; mimo boj (scéna) jen první útok série */
 const KTAHJ = {};
-function kPriHod(K, co, dalsi) {
+const kPriU = K => {
+  const s = typeof BOJ !== "undefined" && BOJ.s;
+  return s && bojBezi(s) ? tahObnov(KTAHJ[K.id] || (KTAHJ[K.id] = {}), tahKlic(s)) : null;
+};
+/* kostky, které se k tomuto hodu samy přihodí (Bless, Guidance, Bane…) */
+const kPriKostky = (K, co, dalsi) => {
+  const U = kPriU(K);
+  return ucKostky(kKostkyNaSobe(K), kHodTyp(co), dalsi ? true : U ? U.jt : null);
+};
+/* ruc {název: číslo} = kostka hozená u stolu (formulář útoku) – nehází se */
+function kPriHod(K, co, dalsi, ruc) {
   const n = [],
     L = [],
-    s = typeof BOJ !== "undefined" && BOJ.s,
-    U = s && bojBezi(s) ? tahObnov(KTAHJ[K.id] || (KTAHJ[K.id] = {}), tahKlic(s)) : null;
+    U = kPriU(K);
   let t = 0;
-  ucKostky(kKostkyNaSobe(K), kHodTyp(co), dalsi ? true : U ? U.jt : null).forEach(q => {
-    const r = kVyraz(q.x);
+  kPriKostky(K, co, dalsi).forEach(q => {
+    const r = ruc && ruc[q.n] != null ? {tot: ruc[q.n]} : kVyraz(q.x);
     if (!r) return;
     t += q.neg ? -r.tot : r.tot;
     L.push(`${q.neg ? "−" : "+"}${r.tot} ${q.n}`);
@@ -1509,6 +1520,15 @@ async function kSpZraneni(K, x, lvl, krit, cil) {
   const cnt = E.pocet || 1,
     L = [];
   let tot = 0;
+  if (
+    !(await mmRucV(
+      x.n,
+      Array(cnt)
+        .fill(krit ? E.x.replace(/(\d+)d/g, (q, n) => `${2 * n}d`) : E.x)
+        .join("+"),
+    ))
+  )
+    return;
   for (let i = 0; i < cnt; i++) {
     const r = kVyraz((krit ? E.x.replace(/(\d+)d/g, (q, n) => `${2 * n}d`) : E.x) + (E.mod ? (E.mod >= 0 ? "+" : "") + E.mod : ""));
     if (r) {

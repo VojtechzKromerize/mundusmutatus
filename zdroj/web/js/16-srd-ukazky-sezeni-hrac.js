@@ -872,8 +872,9 @@ document.addEventListener("click", async e => {
       it = inv[+pj.dataset.kinvpij],
       x = kPred(it);
     if (!it || !x || !x.ef) return;
-    const ef = x.ef,
-      r = ef.lecit ? kVyraz(ef.lecit) : null,
+    const ef = x.ef;
+    if (!(await mmRucV(x.en, [ef.lecit, ef.dhp].filter(Boolean).join("+")))) return;
+    const r = ef.lecit ? kVyraz(ef.lecit) : null,
       dh = ef.dhp ? kVyraz(String(ef.dhp)) : null;
     it.q = Math.max(0, (+it.q || 1) - 1);
     if (!it.q) inv.splice(+pj.dataset.kinvpij, 1);

@@ -395,6 +395,7 @@ document.addEventListener("click", async e => {
   }
   const x = strKousek(k);
   if (!x || x[3] !== "BA" || P.b || RD.zb <= 0) return;
+  if (k === "zuby" && !(await mmRucV(x[2], "1" + RD.k))) return;
   const r = kVyraz("1" + RD.k);
   await kZdrUtrat(K, RD);
   tahOznac(P, "BA");
@@ -535,6 +536,7 @@ document.addEventListener("click", async e => {
     mmHlasG(`${m[1]}: vyber spojence.`, 3000);
     return;
   }
+  if (!(await mmRucV(m[1], "1" + SD.k))) return;
   const r = kVyraz("1" + SD.k);
   if (!r) return;
   await kZdrUtrat(K, SD);
@@ -564,8 +566,9 @@ document.addEventListener("click", async e => {
     K = me && bojKartaH(me);
   if (!K || !kMuze(K)) return;
   if (b.matches("[data-btef]")) {
-    const SD = kSD(K),
-      r = SD && SD.zb > 0 ? kVyraz("1" + SD.k) : null;
+    const SD = kSD(K);
+    if (SD && SD.zb > 0 && !(await mmRucV("Evasive Footwork", "1" + SD.k))) return;
+    const r = SD && SD.zb > 0 ? kVyraz("1" + SD.k) : null;
     if (!r) return;
     await kZdrUtrat(K, SD);
     const uc = [...kUc(K).filter(u => u.n !== "Evasive Footwork"), {n: "Evasive Footwork", ac: r.tot}];
@@ -895,9 +898,23 @@ function bRucPrevezmi(me, K, maxZr) {
     );
     return null;
   }
+  /* přídavné kostky (Hex, Bless…) – pole „x:název“; prázdné hodí web */
+  const x = {};
+  Object.keys(R).forEach(k => {
+    const n = k.startsWith("x:") ? bRucN(R[k], 0, 200) : null;
+    if (n != null) x[k.slice(2)] = n;
+  });
   delete BRUC[me.id];
   if (K) bojPortPouzit(K, me.id, r20);
-  return {r20, r6, rz};
+  return {r20, r6, rz, x};
+}
+/* přídavné kostky útoku, které jdou zadat ručně: k hodu na útok (Bless, Bane…) a ke zranění (Hex, Sneak Attack, Brutal Strike…) */
+function bojRucPridavne(h, K, c, w, bru) {
+  if (!K) return [];
+  const hod = typeof kPriKostky === "function" ? kPriKostky(K, "Útok").map(q => ({n: q.n, x: q.x, k: "k hodu"})) : [],
+    E = w ? bojEfZnacene(h, K, c, w).filter(e => typeof e.zr === "string") : [];
+  if (bru) E.push({n: "Brutal Strike", zr: "1d10"});
+  return [...hod, ...E.map(e => ({n: e.n, x: e.zr, k: "zranění"}))];
 }
 /* Věštec – Portent (2026-10-22): předzvěst místo d20 se zvolí před hodem; chip ji vyplní jako ruční d20, hod ji pak z karty odebere */
 const BPORT = {};
@@ -944,6 +961,12 @@ const bojRucHtml = (h, w, o) => {
     kz = String(w.z || "").replace(/[+-]\d+$/, "") + (o.kus > 1 ? ` ×${o.kus}` : ""),
     port = o.jenZr ? "" : bojPortHtml(h, typeof bojKartaH === "function" ? bojKartaH(h) : null);
   if (o.jenZr && !kz) return "";
+  const ex = (o.ex || [])
+    .map(
+      q =>
+        `<label ${btip(q.k === "k hodu" ? `Kostka ${q.n} (${q.x}) k hodu na útok.` : `Součet kostek ${q.n} (${q.x}, při kritickém zásahu dvojnásob kostek).`)}>${besc(q.n)} ${besc(q.x)} <input type="number" inputmode="numeric" min="0" max="200" data-bruc="${besc(h.id)}|x:${besc(q.n)}" value="${besc(R["x:" + q.n] ?? "")}" aria-label="${besc(q.n)} – padlo"></label>`,
+    )
+    .join("");
   return `<details class="bphruc" data-otv="ruc-${besc(h.id)}"${BOTV.has("ruc-" + h.id) || R.d20 || R.d6 || R.dmg || port ? " open" : ""}><summary>Zadat ručně <small>– hodil jsem kostkami u stolu${port ? ", předzvěst" : ""}</small></summary><div class="bphr">
     ${
       o.jenZr
@@ -951,7 +974,7 @@ const bojRucHtml = (h, w, o) => {
         : `${port}<label ${btip("Kostka d20, jak padla (s výhodou či nevýhodou ta, která platí). Bonus k útoku se přičte sám.")}>d20 <input type="number" inputmode="numeric" min="1" max="20" data-bruc="${besc(h.id)}|d20" value="${besc(R.d20 ?? "")}" aria-label="Hozená d20"></label>
     <label ${btip("Kostka Závoje: 1–2 Pokušení, 5–6 Požehnání")}>d6 Závoje <input type="number" inputmode="numeric" min="1" max="6" data-bruc="${besc(h.id)}|d6" value="${besc(R.d6 ?? "")}" aria-label="Hozená kostka Závoje"></label>`
     }
-    ${kz ? `<label ${btip(`Součet kostek zranění ${kz} (při kritickém zásahu dvojnásob kostek). Modifikátor se přičte sám.`)}>zranění ${besc(kz)} <input type="number" inputmode="numeric" min="0" max="300" data-bruc="${besc(h.id)}|dmg" value="${besc(R.dmg ?? "")}" aria-label="Součet kostek zranění"></label>` : ""}
+    ${kz ? `<label ${btip(`Součet kostek zranění ${kz} (při kritickém zásahu dvojnásob kostek). Modifikátor se přičte sám.`)}>zranění ${besc(kz)} <input type="number" inputmode="numeric" min="0" max="300" data-bruc="${besc(h.id)}|dmg" value="${besc(R.dmg ?? "")}" aria-label="Součet kostek zranění"></label>` : ""}${ex}
     </div><small class="bphnav">Co nevyplníš, hodí web. Platí pro první útok; vyplněná čísla se po hodu smažou.</small></details>`;
 };
 addEventListener("input", e => {
@@ -1102,7 +1125,7 @@ function bojPredHod(s, h, K, gm, j) {
   const hlavni = rol
     ? `<button type="button" class="bphgo bphposl" data-juposl data-bph="${besc(h.id)}"><b>${BJU.serie.length > 1 ? `Poslat ${BJU.serie.length} útoky` : "Poslat vypravěči"}</b><small>${besc(BJU.un > 1 ? `útok ${Math.min(+BJU.un, (+BJU.ui || 0) + 1)} z ${BJU.un}` : w.n)}${potvrz().rezim !== "nic" ? " · vypravěč potvrdí" : ""}</small></button>`
     : `${bojAdvIk(h.id, adv)}<button type="button" class="bphgo" data-bjut="${+j}" data-bph="${besc(h.id)}"><b>Hodit!</b><small>útok ${bsg(bEf)}${poradi}</small></button>${navH}`;
-  return `<div class="bphod bphodp">${cilH}${ssH}${zvH}${typH}${poz}${bojJaPlak(K, c, true)}<div class="bphr bphhod bphhodp">${hlavni}</div>${bojJaOdpoved(s, h)}${rol ? "" : bojRucHtml(h, w)}</div>`;
+  return `<div class="bphod bphodp">${cilH}${ssH}${zvH}${typH}${poz}${bojJaPlak(K, c, true)}<div class="bphr bphhod bphhodp">${hlavni}</div>${bojJaOdpoved(s, h)}${rol ? "" : bojRucHtml(h, w, {ex: bojRucPridavne(h, K, c, w, !!bojZvVolby(BJU, w).bru)})}</div>`;
 }
 /* hráč: co vypravěč udělal s mými útoky v tomto kole (čeká / zásah a zranění / vedle / nezapsal) */
 function bojJaOdpoved(s, h) {
@@ -1189,7 +1212,7 @@ function bojPredKouzlo(s, h, K) {
     ${multi ? `<small class="bphnav">Plošné kouzlo: označ všechny, kdo jsou v oblasti.</small>` : ""}
     ${sls.length > 1 ? `<div class="bphr"><span class="bphl">Slot</span><span class="bphc">${sls.map(z => `<button type="button" class="bphtyp" data-bpsl="${besc(z.k)}" aria-pressed="${q && q.k === z.k}">${z.lab ? `${besc(z.lab)} <small>(${z.st}. st.)</small>` : `${z.pakt ? "pakt " : ""}${z.st}. st. <small>(${z.max - z.u})</small>`}</button>`).join("")}</span></div>` : ""}
     ${B.utok ? `<div class="bphr bphhod">${bojAdvIk(h.id, adv)}${nav.v && String(nav.v) !== adv ? `<small class="bphnav" ${btip(nav.why.join(", "))}>podle stavů by šla ${nav.v > 0 ? "výhoda" : "nevýhoda"}</small>` : ""}</div>` : ""}
-    ${hodit ? bojRucHtml(h, {z: B.x}, {jenZr: !B.utok, kus: B.auto ? B.pocet : 1}) : ""}
+    ${hodit ? bojRucHtml(h, {z: B.x}, {jenZr: !B.utok, kus: B.auto ? B.pocet : 1, ex: B.utok ? bojRucPridavne(h, sp.K, null, null) : []}) : ""}
     ${hodit && !hoz ? `<button type="button" class="bdmbtn bdmhod" data-juhod>🎲 ${B.utok ? "Hodit útok" : "Hodit zranění"}</button>` : ""}
     ${hoz ? `${v1 ? `<b class="bjupv ${v1 === "vedle" ? "bmis" : "bkr"}">${v1 === "vedle" ? "Vedle" : v1 === "zásah" ? "Zásah!" : "Kritický zásah!"}</b>` : ""}<small class="bphnav">${besc(BJU.info || "")}</small>` : ""}
     ${hoz || !hodit ? `<button type="button" class="bdmbtn bdmhod" data-juposl>${hodit ? "Poslat vypravěči" : "✨ Seslat na cíle"}</button><small class="bphnav">Odesláním se ${x.st > 0 ? "odečte slot" : "kouzlo zapíše"}${x.kon ? " a začne soustředění" : ""}; zásah a záchrany vyhodnotí vypravěč.</small>` : ""}</div>`;
