@@ -179,3 +179,19 @@ test("vypravěč: manévr Battle Mastera se záchranou – Trip srazí, Menacing
     S.ev(`BOJ.s = ${B0}`);
   }
 });
+
+test("Distracting Strike bez záchrany dá stav; Tactical Master vymění mistrovství za Push, Sap nebo Slow", () => {
+  assert.equal(V(`manVysledek("Distracting Strike").st`), "rozptýlen");
+  assert.deepEqual(V(`bojManVyhodnot({man: {n: "Distracting Strike"}}, {}, null).st`), "rozptýlen");
+  const R = V(
+    `bojWmRidery(Object.assign({}, KARTBY.balduin, {povolani: "Fighter 9", uroven: 9}), {}, ({n: "Longsword", b: 5, z: "1d8+3", t: "Slashing"}), {}).map(r => r.k)`,
+  );
+  assert.ok(
+    R.some(k => k.startsWith("wm:tm")),
+    JSON.stringify(R),
+  );
+  assert.deepEqual(
+    V(`bojWmPayload(KARTBY.balduin, ({n: "Longsword", b: 5, z: "1d8+3", t: "Slashing"}), {rid: [{g: "wm", k: "wm:tmSlow", n: "Slow"}]})`),
+    {n: "Slow"},
+  );
+});

@@ -36,13 +36,13 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 3 👤 | Goading, Pushing Attack | ✅ | Ť | |
 | 3 👤 | Tactical Assessment | ✅ | Ť | |
 | 3 | Trip, Menacing, Disarming, Precision, Riposte, Parry, Commanding Presence | ✅ | Ť | |
-| 3 | Lunging, Distracting, Feinting, Maneuvering Attack | ◐ jen kostka ke zranění | Ť+P | výhoda pro dalšího útočníka, reakce spojence na pohyb |
+| 3 | Lunging, Distracting, Feinting, Maneuvering Attack | ✅ | Ť+P | Distracting dá cíli stav s výhodou; u ostatních tří pokyn u přídavku (pohyb a fintu hlídá hráč) |
 | 3 | Rally, Commander's Strike, Sweeping Attack | ✅ | Ť | nabídka spojenci na telefon, druhý cíl |
 | 5 👤 | Extra Attack | ✅ | S | |
 | 5 👤 | Tactical Shift | ✗ | P | při Second Wind pohyb o půl rychlosti bez příležitostných útoků |
 | 7 👤 | Know Your Enemy | ◐ tlačítko a zápis | Ť | odolnosti a imunity cíle rovnou hráči; obnova kostkou převahy |
 | 9 | Indomitable | ✅ | Ť | přehození neúspěšné záchrany s bonusem |
-| 9 | Tactical Master | ✗ | Ť | volba Push, Sap nebo Slow místo mistrovství zbraně |
+| 9 | Tactical Master | ✅ | Ť | volba Push, Sap nebo Slow u zásahu |
 | 10 | Improved Combat Superiority | ✅ (k10) – ověřit | S | |
 | 11 | Two Extra Attacks | ✅ | S | |
 

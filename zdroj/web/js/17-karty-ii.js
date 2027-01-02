@@ -1366,10 +1366,10 @@ const BMAN = [
   ["Pushing Attack", "Zatlačující útok", "STR", "odstrčen o 15 stop"],
   ["Disarming Attack", "Odzbrojující útok", "STR", "upustí předmět"],
   ["Goading Attack", "Provokující útok", "WIS", "nevýhoda na útoky proti jiným"],
-  ["Distracting Strike", "Rozptylující úder"],
-  ["Maneuvering Attack", "Manévrovací útok"],
-  ["Lunging Attack", "Útok s výpadem"],
-  ["Feinting Attack", "Útok s fintou"],
+  ["Distracting Strike", "Rozptylující úder", "", "", "cíl: příští útok někoho jiného na něj má výhodu"],
+  ["Maneuvering Attack", "Manévrovací útok", "", "", "spojenec se smí reakcí pohnout o polovinu rychlosti bez útoku příležitosti od cíle"],
+  ["Lunging Attack", "Útok s výpadem", "", "", "nejdřív Sprint bonusovou akcí a aspoň 5 stop přímo k cíli"],
+  ["Feinting Attack", "Útok s fintou", "", "", "bonusovou akcí finta: na tento útok si zapni výhodu"],
 ];
 const kManMa = (K, n) => kMaRys(K, new RegExp("(^|[:,] ?)" + n.replace(/'/g, "'") + "$", "i"));
 const kManevry = K => BMAN.filter(m => kManMa(K, m[0]));

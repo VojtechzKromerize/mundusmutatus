@@ -139,7 +139,7 @@ function bojJaRidery(K, me, w, q, s, O) {
           zr: "1" + SD.k,
           cena: {sd: 1},
           cim: m[2] ? `${m[0]} (${m[2]} SO ${dc})` : m[0],
-          pozn: `+1${SD.k} ke zranění (kostka převahy, zbývá ${SD.zb})${m[2] ? `; cíl: záchrana ${m[2]} SO ${dc}, při neúspěchu ${m[3]}` : ""}`,
+          pozn: `+1${SD.k} ke zranění (kostka převahy, zbývá ${SD.zb})${m[2] ? `; cíl: záchrana ${m[2]} SO ${dc}, při neúspěchu ${m[3]}` : m[4] ? `; ${m[4]}` : ""}`,
         }),
       );
   }

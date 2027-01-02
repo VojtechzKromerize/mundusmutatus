@@ -44,13 +44,13 @@ Fighter|3|Student of War|X|2
 Fighter|3|Bait and Switch|T|2
 Fighter|3|Evasive Footwork;Goading Attack;Pushing Attack;Tactical Assessment|T|2
 Fighter|3|Trip Attack;Menacing Attack;Disarming Attack;Precision Attack;Riposte;Parry;Commanding Presence|T|2
-Fighter|3|Lunging Attack;Distracting Strike;Feinting Attack;Maneuvering Attack|T|1
+Fighter|3|Lunging Attack;Distracting Strike;Feinting Attack;Maneuvering Attack|T|2
 Fighter|3|Rally;Commander's Strike;Sweeping Attack|T|2
 Fighter|5|Extra Attack|S|2
 Fighter|5|Tactical Shift|P|2
 Fighter|7|Know Your Enemy|T|1
 Fighter|9|Indomitable|T|2
-Fighter|9|Tactical Master|T|0
+Fighter|9|Tactical Master|T|2
 Fighter|10|Improved Combat Superiority|S|2
 Fighter|11|Two Extra Attacks|S|2
 Ranger|1|Spellcasting|S|2

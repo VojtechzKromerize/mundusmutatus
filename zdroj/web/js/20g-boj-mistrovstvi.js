@@ -117,24 +117,34 @@ function bojWmVolbyHtml(K, w, h, gm) {
 /* nabídka po zásahu: mistrovství s volbou (Topple, Push, Slow) */
 function bojWmRidery(K, me, w, q) {
   const R = bojWTr(K, w);
-  if (!R || !R.ma || !BWMVOL[R.ma] || !q) return [];
-  const t = R.ma;
-  return [
-    {
-      k: "wm:" + t,
-      g: "wm",
-      n: t,
-      zr: "",
-      cim: t === "Topple" ? `Topple (CON SO ${R.dc})` : t,
-      pozn: `${bojWmJm(t)}: ${ZBRMS[t][1]}${t === "Topple" ? ` – SO ${R.dc}` : ""}`,
-    },
-  ];
+  if (!R || !R.ma || !q) return [];
+  const t = R.ma,
+    L = BWMVOL[t]
+      ? [
+          {
+            k: "wm:" + t,
+            g: "wm",
+            n: t,
+            zr: "",
+            cim: t === "Topple" ? `Topple (CON SO ${R.dc})` : t,
+            pozn: `${bojWmJm(t)}: ${ZBRMS[t][1]}${t === "Topple" ? ` – SO ${R.dc}` : ""}`,
+          },
+        ]
+      : [];
+  /* Tactical Master (bojovník 9): místo mistrovství zbraně u tohoto útoku Push, Sap nebo Slow */
+  if (kTrU(kCtx(K), "Fighter") >= 9)
+    ["Push", "Sap", "Slow"]
+      .filter(x => x !== t)
+      .forEach(x => L.push({k: "wm:tm" + x, g: "wm", n: x, zr: "", cim: x, pozn: `Tactical Master: místo ${bojWmJm(t)} – ${ZBRMS[x][1]}`}));
+  return L;
 }
 /* co útok nese vypravěči: Sap, Vex a Graze vždy (rozhodne zásah / minutí), Topple, Push a Slow jen zvolené po zásahu */
 function bojWmPayload(K, w, x) {
   const R = bojWTr(K, w);
   if (!R || !R.ma) return null;
-  const t = R.ma;
+  const t = R.ma,
+    tm = x && (x.rid || []).find(r => /^wm:tm/.test(r.k || ""));
+  if (tm) return {n: tm.n};
   if (t === "Sap" || t === "Vex") return {n: t};
   if (t === "Graze") return R.mod > 0 ? {n: t, x: Math.min(10, R.mod)} : null;
   if (BWMVOL[t] && x && (x.rid || []).some(r => r.g === "wm")) return t === "Topple" ? {n: t, dc: Math.max(1, Math.min(40, R.dc))} : {n: t};
@@ -189,6 +199,7 @@ function bojManVyhodnot(u, n, E) {
   const M = u && u.man && MANZ[u.man.n];
   if (!M) return null;
   /* velikost cíle statblok nenese: u Trip a Pushing jen připomínka (Obrovský a větší tvor nepodlehne – vypravěč stav odebere) */
+  if (!M.ab) return manVysledek(u.man.n);
   const dc = +u.man.dc || 10,
     Z = bojNpcZach(n, E, M.ab, dc),
     R = manVysledek(u.man.n, Z.ok);

@@ -439,11 +439,14 @@ const MANZ = {
   "Pushing Attack": {ab: "STR", vel: true, txt: "odstrčen až o 15 stop – posuň figurku"},
   "Disarming Attack": {ab: "STR", txt: "upustí jeden předmět, který drží (vybere útočník)"},
   "Goading Attack": {ab: "WIS", ef: 1, okdy: "konec", txt: "do konce příštího tahu útočníka nevýhoda na útoky proti jiným"},
+  /* bez záchrany: následek platí při každém zásahu */
+  "Distracting Strike": {st: "rozptýlen", okdy: "konec", txt: "příští útok někoho jiného na cíl má výhodu (do konce příštího tahu útočníka)"},
 };
 /* výsledek manévru: n = název, ok = cíl uspěl v záchraně, velky = cíl je Obrovský a větší */
 function manVysledek(n, ok, velky) {
   const M = MANZ[n];
   if (!M) return null;
+  if (!M.ab) return {n, st: M.st || "", ef: !!M.ef, okdy: M.okdy || "", txt: `${n}: ${M.txt}`};
   if (M.vel && velky) return {n, txt: `${n}: na tak velkého tvora nepůsobí`};
   if (ok) return {n, txt: `${n}: záchrana ${M.ab} uspěla`};
   return {n, st: M.st || "", ef: !!M.ef, okdy: M.okdy || "", txt: `${n}: ${M.txt}`};
