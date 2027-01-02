@@ -1017,6 +1017,12 @@ async function kThpDej(K2, n, od, co) {
     await navrhPosli(od, {typ: "lec", thp: 1, cil: K2.id, hp: n, co, popis: `${co} → ${K2.n} ${n} dočasných HP`});
   }
 }
+/* hrdinská inspirace spojenci (Lords' Alliance Agent): na cizí kartu přes vypravěče */
+async function kInspDej(K2, od) {
+  if (kMuze(K2) && !(typeof navrhPotreba === "function" && navrhPotreba())) await kartaStavZmen(K2.id, {insp: true});
+  else if (window.MMDB && MMDB.navrh)
+    await navrhPosli(od, {typ: "lec", insp: 1, cil: K2.id, popis: `Inspirující úder → ${K2.n}: hrdinská inspirace`});
+}
 async function kLecKarta(K2, tot, od, co, vratit) {
   if (!K2 || !(tot > 0)) return;
   if (od && K2.id !== od.id && typeof navrhPotreba === "function" && navrhPotreba()) {

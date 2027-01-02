@@ -135,13 +135,13 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | Feat | Kdo | Dnes | Cíl | Co přibude |
 |---|---|---|---|---|
 | Archery | Mikuláš | ✅ | S | |
-| Alert | Mikuláš | ◐ bonus k iniciativě | Ť | Artikule Pohotovost: jednou za boj tah před nepřítelem |
+| Alert | Mikuláš | ✅ | Ť | tlačítko Předstih v tahu, jednou za boj (po herní hodině se vrátí) |
 | Crossbow Expert | Mikuláš | ✅ | S | web nevýhodu střelby v kontaktu neuplatňuje, těžká rána ho zohledňuje |
 | Savage Attacker | Mikuláš | ✅ | Ť | přepínač u zbraně, jednou za tah; ručně zadané kostky si hráč hodí dvakrát sám |
-| Lords' Alliance Agent | Mikuláš | ✗ | Ť | inspirace spojenci po kritu; výhoda po zranění spojence |
+| Lords' Alliance Agent | Mikuláš | ✅ | Ť | tlačítka Inspirující úder (inspirace spojenci) a Obnova cti (výhoda) |
 | Two-Weapon Fighting | Ctibor | ✅ | S | |
 | Dual Wielder | Ctibor | ✅ | Ť | přepínač „Útok navíc“ i u jiné než lehké zbraně na blízko |
-| Protection | Jáchym | ✗ | Ť | reakce: nevýhoda útoku na spojence |
+| Protection | Jáchym | ✅ | Ť | tlačítko utratí reakci a zapíše; nevýhodu útoku uplatní vypravěč |
 | Shield Master | Jáchym | ◐ | Ť | úder štítem po zásahu se záchranou cíle; u záchrany DEX zatím ručně |
 | Mage Slayer | Jáchym | ✅ | Ť | tlačítko „Guarded Mind – uspět“ po neúspěšné záchraně; u útoku na soustředícího se cíle připomínka nevýhody |
 | Heavy Armor Master | Jáchym | ◐ obětování +1 (Artikule) | S | snížení zranění o PB před půlením |

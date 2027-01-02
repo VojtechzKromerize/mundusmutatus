@@ -382,7 +382,7 @@ Plné znění kouzel a předmětů (Vojtovy tabulky, 2026-10-24) – jen pro př
 
 @čisté – Rysy povolání a featy (2027-01-02): jeden seznam, co web s kterým rysem dělá, a výpočty kolem nich
 
-- 190 řádků, 13 definic na nejvyšší úrovni, z toho 9 používají jiné soubory
+- 191 řádků, 13 definic na nejvyšší úrovni, z toho 9 používají jiné soubory
 - používá z: –
 - používají ho: 12-boj-tah-postavy (3), 14-karty-bojova-karta (3), 14c-boj-reakce (2), 17-karty-ii (3)
 - poskytuje: rysEvasion rysZachZraneni RYSMAN rysNajdi rysPoHodu rysRally rysTezkaRedukce rysVyhody RYSZDARMA
@@ -455,13 +455,13 @@ Karty postav: import listu z PDF D&D Beyond, trvalý stav, hody se Závojem, odp
 
 Karta: vybavení z nabídky (2026-10-17) – zbraně a zbroj SRD 5.2.1, výstroj, magické předměty SRD.
 
-- 2700 řádků, 116 definic na nejvyšší úrovni, z toho 38 používají jiné soubory
-- používá z: 01-zaklad (1), 02-mapa (6), 02c-zbroj (1), 04-praha (1), 07-druzina-kronika (1), 08-navigace-pravidla (3), 09-vypravec-herni-cas (2), 10h-hledani (1), 10p-pravidla (6), 10t-tah (15), 10u-ucinky (2), 10w-zbrane (2), 10x-strelec (4), 10z-rysy (3), 11-boj (22), 12-boj-tah-postavy (12), 13-karty (18), 14b-vybaveni (6), 14c-boj-reakce (7), 14d-vybaveni-katalog (5), 15-karty-artikule (22), 16-srd-ukazky-sezeni-hrac (8), 17-karty-ii (26), 17b-kouzla-ucinky (5), 18-pravidla-postavy (39), 19-karty-beyond (15), 20-boj-hraci (12), 20b-boj-vypravec (2), 20c-boj-ridery (5), 20d-boj-render (2), 20e-boj-vlastnosti (4), 20g-boj-mistrovstvi (6), 23-potvrzovani (4), 24-boj-zaznam (1)
+- 2756 řádků, 117 definic na nejvyšší úrovni, z toho 38 používají jiné soubory
+- používá z: 01-zaklad (1), 02-mapa (6), 02c-zbroj (1), 04-praha (1), 07-druzina-kronika (1), 08-navigace-pravidla (3), 09-vypravec-herni-cas (2), 10h-hledani (1), 10p-pravidla (6), 10t-tah (15), 10u-ucinky (2), 10w-zbrane (2), 10x-strelec (4), 10z-rysy (3), 11-boj (22), 12-boj-tah-postavy (12), 13-karty (18), 14b-vybaveni (6), 14c-boj-reakce (7), 14d-vybaveni-katalog (5), 15-karty-artikule (23), 16-srd-ukazky-sezeni-hrac (8), 17-karty-ii (27), 17b-kouzla-ucinky (5), 18-pravidla-postavy (39), 19-karty-beyond (15), 20-boj-hraci (12), 20b-boj-vypravec (2), 20c-boj-ridery (5), 20d-boj-render (2), 20e-boj-vlastnosti (4), 20g-boj-mistrovstvi (6), 23-potvrzovani (4), 24-boj-zaznam (1)
 - používají ho: 11-boj (2), 11b-rucni-kostky (1), 12-boj-tah-postavy (2), 13-karty (6), 14b-vybaveni (6), 14c-boj-reakce (2), 14d-vybaveni-katalog (1), 16-srd-ukazky-sezeni-hrac (5), 16o-obchody-tabulky (1), 17-karty-ii (2), 17b-kouzla-ucinky (1), 18-pravidla-postavy (1), 19-karty-beyond (1), 20-boj-hraci (16), 20b-boj-vypravec (4), 20c-boj-ridery (1), 20d-boj-render (4), 20e-boj-vlastnosti (1), 20g-boj-mistrovstvi (2), 23-potvrzovani (1), 24b-forum (1)
 - poskytuje: BDM BGMU bojBptOznac bdmPrekresli bojBpt kVybPridej bdmZvl bRucN kartaJednaHtml kLbTxt KZBRV bdmIc bdmLepky BDMZV bdmZvlAuto bojCileL bojCilMoz bojPapCil bojPcHrac bojRid bojSikTypy bojTahSync bojTrikZvol bojUtTyp BTABH BUTYP kJeZbran KKOSTTAJ kStavyTab kZbrU kZbrvUloz bojEvasiveKonec bojHracKarta bojTahObnovZBoje bRucPrevezmi kKostAdv kPoolDopl kZbrUziti
 - oddíly:
   - ř. 156: Boj: karta postavy hráče ve formátu karty NPC (2026-10-17) – hlavička (AC, životy, R), rozbalená část
-  - ř. 1501: Boj: bojová karta postavy v rozvržení D&D Beyond na telefonu (2026-10-17) – úsporná: hlavička (AC s obětováním
+  - ř. 1557: Boj: bojová karta postavy v rozvržení D&D Beyond na telefonu (2026-10-17) – úsporná: hlavička (AC s obětováním
 
 ## 14b-vybaveni
 
@@ -508,8 +508,8 @@ Karta postavy podle Artikulí: duše (Svědomí, Ctnosti a Neřesti, vyznání, 
 
 - 1473 řádků, 89 definic na nejvyšší úrovni, z toho 54 používají jiné soubory
 - používá z: 01-zaklad (2), 04-praha (1), 07-druzina-kronika (7), 08-navigace-pravidla (2), 09-vypravec-herni-cas (5), 10-kouzla (5), 10n-neduhy (5), 10p-pravidla (4), 10q-plne-texty (1), 10u-ucinky (1), 11-boj (9), 11b-rucni-kostky (1), 12-boj-tah-postavy (4), 13-karty (16), 16-srd-ukazky-sezeni-hrac (3), 17-karty-ii (4), 17b-kouzla-ucinky (3), 18-pravidla-postavy (11), 19-karty-beyond (2), 20d-boj-render (1)
-- používají ho: 03-artikule (1), 08-navigace-pravidla (4), 10-kouzla (1), 10h-hledani (2), 11-boj (3), 12-boj-tah-postavy (6), 13-karty (22), 14-karty-bojova-karta (22), 14c-boj-reakce (2), 14d-vybaveni-katalog (1), 16-srd-ukazky-sezeni-hrac (28), 16o-obchody-tabulky (2), 17-karty-ii (11), 17b-kouzla-ucinky (7), 18-pravidla-postavy (2), 19-karty-beyond (8), 19b-automatika (4), 20-boj-hraci (9), 20b-boj-vypravec (5), 20c-boj-ridery (1), 20d-boj-render (3), 24-boj-zaznam (3), 24b-forum (2)
-- poskytuje: kSp KSPD mmPop kUc mmPopX kVyraz pojZnac kSpNacti kDuse kTrv KZAV kSpA kSvAdv kUcPridej kZavoj KFR kFrontaOdesli kSitChyba kTech kTed kVydMax STBY kFrontaNaStav kFrontaPridej kHodForm kNed kParty kPrehledHtml KPS kRany kSpPopis kSpTexty kSvKl kTechMozne kUcVyprsi kVlastniHod kVydU kZaznamHtml kZpyt KCACHE … (+14)
+- používají ho: 03-artikule (1), 08-navigace-pravidla (4), 10-kouzla (1), 10h-hledani (2), 11-boj (3), 12-boj-tah-postavy (6), 13-karty (22), 14-karty-bojova-karta (23), 14c-boj-reakce (2), 14d-vybaveni-katalog (1), 16-srd-ukazky-sezeni-hrac (28), 16o-obchody-tabulky (2), 17-karty-ii (11), 17b-kouzla-ucinky (7), 18-pravidla-postavy (2), 19-karty-beyond (8), 19b-automatika (4), 20-boj-hraci (9), 20b-boj-vypravec (5), 20c-boj-ridery (1), 20d-boj-render (3), 24-boj-zaznam (3), 24b-forum (2)
+- poskytuje: kSp KSPD mmPop kUc mmPopX kVyraz pojZnac kSpNacti kDuse kTrv KZAV kSpA kSvAdv kTed kUcPridej kZavoj KFR kFrontaOdesli kSitChyba kTech kVydMax STBY kFrontaNaStav kFrontaPridej kHodForm kNed kParty kPrehledHtml KPS kRany kSpPopis kSpTexty kSvKl kTechMozne kUcVyprsi kVlastniHod kVydU kZaznamHtml kZpyt KCACHE … (+14)
 - oddíly:
   - ř. 231: herní čas a účinky s trváním
   - ř. 327: nemoci, jedy a kletby (2026-10-31, čistý 10n): průběh hází vypravěč při posunu herního času, karta je ukazuje 
@@ -570,10 +570,10 @@ Obchody, losovací tabulky a pověst – záložka Nástroje řídicího pultu (
 
 Karta postavy II (2026-10-16): Discord, texty rysů jen pro vlastníka, kouzla se sloty a zraněním, akce podle času,
 
-- 1592 řádků, 120 definic na nejvyšší úrovni, z toho 82 používají jiné soubory
+- 1597 řádků, 121 definic na nejvyšší úrovni, z toho 83 používají jiné soubory
 - používá z: 01-zaklad (2), 02-mapa (1), 04-praha (1), 07-druzina-kronika (1), 08-navigace-pravidla (7), 09-vypravec-herni-cas (1), 10p-pravidla (4), 10t-tah (3), 10u-ucinky (6), 10x-strelec (4), 10z-rysy (3), 11-boj (13), 12-boj-tah-postavy (6), 13-karty (13), 14-karty-bojova-karta (2), 15-karty-artikule (11), 16-srd-ukazky-sezeni-hrac (5), 17b-kouzla-ucinky (9), 18-pravidla-postavy (19), 19-karty-beyond (6), 20-boj-hraci (4), 20b-boj-vypravec (3), 20d-boj-render (1), 23-potvrzovani (3)
-- používají ho: 08-navigace-pravidla (1), 11-boj (5), 12-boj-tah-postavy (5), 13-karty (28), 14-karty-bojova-karta (26), 14b-vybaveni (3), 14c-boj-reakce (17), 15-karty-artikule (4), 16-srd-ukazky-sezeni-hrac (10), 17b-kouzla-ucinky (9), 18-pravidla-postavy (7), 19-karty-beyond (25), 19b-automatika (5), 20-boj-hraci (16), 20b-boj-vypravec (7), 20c-boj-ridery (11), 20g-boj-mistrovstvi (3), 23-potvrzovani (3)
-- poskytuje: kSeznam kPri kKonDrzi kKonZtrata kMaRys kSlX kBufy kKonNazev kDopl kEfekty KKON kLecKarta kSD kStavy kCasKouzla kManMa kRD kStrU DCU kCilM kEfUt kKarb kMaSl kNab kRDKousek kSesCil kSpMod kSpUcD kSpUcinek jaDiscordInit jaOdhlasTxt kAkceG KAUTOR kAutoZnac KBUF KCIL kCilMax kCilUp kEfAkt kEfPouzij … (+42)
+- používají ho: 08-navigace-pravidla (1), 11-boj (5), 12-boj-tah-postavy (5), 13-karty (28), 14-karty-bojova-karta (27), 14b-vybaveni (3), 14c-boj-reakce (17), 15-karty-artikule (4), 16-srd-ukazky-sezeni-hrac (10), 17b-kouzla-ucinky (9), 18-pravidla-postavy (7), 19-karty-beyond (25), 19b-automatika (5), 20-boj-hraci (16), 20b-boj-vypravec (7), 20c-boj-ridery (11), 20g-boj-mistrovstvi (3), 23-potvrzovani (3)
+- poskytuje: kSeznam kPri kKonDrzi kKonZtrata kMaRys kSlX kBufy kKonNazev kDopl kEfekty KKON kLecKarta kSD kStavy kCasKouzla kManMa kRD kStrU DCU kCilM kEfUt kKarb kMaSl kNab kRDKousek kSesCil kSpMod kSpUcD kSpUcinek jaDiscordInit jaOdhlasTxt kAkceG KAUTOR kAutoZnac KBUF KCIL kCilMax kCilUp kEfAkt kEfPouzij … (+43)
 - oddíly:
   - ř. 3: Discord: přihlášený účet a jeho postava
   - ř. 67: texty rysů (soukromé) a rejstřík rysů SRD
@@ -583,10 +583,10 @@ Karta postavy II (2026-10-16): Discord, texty rysů jen pro vlastníka, kouzla s
   - ř. 334: kouzla z předmětů (2026-10-17): hůlky a hole SRD 5.2.1. Seslání spotřebuje náboje předmětu (inv[].nab), ne slo
   - ř. 668: kouzla na spojence a léčení víc cílů (2026-10-17)
   - ř. 765: Seslat na koho (2026-10-17 b): kouzlo s dosahem (ne „Sebe“) se před sesláním zeptá na cíle – postavy družiny
-  - ř. 1062: přídavky (2026-10-17): přídavky ke zranění z povolání a kouzel (Sneak Attack, Rage, Hunter's Mark, Hex, Divine
-  - ř. 1304: rysy z karty pro automatiku boje (2026-10-20): featy a manévry podle názvu z PDF, kostky převahy, Bardic Inspi
-  - ř. 1396: náboje magických předmětů (2026-10-17): počet z popisu SRD, utracené v poli inv[].nab, obnova za úsvitu dlouhý
-  - ř. 1537: stavy mimo boj (ovlivňují hody z karty)
+  - ř. 1067: přídavky (2026-10-17): přídavky ke zranění z povolání a kouzel (Sneak Attack, Rage, Hunter's Mark, Hex, Divine
+  - ř. 1309: rysy z karty pro automatiku boje (2026-10-20): featy a manévry podle názvu z PDF, kostky převahy, Bardic Inspi
+  - ř. 1401: náboje magických předmětů (2026-10-17): počet z popisu SRD, utracené v poli inv[].nab, obnova za úsvitu dlouhý
+  - ř. 1542: stavy mimo boj (ovlivňují hody z karty)
 
 ## 17b-kouzla-ucinky
 
@@ -689,13 +689,13 @@ Boj: vypravěč – vyhodnocení a potvrzení útoků hráčů, veřejný zázna
 
 Boj: volby po zásahu, přesun Hexu, Riposte, Sharpshooter (2026-10-20)
 
-- 378 řádků, 14 definic na nejvyšší úrovni, z toho 6 používají jiné soubory
+- 385 řádků, 14 definic na nejvyšší úrovni, z toho 6 používají jiné soubory
 - používá z: 01-zaklad (1), 02-mapa (1), 04-praha (1), 09-vypravec-herni-cas (1), 10p-pravidla (2), 10t-tah (4), 10u-ucinky (1), 11-boj (10), 12-boj-tah-postavy (5), 13-karty (4), 14-karty-bojova-karta (1), 14c-boj-reakce (1), 15-karty-artikule (1), 17-karty-ii (11), 18-pravidla-postavy (5), 19-karty-beyond (1), 20-boj-hraci (3), 20b-boj-vypravec (2), 20d-boj-render (2), 20e-boj-vlastnosti (2), 20g-boj-mistrovstvi (2), 23-potvrzovani (2)
 - používají ho: 13-karty (1), 14-karty-bojova-karta (5), 20-boj-hraci (1), 20b-boj-vypravec (1)
 - poskytuje: bojJaRidPo bojCilAC bojSS bojJaHexHtml bojJaRidHtml bojJaSmityPo
 - oddíly:
   - ř. 2: Volby po zásahu, přesun Hexu, odveta (2026-10-20)
-  - ř. 241: Smity po potvrzeném zásahu (2026-10-24, Vojta)
+  - ř. 248: Smity po potvrzeném zásahu (2026-10-24, Vojta)
 
 ## 20d-boj-render
 
@@ -788,14 +788,14 @@ Výprava: stránka vypravěče (trasa, setkání, počasí na cestě, mapy) – 
 
 Potvrzování akcí hráčů a časová osa sezení (2026-10-18)
 
-- 528 řádků, 37 definic na nejvyšší úrovni, z toho 15 používají jiné soubory
+- 529 řádků, 37 definic na nejvyšší úrovni, z toho 15 používají jiné soubory
 - používá z: 01-zaklad (1), 04-praha (1), 07-druzina-kronika (1), 08-navigace-pravidla (2), 09-vypravec-herni-cas (3), 11-boj (4), 12-boj-tah-postavy (2), 13-karty (5), 14-karty-bojova-karta (1), 14d-vybaveni-katalog (4), 16-srd-ukazky-sezeni-hrac (3), 16o-obchody-tabulky (3), 17-karty-ii (3), 18-pravidla-postavy (1), 20b-boj-vypravec (1), 20d-boj-render (1)
 - používají ho: 14-karty-bojova-karta (4), 14b-vybaveni (1), 14c-boj-reakce (1), 16-srd-ukazky-sezeni-hrac (8), 16o-obchody-tabulky (1), 17-karty-ii (3), 19-karty-beyond (3), 20-boj-hraci (1), 20b-boj-vypravec (6), 20c-boj-ridery (2), 20d-boj-render (1)
 - poskytuje: kOdklad navrhPosli potvrz bojKonecBtn navrhyCeka navrhPotreba navrhyGmHtml navrhyNacti potvrzHtml zmenyNacti bojDalOk bojUtokVratSlot navrhyMojeHtml potvrzNacti zmenyHtml
 - oddíly:
   - ř. 64: 1) lhůta na rozmyšlení
   - ř. 124: 2) návrhy hráčů ke schválení (léčení a Bardic spojenců)
-  - ř. 271: 3) časová osa sezení: změny karet, boje a herního času s vrácením
+  - ř. 272: 3) časová osa sezení: změny karet, boje a herního času s vrácením
 
 ## 24-boj-zaznam
 

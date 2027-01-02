@@ -329,7 +329,7 @@ function bdmTahPas(K, P) {
       : as && as.zb > 0
         ? `<button type="button" class="bdmmini bdmtas" data-btas ${btip(`Action Surge: v tomto tahu akce navíc (zbývá ${as.zb}×, obnova krátkým odpočinkem)`)}>Action Surge</button>`
         : ""
-  }${ha ? `<button type="button" class="bdmmini bdmtha" data-btp="ah" aria-pressed="${!!P.ah}" ${btip(`Haste – akce navíc (jen Útok jedním útokem, Sprint, Odpoutání, Skrytí nebo Použití předmětu): ${P.ah ? "použitá" : "volná"} – klikni`)}>Akce z Haste</button>` : ""}${bdmManTahHtml(K, P)}${bdmStrTahHtml(K, P)}</div>`;
+  }${ha ? `<button type="button" class="bdmmini bdmtha" data-btp="ah" aria-pressed="${!!P.ah}" ${btip(`Haste – akce navíc (jen Útok jedním útokem, Sprint, Odpoutání, Skrytí nebo Použití předmětu): ${P.ah ? "použitá" : "volná"} – klikni`)}>Akce z Haste</button>` : ""}${bdmManTahHtml(K, P)}${bdmStrTahHtml(K, P)}${bdmFeatTahHtml(K, P)}</div>`;
 }
 /* Battle Master v tahu (2026-10-25): Evasive Footwork (kostka převahy k AC, dokud se pohybuješ – skončí s koncem tahu) a Know Your
    Enemy (bonusová akce: vypravěč prozradí imunity, odolnosti a zranitelnosti cíle) */
@@ -412,6 +412,61 @@ document.addEventListener("click", async e => {
   }
   kHodZapis({k: K.id, kdo: K.n, co: `${x[2]} (${x[1]})`, txt: `bonusová akce, kostka Štěstěny – ${txt}`.slice(0, 290)});
   mmHlasG(`${x[2]}: ${txt}`, 5000);
+  bojPrekresli();
+});
+/* featy s vlastní akcí v boji: Lords' Alliance Agent, Protection, Alert (Artikule: Předstih jednou za boj – hlídá se
+   herní hodinou, po ní se tlačítko vrátí) */
+function bdmFeatTahHtml(K, P) {
+  const B = [],
+    t = (id, n, tip) => B.push(`<button type="button" class="bdmmini" data-btfeat="${id}" ${btip(tip)}>${n}</button>`);
+  const agent = kMaRys(K, /^lords.? alliance agent$/i);
+  if (agent && tahJednouVolne(P, "Inspirující úder"))
+    t("inspir", "Inspirující úder", "Po kritickém zásahu: spojenec do 30 stop, který ji nemá, získá hrdinskou inspiraci (jednou za tah)");
+  if (agent) t("cest", "Obnova cti", "Nepřítel zranil spojence do 5 stop od tebe: tvůj příští útok na něj má výhodu (do konce tvého příštího tahu)");
+  if (kMaRys(K, /^protection$/i))
+    t("prot", "Protection", "Reakce se štítem: útoky na spojence do 5 stop od tebe mají nevýhodu do začátku tvého příštího tahu");
+  if (kMaRys(K, /^alert$/i) && !kUc(K).some(u => u.n === "Předstih použit"))
+    t("pred", "Předstih", "Pohotovost: jednou za boj uskutečníš svůj tah před tahem libovolného nepřítele");
+  if (!B.length) return "";
+  return `<span class="bdmtsp bdmfeat">${agent ? kSpojSel(K, "data-btfk") : ""}${B.join("")}</span>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-btfeat]");
+  if (!b || !BOJ.s) return;
+  const me = ((BOJ.s || {}).hraci || []).find(h => h.n === bojJa.get()),
+    K = me && bojKartaH(me);
+  if (!K || !kMuze(K)) return;
+  const f = b.dataset.btfeat,
+    K2 = KARTBY[((b.parentElement || b).querySelector("[data-btfk]") || {}).value] || K;
+  let co, txt;
+  if (f === "inspir") {
+    if (K2 === K) {
+      mmHlasG("Inspirující úder: vyber spojence.", 3000);
+      return;
+    }
+    tahJednouZapis(bojBpt(BOJ.s), "Inspirující úder");
+    await kInspDej(K2, K);
+    co = "Inspirující úder";
+    txt = `${K2.n} získává hrdinskou inspiraci`;
+  } else if (f === "cest") {
+    BJU.adv = "1";
+    co = "Obnova cti";
+    txt = "příští útok s výhodou";
+  } else if (f === "prot") {
+    await bojHracAkce(me.id, (h, z) => {
+      (z.reak = z.reak || {})[me.id] = 1;
+    });
+    co = "Protection";
+    txt = "reakce: útoky na chráněného spojence mají nevýhodu do začátku tvého příštího tahu";
+  } else {
+    const t = kTed(),
+      uc = [...kUc(K), t == null ? {n: "Předstih použit"} : {n: "Předstih použit", do: t + 1}];
+    await kartaStavZmen(K.id, {uc});
+    co = "Předstih";
+    txt = "tah před tahem libovolného nepřítele – vypravěč ho pustí dopředu";
+  }
+  kHodZapis({k: K.id, kdo: K.n, co, txt});
+  mmHlasG(`${co}: ${txt}.`, 4500);
   bojPrekresli();
 });
 /* konec tahu: Evasive Footwork a Blindfire končí hned, Bait and Switch po dalším tahu (KBAIT = tah, ve kterém vznikl) */

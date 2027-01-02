@@ -39,3 +39,9 @@ test("Mage Slayer: Guarded Mind jen po záchraně na INT, WIS a CHA", () => {
   assert.deepEqual(n("WIS"), ["mind"]);
   assert.deepEqual(n("DEX"), []);
 });
+
+test("Featy s akcí v boji: tlačítka jen tomu, kdo feat má", () => {
+  const h = rysy => S.ev(`bdmFeatTahHtml({id: "x", n: "X", rysy2: ${JSON.stringify(rysy.map(n => ({n})))}, lvl: 5}, {jt: []})`);
+  assert.match(h(["Lords' Alliance Agent", "Alert", "Protection"]), /Inspirující úder[\s\S]*Protection[\s\S]*Předstih/);
+  assert.equal(h([]), "");
+});
