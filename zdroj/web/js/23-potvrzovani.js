@@ -189,7 +189,8 @@ async function navrhProved(n) {
   const d = n.data || {},
     K2 = KARTBY[d.cil];
   if (!K2) throw new Error("cílová karta neexistuje");
-  if (d.typ === "lec") await kLecKarta(K2, +d.hp || 0, null, d.co || "léčení");
+  if (d.typ === "lec" && d.thp) await kThpDej(K2, +d.hp || 0, null, d.co || "dočasné životy");
+  else if (d.typ === "lec") await kLecKarta(K2, +d.hp || 0, null, d.co || "léčení");
   else if (d.typ === "vec" && d.pl) {
     /* předmět z plného znění (Vojtova tabulka předmětů, 2026-10-24): jméno a váha přišly v návrhu */
     const n = String(d.n || "").slice(0, 80);

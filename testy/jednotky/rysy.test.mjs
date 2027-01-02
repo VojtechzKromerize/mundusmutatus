@@ -65,3 +65,7 @@ test("po hodu: Tactical Mind k ověření, Indomitable a Fanatical Focus k zách
   assert.deepEqual(ids("za", {...B, rage: false}), []);
   assert.equal(C.ev("rysZurivost(9)"), 3);
 });
+
+test("Rally: kostka převahy + polovina úrovně bojovníka", () => {
+  assert.equal(C.ev("rysRally(5, 9)"), 9);
+});

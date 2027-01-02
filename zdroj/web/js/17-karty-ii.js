@@ -974,6 +974,15 @@ function kLecMimo(K, S, tot) {
   if (ds) ch.ds = null;
   return {ch, m: ds ? `${m}, probírá se` : m};
 }
+/* dočasné životy spojenci (Rally): kde kartu psát nesmíš nebo se akce potvrzují, jde to vypravěči ke schválení */
+async function kThpDej(K2, n, od, co) {
+  const cizi = od && K2.id !== od.id;
+  if (kMuze(K2) && !(cizi && typeof navrhPotreba === "function" && navrhPotreba())) {
+    await kartaStavZmen(K2.id, {thp: Math.max(+kartaStav(K2.id).thp || 0, n)}, `${K2.n}: dočasné životy ${n} (${co}).`);
+  } else if (cizi && window.MMDB && MMDB.navrh) {
+    await navrhPosli(od, {typ: "lec", thp: 1, cil: K2.id, hp: n, co, popis: `${co} → ${K2.n} ${n} dočasných HP`});
+  }
+}
 async function kLecKarta(K2, tot, od, co, vratit) {
   if (!K2 || !(tot > 0)) return;
   if (od && K2.id !== od.id && typeof navrhPotreba === "function" && navrhPotreba()) {

@@ -31,17 +31,17 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 2 👤 | Tactical Mind | ✅ | Ť | po neúspěšném ověření +1d10 ze Second Wind; použití se vrátí, když ani tak neuspěje |
 | 3 👤 | Combat Superiority | ✅ | Ť | |
 | 3 👤 | Student of War | – | T | |
-| 3 👤 | Bait and Switch | ✗ | Ť | výměna místa, hod kostkou, +AC sobě nebo spojenci |
+| 3 👤 | Bait and Switch | ✅ | Ť | výměna místa, hod kostkou, +AC sobě nebo spojenci |
 | 3 👤 | Evasive Footwork | ✅ | Ť | |
 | 3 👤 | Goading, Pushing Attack | ✅ | Ť | |
 | 3 👤 | Tactical Assessment | ✅ | Ť | |
 | 3 | Trip, Menacing, Disarming, Precision, Riposte, Parry, Commanding Presence | ✅ | Ť | |
 | 3 | Lunging, Distracting, Feinting, Maneuvering Attack | ◐ jen kostka ke zranění | Ť+P | výhoda pro dalšího útočníka, reakce spojence na pohyb |
-| 3 | Rally, Commander's Strike, Sweeping Attack | ✗ | Ť | nabídka spojenci na telefon, druhý cíl |
+| 3 | Rally, Commander's Strike, Sweeping Attack | ✅ | Ť | nabídka spojenci na telefon, druhý cíl |
 | 5 👤 | Extra Attack | ✅ | S | |
 | 5 👤 | Tactical Shift | ✗ | P | při Second Wind pohyb o půl rychlosti bez příležitostných útoků |
 | 7 👤 | Know Your Enemy | ◐ tlačítko a zápis | Ť | odolnosti a imunity cíle rovnou hráči; obnova kostkou převahy |
-| 9 | Indomitable | ◐ jen počítadlo | Ť | přehození neúspěšné záchrany s bonusem |
+| 9 | Indomitable | ✅ | Ť | přehození neúspěšné záchrany s bonusem |
 | 9 | Tactical Master | ✗ | Ť | volba Push, Sap nebo Slow místo mistrovství zbraně |
 | 10 | Improved Combat Superiority | ✅ (k10) – ověřit | S | |
 | 11 | Two Extra Attacks | ✅ | S | |

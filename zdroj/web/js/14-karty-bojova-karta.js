@@ -337,7 +337,24 @@ function bdmManTahHtml(K, P) {
   const SD = kSD(K),
     ef = SD && SD.zb > 0 && kManMa(K, "Evasive Footwork") && !kUc(K).some(u => u.n === "Evasive Footwork"),
     kye = kMaRys(K, /^know your enemy$/i) && !P.b;
-  return `${ef ? `<button type="button" class="bdmmini" data-btef ${btip(`Evasive Footwork: při pohybu přičti 1${SD.k} k AC, dokud se nezastavíš (kostka převahy, zbývá ${SD.zb})`)}>Evasive Footwork</button>` : ""}${kye ? `<button type="button" class="bdmmini" data-btkye ${btip("Know Your Enemy (bonusová akce): vypravěč ti prozradí imunity, odolnosti a zranitelnosti tvora do 30 stop")}>Know Your Enemy</button>` : ""}`;
+  return `${ef ? `<button type="button" class="bdmmini" data-btef ${btip(`Evasive Footwork: při pohybu přičti 1${SD.k} k AC, dokud se nezastavíš (kostka převahy, zbývá ${SD.zb})`)}>Evasive Footwork</button>` : ""}${kye ? `<button type="button" class="bdmmini" data-btkye ${btip("Know Your Enemy (bonusová akce): vypravěč ti prozradí imunity, odolnosti a zranitelnosti tvora do 30 stop")}>Know Your Enemy</button>` : ""}${bdmManevryHtml(K, P, SD)}`;
+}
+function bdmManevryHtml(K, P, SD) {
+  if (!SD || SD.zb <= 0) return "";
+  const L = RYSMAN.filter(m => kManMa(K, m[1]) && !(m[2] === "BA" && P.b));
+  if (!L.length) return "";
+  return `<span class="bdmtsp bdmman">${
+    L.some(m => m[0] !== "sweep")
+      ? kSpojSel(
+          K,
+          "data-btmk",
+          L.some(m => m[0] === "bait"),
+        )
+      : ""
+  }${L.map(
+    m =>
+      `<button type="button" class="bdmmini" data-btman="${m[0]}" ${btip(`${m[1]}${m[2] ? " (bonusová akce)" : ""}, 1${SD.k}: ${m[3]}`)}>${m[1]}</button>`,
+  ).join("")}</span>`;
 }
 /* Střelec v tahu (2026-10-28, pravidla v 10x): kousky za bonusovou akci (Zatnout zuby, Naslepo, Kotoul stranou, Lhářské kostky)
    za kostku Štěstěny a Hazard Karbaníka (nevýhoda na příští útok, kostka zpět – jednou za tah) */
@@ -392,9 +409,47 @@ document.addEventListener("click", async e => {
   mmHlasG(`${x[2]}: ${txt}`, 5000);
   bojPrekresli();
 });
+/* konec tahu: Evasive Footwork končí hned, Bait and Switch po dalším tahu (KBAIT = tah, ve kterém vznikl) */
+const KBAIT = {};
 async function bojEvasiveKonec(K) {
-  if (K && kUc(K).some(u => u.n === "Evasive Footwork")) await kartaStavZmen(K.id, {uc: kUc(K).filter(u => u.n !== "Evasive Footwork")});
+  if (!K) return;
+  const k = BOJ.s ? tahKlic(BOJ.s) : "",
+    zb = kUc(K).filter(u => u.n !== "Evasive Footwork" && !(u.n === "Bait and Switch" && KBAIT[K.id] !== k));
+  if (zb.length !== kUc(K).length) await kartaStavZmen(K.id, {uc: zb});
 }
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-btman]");
+  if (!b || !BOJ.s) return;
+  const me = ((BOJ.s || {}).hraci || []).find(h => h.n === bojJa.get()),
+    K = me && bojKartaH(me);
+  if (!K || !kMuze(K)) return;
+  const m = RYSMAN.find(x => x[0] === b.dataset.btman),
+    SD = kSD(K),
+    K2 = KARTBY[((b.parentElement || b).querySelector("[data-btmk]") || {}).value] || K;
+  if (!m || !SD || SD.zb <= 0) return;
+  if ((m[0] === "rally" || m[0] === "cmd") && K2 === K) {
+    mmHlasG(`${m[1]}: vyber spojence.`, 3000);
+    return;
+  }
+  const r = kVyraz("1" + SD.k);
+  if (!r) return;
+  await kZdrUtrat(K, SD);
+  if (m[2] === "BA") tahOznac(bojBpt(BOJ.s), "BA");
+  let txt;
+  if (m[0] === "rally") {
+    const n = rysRally(r.tot, kTrU(kCtx(K), "Fighter"));
+    await kThpDej(K2, n, K, "Rally");
+    txt = `${K2.n}: dočasné životy ${n} (1${SD.k}: ${r.txt})`;
+  } else if (m[0] === "bait") {
+    if (kMuze(K2)) await kartaStavZmen(K2.id, {uc: [...kUc(K2).filter(u => u.n !== "Bait and Switch"), {n: "Bait and Switch", ac: r.tot}]});
+    KBAIT[K2.id] = tahKlic(BOJ.s);
+    txt = `${K2.n}: AC +${r.tot} (1${SD.k}) do začátku příštího tahu${kMuze(K2) ? "" : " – vypravěč počítá ručně"}`;
+  } else if (m[0] === "cmd") txt = `${K2.n}: reakcí jeden útok, ke zranění +${r.tot} (1${SD.k})`;
+  else txt = `druhý cíl do 5 stop: ${r.tot} zranění (1${SD.k}), pokud by ho hod zasáhl`;
+  kHodZapis({k: K.id, kdo: K.n, co: m[1], tot: r.tot, txt: txt.slice(0, 290)});
+  mmHlasG(`${m[1]}: ${txt}`, 6000);
+  bojPrekresli();
+});
 document.addEventListener("click", async e => {
   const b = e.target.closest && e.target.closest("[data-btef],[data-btkye]");
   if (!b || !BOJ.s) return;

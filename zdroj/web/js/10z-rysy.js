@@ -41,11 +41,11 @@ Fighter|2|Action Surge|T|2
 Fighter|2|Tactical Mind|T|2
 Fighter|3|Combat Superiority|T|2
 Fighter|3|Student of War|X|2
-Fighter|3|Bait and Switch|T|0
+Fighter|3|Bait and Switch|T|2
 Fighter|3|Evasive Footwork;Goading Attack;Pushing Attack;Tactical Assessment|T|2
 Fighter|3|Trip Attack;Menacing Attack;Disarming Attack;Precision Attack;Riposte;Parry;Commanding Presence|T|2
 Fighter|3|Lunging Attack;Distracting Strike;Feinting Attack;Maneuvering Attack|T|1
-Fighter|3|Rally;Commander's Strike;Sweeping Attack|T|0
+Fighter|3|Rally;Commander's Strike;Sweeping Attack|T|2
 Fighter|5|Extra Attack|S|2
 Fighter|5|Tactical Shift|P|2
 Fighter|7|Know Your Enemy|T|1
@@ -169,3 +169,11 @@ const rysPoHodu = (typ, S) => {
     });
   return r;
 };
+/* Battle Master mimo útok: [klíč, manévr, cena, co udělá]; Rally dává dočasné životy kostka + polovina úrovně bojovníka */
+const RYSMAN = [
+  ["rally", "Rally", "BA", "spojenec do 30 stop dostane dočasné životy: kostka převahy + polovina úrovně bojovníka"],
+  ["bait", "Bait and Switch", "", "vyměníte si místo (5 stop pohybu); ty nebo spojenec máte k AC kostku převahy do začátku tvého příštího tahu"],
+  ["cmd", "Commander's Strike", "", "místo jednoho svého útoku: spojenec reakcí zaútočí a ke zranění přičte kostku převahy"],
+  ["sweep", "Sweeping Attack", "", "po zásahu na blízko: druhý cíl do 5 stop utrpí kostku převahy, pokud by ho hod zasáhl"],
+];
+const rysRally = (d, u) => d + Math.floor(u / 2);
