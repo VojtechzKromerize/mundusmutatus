@@ -23,3 +23,12 @@ test("Favored Enemy: Hunter's Mark jde seslat bez pozice, dokud zbývá použit�
   const L = V(`kSlX(${K}, {n: "Hunter's Mark", st: 1}).map(q => q.k)`);
   assert.equal(L[0], "Favored Enemy");
 });
+
+test("Heavy Armor Master: snížení platí jen v těžké zbroji a jen na útok, před půlením", () => {
+  const karta = zbroj =>
+    `({id: "ham", n: "Zkouška", povolani: "Fighter 8", uroven: 8, vl: {STR: 16, DEX: 10, CON: 14, INT: 10, WIS: 10, CHA: 10}, rysy: ["Heavy Armor Master"], vybaveni: [{n: "${zbroj}", q: 1}]})`;
+  const dmg = (zbroj, utok) => V(`bojZranEf(${karta(zbroj)}, 20, "Slashing", {utok: ${utok}}).v`);
+  assert.equal(dmg("Plate Armor", true), 8, "plná zbroj: (20 − 3) a půl");
+  assert.equal(dmg("Plate Armor", false), 10, "plošné zranění se nesnižuje");
+  assert.equal(dmg("Leather Armor", true), 20, "lehká zbroj nic");
+});

@@ -98,7 +98,7 @@ Feat|1|Alert|T|1
 Feat|1|Lucky|T|1
 Feat|4|Sharpshooter|S|1
 Feat|4|Crossbow Expert|S|1
-Feat|4|Heavy Armor Master|S|1
+Feat|4|Heavy Armor Master|S|2
 Feat|4|Mage Slayer|T|1
 Feat|4|Fey Touched;Shadow Touched;Telepathic;Ritual Caster|T|1
 Feat|1|Savage Attacker;Lords' Alliance Agent;Protection|T|0
@@ -179,3 +179,6 @@ const RYSMAN = [
 const rysRally = (d, u) => d + Math.floor(u / 2);
 /* kouzlo, které rys dovolí seslat bez pozice: jméno kouzla → jméno zdroje na kartě */
 const RYSZDARMA = {"Hunter's Mark": /^favored enemy$/i, "Summon Fey": /^fey reinforcements$/i};
+/* Heavy Armor Master (Vojta 2027-01-02): v těžké zbroji zásah útokem zraní drtivě, bodně a sečně o zdatnostní bonus méně,
+   a to před půlením odolností; vedle toho zbroj snese o 1 obětování víc */
+const rysTezkaRedukce = (x, typ, pb) => (["Bludgeoning", "Piercing", "Slashing"].includes(typ) ? Math.max(0, x - pb) : x);

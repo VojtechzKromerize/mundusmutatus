@@ -69,3 +69,9 @@ test("po hodu: Tactical Mind k ověření, Indomitable a Fanatical Focus k zách
 test("Rally: kostka převahy + polovina úrovně bojovníka", () => {
   assert.equal(C.ev("rysRally(5, 9)"), 9);
 });
+
+test("Heavy Armor Master: jen drtivé, bodné a sečné, o zdatnostní bonus", () => {
+  assert.equal(C.ev(`rysTezkaRedukce(10, "Slashing", 3)`), 7);
+  assert.equal(C.ev(`rysTezkaRedukce(2, "Piercing", 3)`), 0);
+  assert.equal(C.ev(`rysTezkaRedukce(10, "Fire", 3)`), 10);
+});

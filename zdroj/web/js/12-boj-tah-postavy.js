@@ -1854,14 +1854,26 @@ function bojZranEf(K, x, typ, opt) {
   let v = +x || 0;
   if (!K || v <= 0) return {v, m: ""};
   if ((K.imu || []).includes(typ)) return {v: 0, m: `Immunity (${BZRT[typ] || typ})`};
+  let pre = "";
+  if (opt.utok && kTezkyMistr(K)) {
+    const n = rysTezkaRedukce(v, typ, kPB(K));
+    if (n < v) pre = `Heavy Armor Master −${v - n}`;
+    v = n;
+  }
+  const s = m => [pre, m].filter(Boolean).join(", ");
   if (kOdol(K).includes(typ)) {
     const zbr = ((BZBR[kOdolZ(K)] || [""])[0] || "").includes(typ),
       jinak = (K.odol || []).includes(typ) || (kPri(K).includes("Rage") && ["Bludgeoning", "Piercing", "Slashing"].includes(typ));
     if (zbr && !jinak && ((typ === "Bludgeoning" && opt.drt) || (typ === "Piercing" && opt.pru)))
-      return {v, m: `${opt.drt ? "Drtivá" : "Průrazná"} zbraň – Resistance zbroje neplatí`};
-    return {v: Math.floor(v / 2), m: `Resistance (${BZRT[typ] || typ}) → ${Math.floor(v / 2)}`};
+      return {v, m: s(`${opt.drt ? "Drtivá" : "Průrazná"} zbraň – Resistance zbroje neplatí`)};
+    return {v: Math.floor(v / 2), m: s(`Resistance (${BZRT[typ] || typ}) → ${Math.floor(v / 2)}`)};
   }
-  return {v, m: ""};
+  return {v, m: pre};
+}
+/* nosí těžkou zbroj (bez DEX do AC) a má featu */
+function kTezkyMistr(K) {
+  const c = typeof kCtx === "function" && K ? kCtx(K) : null;
+  return !!(c && c.N && c.N.z && c.N.z.max == null && c.maRys && c.maRys(/^heavy armor master$/));
 }
 var BZRPOD = 0;
 /* zranění, které postava právě utrpěla (po odolnostech, před dočasnými HP) – pro Warding Bond (sesilatel utrpí totéž, 2026-10-27);

@@ -2294,7 +2294,7 @@ document.addEventListener("click", async e => {
       kr = !!pcz.dataset.k;
     pcz.disabled = true;
     if (pcz.dataset.bpczt) BPCZ.add(+pcz.dataset.bpczt);
-    const msg = bojPCZmena(id, o => bojZranPC(o, K, v, typ, kr, {drt: !!pcz.dataset.drt, pru: !!pcz.dataset.pru}));
+    const msg = bojPCZmena(id, o => bojZranPC(o, K, v, typ, kr, {drt: !!pcz.dataset.drt, pru: !!pcz.dataset.pru, utok: !!pcz.dataset.bpczt}));
     bojZaz({a: "", c: h0.n, ci: id, cim: "", v: String(msg || "").replace(/\s*\(\d+\/\d+\)/, "")});
     return;
   }
