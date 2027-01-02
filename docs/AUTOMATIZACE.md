@@ -14,7 +14,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 
 ## Pořadí prací
 
-1. Společný seznam rysů (kdy · co stojí · co udělá), test úplnosti, převod hotového beze změny chování.
+1. Společný seznam rysů (kdy · co stojí · co udělá), test úplnosti, převod hotového beze změny chování. **Hotovo 2027-01-02:** `zdroj/web/js/10z-rysy.js` (test `rysy.test.mjs`); hotový kód se nepřepisoval, seznam ho jen eviduje, nové rysy se zapojují přes něj.
 2. Rysy tří nahraných postav.
 3. Barbar, klerik, kouzelník.
 4. Zbytek do 12. úrovně.
@@ -78,7 +78,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 5 👤 | Extra Attack (i těžká rána) | ✅ | S | |
 | 5 👤 | Gut Shot | ◐ připomínka | Ť | vypravěč potvrdí a cíl dostane účinek na minutu |
 | 6 👤 | Risky Business | ✅ | Ť | |
-| 7 👤 | Evasion | ✗ | S | záchrana DEX: úspěch nic, neúspěch polovina |
+| 7 👤 | Evasion | ✅ | S | záchrana DEX: úspěch nic, neúspěch polovina |
 | 10 | Risk Taker | ✅ | S | |
 | 11 | Overkill | ✅ | S | |
 
@@ -88,14 +88,14 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 |---|---|---|---|---|
 | 1 | Rage | ✅ zranění, odolnosti, STR | Ť | hlídání konce zuřivosti |
 | 1 | Unarmored Defense, Weapon Mastery | ✅ | S | |
-| 2 | Danger Sense | ✗ | S | výhoda na záchrany DEX |
+| 2 | Danger Sense | ✅ | S | výhoda na záchrany DEX |
 | 2 | Reckless Attack | ✗ (jen ikona) | Ť | výhoda na útoky STR a značka „útoky na tebe s výhodou“ |
 | 3 | Primal Knowledge | ✗ | Ť | v zuřivosti vybraná ověření přes STR |
 | 3 | Divine Fury | ✅ | Ť | |
 | 3 | Warrior of the Gods | ✅ | Ť | |
 | 5 | Extra Attack, Fast Movement | ✅ | S | |
 | 6 | Fanatical Focus | ✗ | Ť | přehození záchrany jednou za zuřivost |
-| 7 | Feral Instinct | ✗ | S | výhoda na iniciativu |
+| 7 | Feral Instinct | ✅ | S | výhoda na iniciativu |
 | 7 | Instinctive Pounce | ✗ | P | pohyb při zapnutí Rage |
 | 9 | Brutal Strike | ✗ | Ť | vzdát se výhody za 1d10 a účinek |
 | 10 | Zealous Presence | ✗ | Ť | výběr až 10 spojenců, výhoda do tvého tahu |

@@ -1526,5 +1526,6 @@ function kStavVliv(K, co) {
   if (typ === "za" && ab && typeof kBufAdv === "function") kBufAdv(K, ab).forEach(n => r.push([1, n]));
   if (kPri(K).includes("Rage") && (typ === "ov" || typ === "za") && ab === "STR") r.push([1, "Rage"]);
   if (typ === "in" && kStrU(K) >= 1) r.push([1, "Quick Draw"]);
+  rysVyhody(kTridy(K), typ, ab, st.includes("neschopný")).forEach(n => r.push([1, n]));
   return {r, fail};
 }

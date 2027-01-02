@@ -536,9 +536,11 @@ function bojPlosHod() {
     const h = (s.hraci || []).find(x => x.id === id);
     if (h) {
       const K = bojKartaH(h),
-        pul = P.pol ? Math.floor(dmg / 2) : 0;
+        ev = !!K && rysEvasion(kTridy(K), kStavy(K).includes("neschopný")),
+        neu = rysZachZraneni(dmg, false, P.pol, P.ab, ev),
+        pul = rysZachZraneni(dmg, true, P.pol, P.ab, ev);
       r.push(
-        `<li>${besc(h.n)}: ${P.ab} záchrana DC ${P.dc || "?"}${K ? ` (${P.ab} ${bsg(kZach(K, P.ab))})` : ""} – neúspěch <b>${dmg}</b>${P.pol ? `, úspěch <b>${pul}</b>` : ", úspěch 0"} ${besc(BZRT[P.t])} <small>(hráč hází sám)</small>${K ? ` <button type="button" class="badd" data-bpcz="${h.id}" data-z="${dmg}" data-t="${P.t}">neúspěch −${dmg}</button>${pul ? `<button type="button" class="badd" data-bpcz="${h.id}" data-z="${pul}" data-t="${P.t}">úspěch −${pul}</button>` : ""}` : ""}</li>`,
+        `<li>${besc(h.n)}: ${P.ab} záchrana DC ${P.dc || "?"}${K ? ` (${P.ab} ${bsg(kZach(K, P.ab))})` : ""} – neúspěch <b>${neu}</b>${P.pol ? `, úspěch <b>${pul}</b>` : ", úspěch 0"}${ev && P.pol && P.ab === "DEX" ? " · Evasion" : ""} ${besc(BZRT[P.t])} <small>(hráč hází sám)</small>${K ? ` <button type="button" class="badd" data-bpcz="${h.id}" data-z="${neu}" data-t="${P.t}">neúspěch −${neu}</button>${pul ? `<button type="button" class="badd" data-bpcz="${h.id}" data-z="${pul}" data-t="${P.t}">úspěch −${pul}</button>` : ""}` : ""}</li>`,
       );
       return;
     }

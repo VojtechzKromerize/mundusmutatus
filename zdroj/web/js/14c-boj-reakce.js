@@ -491,7 +491,7 @@ function bojVyzZpracuj() {
         K = bojKartaH(h);
       if (!h || !K) return;
       const ok = P.dc ? o.tot >= P.dc : false,
-        dmg = ok ? (P.pol ? Math.floor(P.dmg / 2) : 0) : P.dmg;
+        dmg = rysZachZraneni(P.dmg, ok, P.pol, P.ab, rysEvasion(kTridy(K), kStavy(K).includes("neschopný")));
       let r = {ph: 0, pt: 0, pd: false, msg: "bez zranění"};
       if (dmg > 0) r = bojPcZasah({zr: {t: dmg, zt: P.t}}, hid, K) || r;
       bojZaz({

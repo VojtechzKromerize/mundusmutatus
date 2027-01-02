@@ -1832,7 +1832,17 @@ function bdmRysy(K) {
       }).join("")}</ul>`
     : `<p class="bdmnote">Žádné rysy s aktivací nebo počtem použití.</p>`;
   const vse = kRysyHtml(K);
-  return `<h4 class="bdmgh">S aktivací a počtem použití</h4>${ak}${vse ? `<details class="bdmbez"><summary>Ostatní rysy</summary><div class="bdmrysy">${vse}</div></details>` : ""}`;
+  /* co web zatím nedělá nebo jen připomíná (10z), ať to hráč ví a hlídá sám */
+  const sam = [
+    ...new Set(
+      (K.rysy || []).filter(n => {
+        const r = rysNajdi(n);
+        return r && r.s !== "X" && (r.s === "P" || !r.h);
+      }),
+    ),
+  ];
+  const hlid = sam.length ? `<p class="bdmnote"><b>Hlídej sám:</b> ${sam.map(besc).join(", ")}</p>` : "";
+  return `<h4 class="bdmgh">S aktivací a počtem použití</h4>${ak}${hlid}${vse ? `<details class="bdmbez"><summary>Ostatní rysy</summary><div class="bdmrysy">${vse}</div></details>` : ""}`;
 }
 /* vlastnost v bojové kartě (2026-10-23): mince se zkratkou | skóre | modifikátor (ověření, velký) | záchrana ve štítku
    (plný zlatý štítek = zdatnost v záchraně); mince `art/img/atributy/<str|dex|…>-48/96.webp`, prompty v projektu

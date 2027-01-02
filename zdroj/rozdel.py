@@ -57,6 +57,7 @@ JS = [
     ("10w-zbrane.js", "/* @čisté – Vlastnosti a mistrovství zbraní"),
     ("10x-strelec.js", "/* @čisté – Střelec (Gunslinger"),
     ("10y-sluzby.js", "/* @čisté – Služby a mzdy tažení"),
+    ("10z-rysy.js", "/* @čisté – Rysy povolání a featy"),
     ("11-boj.js", "/* ===== BOJ: tracker slotové iniciativy"),
     ("11b-rucni-kostky.js", "/* ===== Ruční kostky"),
     ("12-boj-tah-postavy.js", "/* ===== automatizace tahu:"),
