@@ -370,6 +370,11 @@ const BZVST = {
   "zbraň praská": {ic: "komplikace", t: "Ničivá: zbraň praská – ztrácí Ničivou až do opravy"},
   /* mistrovství zbraní (Weapon Mastery, 2026-10-24, 20g): končí podle tahu útočníka */
   oslaben: {ic: "nevyhoda", ut: -1, t: "Sap (Oslabení): nevýhoda na příští útok – do začátku tahu toho, kdo ho zasáhl"},
+  "střela v těle": {
+    ic: "zv-pribodnuti",
+    ut: -1,
+    t: "Gut Shot: poloviční rychlost a nevýhoda na útoky po dobu 1 minuty; vytržení střely stojí jeden útok (pak účinek zruš). Jen Velký a menší tvor.",
+  },
   zpomalen: {ic: "slow", t: "Slow (Zpomalení): rychlost −10 stop – do začátku tahu toho, kdo ho zasáhl"},
 };
 Object.entries(BZVST).forEach(([k, v]) => {
@@ -378,7 +383,7 @@ Object.entries(BZVST).forEach(([k, v]) => {
 });
 BSTI["krvácí k4"] = ["krvaci", "Krvácí – na začátku tahu ztrácí k4 HP"];
 BSTAV.splice(1, 0, "krvácí k4");
-BSTAV.push("zaskočen", "přibodnut", "ve vazbě", "v dýmu", "odkrytý", "oslaben", "zpomalen");
+BSTAV.push("zaskočen", "přibodnut", "ve vazbě", "v dýmu", "odkrytý", "oslaben", "zpomalen", "střela v těle");
 BSTAVH.unshift("krvácí k4");
 BSTAVH.push("zapřeno", "zbraň uvízla", "zbraň selhala");
 /* výhoda/nevýhoda ze stavů útočníka (st) a cíle (ct); dal = útok z dálky */

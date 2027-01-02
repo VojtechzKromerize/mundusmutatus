@@ -400,6 +400,10 @@ document.addEventListener("click", async e => {
   tahOznac(P, "BA");
   let txt = x[5];
   if (k === "lhar") BJU.lhar = tahKlic(BOJ.s);
+  if (k === "slepo") {
+    const uc = [...kUc(K).filter(q => q.n !== "Blindfire"), {n: "Blindfire"}];
+    await kartaStavZmen(K.id, {uc});
+  }
   if (k === "zuby" && r) {
     const S = kartaStav(K.id),
       thp = strZuby(r.tot, kStrU(K), S.thp);
@@ -410,12 +414,12 @@ document.addEventListener("click", async e => {
   mmHlasG(`${x[2]}: ${txt}`, 5000);
   bojPrekresli();
 });
-/* konec tahu: Evasive Footwork končí hned, Bait and Switch po dalším tahu (KBAIT = tah, ve kterém vznikl) */
+/* konec tahu: Evasive Footwork a Blindfire končí hned, Bait and Switch po dalším tahu (KBAIT = tah, ve kterém vznikl) */
 const KBAIT = {};
 async function bojEvasiveKonec(K) {
   if (!K) return;
   const k = BOJ.s ? tahKlic(BOJ.s) : "",
-    zb = kUc(K).filter(u => u.n !== "Evasive Footwork" && !(u.n === "Bait and Switch" && KBAIT[K.id] !== k));
+    zb = kUc(K).filter(u => u.n !== "Evasive Footwork" && u.n !== "Blindfire" && !(u.n === "Bait and Switch" && KBAIT[K.id] !== k));
   if (zb.length !== kUc(K).length) await kartaStavZmen(K.id, {uc: zb});
 }
 document.addEventListener("click", async e => {

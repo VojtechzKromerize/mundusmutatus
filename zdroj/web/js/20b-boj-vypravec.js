@@ -171,14 +171,25 @@ function bojSramMinuti(o, u, n, E) {
   Object.assign(o, {x: z.x, pozn: z.pozn});
   return ` · Šrám: ${x}${z.pozn.length ? ` → ${z.x} (${z.pozn.join(", ")})` : ""}`;
 }
-/* Gut Shot Střelce (5. úroveň): kritický zásah zbraní na dálku – střela uvízne v těle (Velký a menší tvor); připomínka pro vypravěče */
+/* Gut Shot Střelce (5. úroveň): kritický zásah zbraní na dálku – střela uvízne v těle (Velký a menší tvor).
+   Zapsáním útoku dostane cíl na minutu účinek; velikost statblok nenese, u Obrovského ho vypravěč zruší křížkem */
 function bojGutShot(h, u, krit) {
   const K = krit && h && !u.plos ? bojKartaH(h) : null;
   if (!K || kStrU(K) < 5) return "";
   const a = kUtoky(K).find(x => x.n === bojZvJm(u));
-  return a && a.dal
-    ? "Gut Shot: střela uvízla v těle – 1 minutu poloviční rychlost a nevýhoda na útoky (Velký a menší tvor; vytržení stojí jeden útok)"
-    : "";
+  return a && a.dal ? "Gut Shot: střela uvízla v těle – 1 minutu poloviční rychlost a nevýhoda na útoky (u Obrovského a většího účinek zruš)" : "";
+}
+/* zápis Gut Shot (uvnitř bojZmen) */
+function bojGutShotDej(z, V) {
+  V.r.forEach(o => {
+    const n = o.gs && (z.npc || []).find(x => x.id === o.ci);
+    if (!n) return;
+    (n.ef || []).filter(e => e.n === "Gut Shot").forEach(e => bojEfDel(n, e));
+    const st = "střela v těle";
+    (n.ef = n.ef || []).push({n: "Gut Shot", kdy: "kola", k: 10, kolo: z.kolo || 1, tah: z.tah || 0, st});
+    if (!(n.stav || []).includes(st)) n.stav = [...(n.stav || []), st];
+    bojMsg(n.id, "Gut Shot: střela uvízla v těle – 1 minutu poloviční rychlost a nevýhoda na útoky.");
+  });
 }
 function bojUtokVyhodnot(s, u) {
   if (!u || !u.id) return bojUtokVyhodnot0(s, u);
@@ -331,7 +342,10 @@ function bojUtokVyhodnot0(s, u) {
     if (o.mne) o.gm += " · " + o.mne.txt;
     {
       const gs = bojGutShot(h, u, krit && !o.obet);
-      if (gs) o.gm += " · " + gs;
+      if (gs) {
+        o.gm += " · " + gs;
+        if (!houf) o.gs = 1;
+      }
     }
     r.push(o);
   });
@@ -491,6 +505,7 @@ function bojUtokProved(s, u, id) {
     }
     try {
       if (typeof bojWmProved === "function") bojWmProved(z, u, V);
+      bojGutShotDej(z, V);
     } catch (e) {
       console.error(e);
     }

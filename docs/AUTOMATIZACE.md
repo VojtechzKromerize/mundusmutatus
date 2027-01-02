@@ -72,11 +72,11 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 1 👤 | Weapon Mastery | ✅ | Ť | |
 | 2 👤 | Critical Shot, Risk | ✅ | S | |
 | 2 👤 | Bite the Bullet, Grazing Shot, Maverick Spirit, Skin of Your Teeth | ✅ | Ť | |
-| 2 👤 | Blindfire, Dodge Roll | ◐ utratí kostku a zapíše | Ť+P | Blindfire: účinek na kartě do konce tahu; Dodge Roll: nabití zbraně |
+| 2 👤 | Blindfire, Dodge Roll | ✅ | Ť+P | Naslepo = účinek na kartě do konce tahu; nabíjení zbraní web nesleduje |
 | 3 👤 | Poker Face | – | T | |
 | 3 👤 | Liar's Dice | ✅ | Ť | tajný hod, ohlášený součet, vypravěč „věřím / prokouknuto“, následek spočítá web. Strop: maximum kostek + modifikátor |
 | 5 👤 | Extra Attack (i těžká rána) | ✅ | S | |
-| 5 👤 | Gut Shot | ◐ připomínka | Ť | vypravěč potvrdí a cíl dostane účinek na minutu |
+| 5 👤 | Gut Shot | ✅ | Ť | zapsání kritu dá cíli účinek na 10 kol; u Obrovského ho vypravěč zruší |
 | 6 👤 | Risky Business | ✅ | Ť | |
 | 7 👤 | Evasion | ✅ | S | záchrana DEX: úspěch nic, neúspěch polovina |
 | 10 | Risk Taker | ✅ | S | |

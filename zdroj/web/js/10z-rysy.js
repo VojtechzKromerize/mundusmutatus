@@ -72,11 +72,11 @@ Gunslinger|1|Weapon Mastery|T|2
 Gunslinger|2|Critical Shot|S|2
 Gunslinger|2|Risk|S|2
 Gunslinger|2|Bite the Bullet;Grazing Shot;Maverick Spirit;Skin of Your Teeth|T|2
-Gunslinger|2|Blindfire;Dodge Roll|T|1
+Gunslinger|2|Blindfire;Dodge Roll|T|2
 Gunslinger|3|Poker Face|X|2
 Gunslinger|3|Liar's Dice|T|2
 Gunslinger|5|Extra Attack|S|2
-Gunslinger|5|Gut Shot|T|1
+Gunslinger|5|Gut Shot|T|2
 Gunslinger|6|Risky Business|T|2
 Gunslinger|7|Evasion|S|2
 Gunslinger|10|Risk Taker|S|2
