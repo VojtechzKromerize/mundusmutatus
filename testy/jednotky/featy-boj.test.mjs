@@ -45,3 +45,16 @@ test("Featy s akcí v boji: tlačítka jen tomu, kdo feat má", () => {
   assert.match(h(["Lords' Alliance Agent", "Alert", "Protection"]), /Inspirující úder[\s\S]*Protection[\s\S]*Předstih/);
   assert.equal(h([]), "");
 });
+
+test("Brutal Strike: při zásahu přidá 1d10", () => {
+  S.kostky([
+    [15, 20],
+    [5, 12],
+    [9, 10],
+  ]);
+  const p = JSON.parse(
+    S.ev(`JSON.stringify(bojUtokPriprav({s: {}, w: {n: "Greataxe", b: 7, z: "1d12+4", t: "Slashing"}, v: 0, ac: 12, bru: true}))`),
+  );
+  assert.equal(p.dmg, 18);
+  assert.match(p.zx, /Brutal Strike/);
+});

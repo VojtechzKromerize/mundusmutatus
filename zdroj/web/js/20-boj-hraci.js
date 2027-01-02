@@ -451,8 +451,9 @@ function bojUtokPriprav(o) {
       k = Object.assign({}, a, {x: `${a.x} (Savage Attacker, druhý hod ${z2.t})`});
     }
   }
+  const Ez = o.bru ? [...E, {n: "Brutal Strike", zr: "1d10"}] : E;
   const ek = zas
-    ? E.filter(e => typeof e.zr === "string")
+    ? Ez.filter(e => typeof e.zr === "string")
         .map(e => {
           const q = bojKostky(e.zr, krit);
           return q ? Object.assign(q, {n: e.n}) : null;
@@ -482,6 +483,7 @@ function bojUtokPriprav(o) {
     pdn: PD.n || [],
     kmin,
     svg,
+    bru: !!o.bru && zas,
     plus,
     dmg,
     zx,
@@ -575,8 +577,9 @@ function bojJaHod() {
         vp: !!ZT.vp,
         pm: !!ZT.pm,
         svg: !!ZT.svg && !ser.some(x => x.svg),
+        bru: !!ZT.bru && i === 0,
       }),
-      RID = bojRid(NV, TR, P.svg);
+      RID = bojRid(NV, TR, P);
     ser.push({
       ci: ci ? ci.id : "",
       hod: P.hod,

@@ -1188,7 +1188,8 @@ async function kPriTog(K, n) {
       ch.zdr = U;
     }
   }
-  await kartaStavZmen(K.id, ch, `${K.n}: ${n} ${on ? "vypnuto" : "zapnuto"}.`);
+  const skok = n === "Rage" && !on && kTrU(kCtx(K), "Barbarian") >= 7 ? " Instinctive Pounce: hned se můžeš pohnout o polovinu rychlosti." : "";
+  await kartaStavZmen(K.id, ch, `${K.n}: ${n} ${on ? "vypnuto" : "zapnuto"}.${skok}`);
 }
 const kPriHtml = K => {
   const P = kPri(K);
@@ -1591,6 +1592,14 @@ function kStavVliv(K, co) {
   });
   if (typ === "za" && ab && typeof kBufAdv === "function") kBufAdv(K, ab).forEach(n => r.push([1, n]));
   if (kPri(K).includes("Rage") && (typ === "ov" || typ === "za") && ab === "STR") r.push([1, "Rage"]);
+  /* Primal Knowledge: v zuřivosti jsou tyto dovednosti ověřením síly – výhoda ze zuřivosti platí i pro ně */
+  else if (
+    kPri(K).includes("Rage") &&
+    typ === "ov" &&
+    /^(Acrobatics|Intimidation|Perception|Stealth|Survival)$/.test(co) &&
+    kTrU(kCtx(K), "Barbarian") >= 3
+  )
+    r.push([1, "Rage (Primal Knowledge)"]);
   if (typ === "in" && kStrU(K) >= 1) r.push([1, "Quick Draw"]);
   rysVyhody(kTridy(K), typ, ab, st.includes("neschopný")).forEach(n => r.push([1, n]));
   return {r, fail};

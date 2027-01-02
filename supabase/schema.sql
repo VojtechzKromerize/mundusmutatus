@@ -801,7 +801,7 @@ language sql immutable as $$
       'krvácí k4','krvácí k6','krvácí k8','sražen','omráčen','spoután','chycen','oslepen','ohlušen','neviditelný','otráven','vyděšen',
       'okouzlen','neschopný','paralyzovaný','zkamenělý',
       'zadržen','otrávený','vyděšený','ochromen','v bezvědomí','úhyb','soustředí','zapřeno','zbraň uvízla','zbraň selhala','zbraň praská',
-      'odkrytý','zaskočen','přibodnut','ve vazbě','v dýmu','odzbrojen'])))
+      'odkrytý','zaskočen','přibodnut','ve vazbě','v dýmu','odzbrojen','bezohledný'])))
 $$;
 
 -- Boj: hráč z telefonu u své postavy – stavy, kryt, hody proti smrti, připravená akce, reakce (jen během přípravy nebo boje, jen povolené hodnoty)

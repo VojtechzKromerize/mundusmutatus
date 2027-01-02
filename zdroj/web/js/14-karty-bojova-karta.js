@@ -420,6 +420,8 @@ function bdmFeatTahHtml(K, P) {
   const B = [],
     t = (id, n, tip) => B.push(`<button type="button" class="bdmmini" data-btfeat="${id}" ${btip(tip)}>${n}</button>`);
   const agent = kMaRys(K, /^lords.? alliance agent$/i);
+  if (kTrU(kCtx(K), "Barbarian") >= 2 && !kUc(K).some(u => u.n === "Reckless Attack"))
+    t("reck", "Reckless Attack", "Výhoda na tvé útoky zblízka silou, útoky na tebe mají také výhodu – obojí do začátku tvého příštího tahu");
   if (agent && tahJednouVolne(P, "Inspirující úder"))
     t("inspir", "Inspirující úder", "Po kritickém zásahu: spojenec do 30 stop, který ji nemá, získá hrdinskou inspiraci (jednou za tah)");
   if (agent) t("cest", "Obnova cti", "Nepřítel zranil spojence do 5 stop od tebe: tvůj příští útok na něj má výhodu (do konce tvého příštího tahu)");
@@ -448,6 +450,13 @@ document.addEventListener("click", async e => {
     await kInspDej(K2, K);
     co = "Inspirující úder";
     txt = `${K2.n} získává hrdinskou inspiraci`;
+  } else if (f === "reck") {
+    await kartaStavZmen(K.id, {uc: [...kUc(K), {n: "Reckless Attack"}]});
+    await bojHracAkce(me.id, h => {
+      h.stav = [...(h.stav || []).filter(x => x !== "bezohledný"), "bezohledný"];
+    });
+    co = "Reckless Attack";
+    txt = "útoky zblízka s výhodou, útoky na tebe také – do začátku tvého příštího tahu";
   } else if (f === "cest") {
     BJU.adv = "1";
     co = "Obnova cti";
@@ -953,8 +962,9 @@ const bojTrikZvol = (K, O, w) => {
   return T ? T[0].n : null;
 };
 /* přídavky pro „čím“ u útoku navíc (Light / Nick / Cleave / Dual Wielder), triku ke zbrani a Savage Attackera */
-const bojRid = (NV, TR, svg) => [
-  ...(svg ? [{k: "svg", g: "svg", n: "Savage Attacker", t: 0, x: "", cim: "Savage Attacker"}] : []),
+const bojRid = (NV, TR, P) => [
+  ...(P && P.svg ? [{k: "svg", g: "svg", n: "Savage Attacker", t: 0, x: "", cim: "Savage Attacker"}] : []),
+  ...(P && P.bru ? [{k: "bru", g: "bru", n: "Brutal Strike", t: 0, x: "", cim: "Brutal Strike"}] : []),
   ...bojRidNavic(NV, TR),
 ];
 const bojRidNavic = (NV, TR) => [
@@ -1228,8 +1238,8 @@ function bojGmHod(hid, i) {
       AC = bojCilAC(s, h, c, w);
     /* stejný hod jako z telefonu hráče (2026-10-20): Hex / Hunter's Mark na cíli, Magic Weapon, vyčerpání, Lucky; zranění jen po zásahu */
     /* Bless / Bane na postavě se přičtou i při hodu vypravěče (pd), jako na telefonu hráče */
-    const P = bojUtokPriprav({s, h, K, w: wH, c, v, ac: AC, sel: TR ? G0.ef : [], pd: true, vp: !!ZT.vp, pm: !!ZT.pm, svg: !!ZT.svg}),
-      RID = bojRid(NV, TR, P.svg);
+    const P = bojUtokPriprav({s, h, K, w: wH, c, v, ac: AC, sel: TR ? G0.ef : [], pd: true, vp: !!ZT.vp, pm: !!ZT.pm, svg: !!ZT.svg, bru: !!ZT.bru}),
+      RID = bojRid(NV, TR, P);
     G0.kmin = P.kmin;
     if (ZT.pm) G0.pm = 1;
     ser.push({

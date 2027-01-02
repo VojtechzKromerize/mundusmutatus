@@ -360,6 +360,7 @@ const BZVST = {
   "ve vazbě": {ic: "zv-odvetna", t: "Odvetná: do konce svého příštího tahu nemůže použít Reakci proti tomu, kdo ho váže"},
   "v dýmu": {ic: "zv-hrom-a-kour", cil: "dym", t: "Hrom a kouř!: zahalen dýmem – útoky zblízka na něj s nevýhodou (1 kolo)"},
   odkrytý: {ic: "komplikace", cil: 1, t: "Komplikace: odkryl se – další útok na něj má výhodu (do začátku jeho příštího tahu)"},
+  bezohledný: {ic: "bezohlednost", cil: 1, t: "Reckless Attack: útoky na něj mají výhodu do začátku jeho příštího tahu"},
   zapřeno: {
     ic: "zv-ratiste",
     t: "Ratiště zapřené o zem: útok příležitosti proti útoku s Vpřed! je kritický zásah a Vpřed! se neuplatní; drží, dokud se nepohne",
@@ -383,7 +384,7 @@ Object.entries(BZVST).forEach(([k, v]) => {
 });
 BSTI["krvácí k4"] = ["krvaci", "Krvácí – na začátku tahu ztrácí k4 HP"];
 BSTAV.splice(1, 0, "krvácí k4");
-BSTAV.push("zaskočen", "přibodnut", "ve vazbě", "v dýmu", "odkrytý", "oslaben", "zpomalen", "střela v těle");
+BSTAV.push("zaskočen", "přibodnut", "ve vazbě", "v dýmu", "odkrytý", "oslaben", "zpomalen", "střela v těle", "bezohledný");
 BSTAVH.unshift("krvácí k4");
 BSTAVH.push("zapřeno", "zbraň uvízla", "zbraň selhala");
 /* výhoda/nevýhoda ze stavů útočníka (st) a cíle (ct); dal = útok z dálky */

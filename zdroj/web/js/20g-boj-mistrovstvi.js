@@ -67,6 +67,8 @@ function bojWAdv(me, w, plus, minus) {
     T = bojZvVolby(O, w);
   if (T.dd && R.vl.Range) minus.push("za běžným dostřelem");
   if (T.zl && w.dal && zbrZalic(R.druh)) plus.push("Zalícení");
+  /* Reckless Attack (barbar): výhoda na útoky zblízka silou; Brutal Strike se jí vzdá */
+  if (!w.dal && !T.bru && kUc(K).some(u => u.n === "Reckless Attack")) plus.push("Reckless Attack");
 }
 /* Zalícení po odeslání útoku hráče: polovina rychlosti z pohybu v tomto tahu (účet tahu v 14) */
 function bojWZalicPohyb(K, w, T) {
@@ -100,6 +102,8 @@ function bojWmVolbyHtml(K, w, h, gm) {
       "Útok navíc · bonusová akce",
       "Dual Wielder: po akci Útok s lehkou zbraní bonusovou akcí touto zbraní, bez kladného modifikátoru ke zranění",
     ]);
+  if (!w.dal && kTrU(kCtx(K), "Barbarian") >= 9 && kUc(K).some(u => u.n === "Reckless Attack") && (tahJednouVolne(U, "bru") || T.bru))
+    L.push(["bru", "Brutal Strike", "Vzdáš se výhody z Reckless Attack: při zásahu +1d10 a odstrčení o 15 stop nebo −15 stop rychlosti cíle"]);
   if (kMaRys(K, /^savage attacker$/i) && (tahJednouVolne(U, "svg") || T.svg))
     L.push(["svg", "Savage Attacker", "Jednou za tah: kostky zranění zbraně se při zásahu hodí dvakrát a platí vyšší hod"]);
   if (R.ma === "Cleave" && !w.dal && (tahJednouVolne(U, "cl") || T.cl))

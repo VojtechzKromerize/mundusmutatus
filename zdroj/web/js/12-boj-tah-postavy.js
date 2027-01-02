@@ -337,6 +337,15 @@ function bojKrvaceni(s, n) {
 function bojPcZac(s, id) {
   const h = (s.hraci || []).find(x => x.id === id);
   if (!h) return;
+  /* Reckless Attack skončí na začátku dalšího tahu postavy */
+  const KR = GMV && !BTICHO ? bojKartaH(h) : null;
+  if (KR && kUc(KR).some(u => u.n === "Reckless Attack"))
+    setTimeout(() => {
+      kartaStavZmen(KR.id, {uc: kUc(KR).filter(u => u.n !== "Reckless Attack")});
+      bojPCZmena(id, x => {
+        x.stav = (x.stav || []).filter(q => q !== "bezohledný");
+      });
+    }, 0);
   {
     const kv = bojKrvaceni(s, h);
     if (kv && !h.ds && !BTICHO) {

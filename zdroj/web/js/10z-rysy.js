@@ -9,16 +9,16 @@ Barbarian|1|Rage|T|2
 Barbarian|1|Unarmored Defense|S|2
 Barbarian|1|Weapon Mastery|T|2
 Barbarian|2|Danger Sense|S|2
-Barbarian|2|Reckless Attack|T|0
-Barbarian|3|Primal Knowledge|T|0
+Barbarian|2|Reckless Attack|T|2
+Barbarian|3|Primal Knowledge|T|1
 Barbarian|3|Divine Fury|T|2
 Barbarian|3|Warrior of the Gods|T|2
 Barbarian|5|Extra Attack|S|2
 Barbarian|5|Fast Movement|S|2
 Barbarian|6|Fanatical Focus|T|2
 Barbarian|7|Feral Instinct|S|2
-Barbarian|7|Instinctive Pounce|P|0
-Barbarian|9|Brutal Strike|T|0
+Barbarian|7|Instinctive Pounce|P|2
+Barbarian|9|Brutal Strike|T|2
 Barbarian|10|Zealous Presence|T|0
 Barbarian|11|Relentless Rage|T|0
 Cleric|1|Spellcasting|S|2

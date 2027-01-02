@@ -89,15 +89,15 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 1 | Rage | ✅ zranění, odolnosti, STR | Ť | hlídání konce zuřivosti |
 | 1 | Unarmored Defense, Weapon Mastery | ✅ | S | |
 | 2 | Danger Sense | ✅ | S | výhoda na záchrany DEX |
-| 2 | Reckless Attack | ✗ (jen ikona) | Ť | výhoda na útoky STR a značka „útoky na tebe s výhodou“ |
-| 3 | Primal Knowledge | ✗ | Ť | v zuřivosti vybraná ověření přes STR |
+| 2 | Reckless Attack | ✅ | Ť | tlačítko v tahu: výhoda útoků zblízka, na tebe také; skončí na začátku dalšího tahu |
+| 3 | Primal Knowledge | ◐ | Ť | v zuřivosti výhoda na vybrané dovednosti; bonus ze STR místo obvyklé vlastnosti zatím ne |
 | 3 | Divine Fury | ✅ | Ť | |
 | 3 | Warrior of the Gods | ✅ | Ť | |
 | 5 | Extra Attack, Fast Movement | ✅ | S | |
 | 6 | Fanatical Focus | ✅ | Ť | přehození záchrany jednou za zuřivost |
 | 7 | Feral Instinct | ✅ | S | výhoda na iniciativu |
-| 7 | Instinctive Pounce | ✗ | P | pohyb při zapnutí Rage |
-| 9 | Brutal Strike | ✗ | Ť | vzdát se výhody za 1d10 a účinek |
+| 7 | Instinctive Pounce | ✅ | P | připomínka při zapnutí Rage |
+| 9 | Brutal Strike | ✅ | Ť | přepínač u zbraně: bez výhody, při zásahu +1d10; účinek určí vypravěč |
 | 10 | Zealous Presence | ✗ | Ť | výběr až 10 spojenců, výhoda do tvého tahu |
 | 11 | Relentless Rage | ✗ | Ť | pád na 0 HP: záchrana CON, SO roste |
 
