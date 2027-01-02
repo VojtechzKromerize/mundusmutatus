@@ -1158,6 +1158,17 @@ function kUpravHod(r, typ, arg) {
       x = bK(st);
     r.mods.push(x);
     pop = `${(arg && arg.n) || "kostka převahy"} +1d${st} (${x})`;
+  } else if (typ === "tm") {
+    const x = bK(10);
+    r.mods.push(x);
+    pop = `Tactical Mind +1d10 (${x})`;
+  } else if (typ === "indom" || typ === "ff") {
+    /* nový hod se stejnou výhodou či nevýhodou a bonusem rysu */
+    const old = r.d1;
+    r.d1 = bK(20);
+    if (r.d2 != null) r.d2 = bK(20);
+    r.mods.push(+arg || 0);
+    pop = `${typ === "ff" ? "Fanatical Focus" : "Indomitable"}: přehozeno ${old} → ${r.d1}, +${+arg || 0}`;
   } else if (typ === "insp") {
     const n = bK(20);
     if (!r.v || r.d2 == null) {
@@ -1213,12 +1224,24 @@ async function kPoslUprav(K, typ) {
   const N = kHodNabidka(K, P.co, P.pri);
   if (typ === "bard" && !N.bard) return;
   if (typ === "sd" && !N.sd) return;
-  const {r, pop} = kUpravHod(P, typ, typ === "sd" ? N.sd : N.st),
+  const rys = (N.rys || []).find(x => x.id === typ);
+  if (["tm", "indom", "ff"].includes(typ) && !rys) return;
+  const {r, pop} = kUpravHod(P, typ, typ === "sd" ? N.sd : rys ? rys.b : N.st),
     old = P.tot;
   Object.assign(P, r);
   P.pri = [
     ...(P.pri || []),
-    ...(typ === "bard" ? [N.bard] : typ === "m4" ? ["Bane"] : typ === "b4" ? [N.bless ? "Bless" : "Guidance"] : typ === "sd" ? ["sd"] : []),
+    ...(typ === "bard"
+      ? [N.bard]
+      : typ === "m4"
+        ? ["Bane"]
+        : typ === "b4"
+          ? [N.bless ? "Bless" : "Guidance"]
+          : typ === "sd"
+            ? ["sd"]
+            : rys
+              ? [typ]
+              : []),
   ];
   if (typ === "bard") await kBardSpotrebuj(K, N.bard);
   if (typ === "sd") {
@@ -1227,6 +1250,11 @@ async function kPoslUprav(K, typ) {
     if (z) await kZdrUtrat(K, z);
   }
   if (typ === "insp") await kartaStavZmen(K.id, {insp: null});
+  if (typ === "ff") await kartaStavZmen(K.id, {zdr: Object.assign({}, kartaStav(K.id).zdr || {}, {"Fanatical Focus": 1})}, null, {bezZpet: true});
+  else if (rys) {
+    const z = kZdrN(K, typ === "tm" ? /^second wind$/i : /^indomitable$/i);
+    if (z) await kZdrUtrat(K, z);
+  }
   if (L && L.z) {
     const U = Object.assign({}, kartaStav(K.id).zdr || {});
     U[L.z.n] = (U[L.z.n] || 0) + 1;

@@ -28,7 +28,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 1 👤 | Second Wind | ✅ | Ť | |
 | 1 👤 | Weapon Mastery | ✅ | Ť | |
 | 2 👤 | Action Surge | ✅ | Ť | |
-| 2 👤 | Tactical Mind | ✗ | Ť | po neúspěšném ověření +1d10 ze Second Wind; použití se vrátí, když ani tak neuspěje |
+| 2 👤 | Tactical Mind | ✅ | Ť | po neúspěšném ověření +1d10 ze Second Wind; použití se vrátí, když ani tak neuspěje |
 | 3 👤 | Combat Superiority | ✅ | Ť | |
 | 3 👤 | Student of War | – | T | |
 | 3 👤 | Bait and Switch | ✗ | Ť | výměna místa, hod kostkou, +AC sobě nebo spojenci |
@@ -94,7 +94,7 @@ Mikuláš (Gunslinger 8, Karbaník). Barbar, klerik a kouzelník kartu v ostré 
 | 3 | Divine Fury | ✅ | Ť | |
 | 3 | Warrior of the Gods | ✅ | Ť | |
 | 5 | Extra Attack, Fast Movement | ✅ | S | |
-| 6 | Fanatical Focus | ✗ | Ť | přehození záchrany jednou za zuřivost |
+| 6 | Fanatical Focus | ✅ | Ť | přehození záchrany jednou za zuřivost |
 | 7 | Feral Instinct | ✅ | S | výhoda na iniciativu |
 | 7 | Instinctive Pounce | ✗ | P | pohyb při zapnutí Rage |
 | 9 | Brutal Strike | ✗ | Ť | vzdát se výhody za 1d10 a účinek |

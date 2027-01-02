@@ -15,7 +15,7 @@ Barbarian|3|Divine Fury|T|2
 Barbarian|3|Warrior of the Gods|T|2
 Barbarian|5|Extra Attack|S|2
 Barbarian|5|Fast Movement|S|2
-Barbarian|6|Fanatical Focus|T|0
+Barbarian|6|Fanatical Focus|T|2
 Barbarian|7|Feral Instinct|S|2
 Barbarian|7|Instinctive Pounce|P|0
 Barbarian|9|Brutal Strike|T|0
@@ -38,7 +38,7 @@ Fighter|1|Fighting Style|S|2
 Fighter|1|Second Wind|T|2
 Fighter|1|Weapon Mastery|T|2
 Fighter|2|Action Surge|T|2
-Fighter|2|Tactical Mind|T|0
+Fighter|2|Tactical Mind|T|2
 Fighter|3|Combat Superiority|T|2
 Fighter|3|Student of War|X|2
 Fighter|3|Bait and Switch|T|0
@@ -49,7 +49,7 @@ Fighter|3|Rally;Commander's Strike;Sweeping Attack|T|0
 Fighter|5|Extra Attack|S|2
 Fighter|5|Tactical Shift|P|2
 Fighter|7|Know Your Enemy|T|1
-Fighter|9|Indomitable|T|1
+Fighter|9|Indomitable|T|2
 Fighter|9|Tactical Master|T|0
 Fighter|10|Improved Combat Superiority|S|2
 Fighter|11|Two Extra Attacks|S|2
@@ -142,5 +142,30 @@ const rysVyhody = (tridy, typ, ab, neschopny) => {
     r = [];
   if (typ === "za" && ab === "DEX" && ba >= 2 && !neschopny) r.push("Danger Sense");
   if (typ === "in" && ba >= 7) r.push("Feral Instinct");
+  return r;
+};
+/* bonus ke zranění ze Zuřivosti (barbar): +2, od 9. úrovně +3, od 16. +4 */
+const rysZurivost = u => (u >= 16 ? 4 : u >= 9 ? 3 : 2);
+/* co rys nabídne po hodu (ověření „ov“, záchrana „za“): S = {tridy, sw a indom = zbývající použití, rage, ffPouzito} */
+const rysPoHodu = (typ, S) => {
+  const lv = n => ((S.tridy || []).find(x => x.n === n) || {}).u || 0,
+    f = lv("Fighter"),
+    ba = lv("Barbarian"),
+    r = [];
+  if (typ === "ov" && f >= 2 && S.sw > 0)
+    r.push({
+      id: "tm",
+      n: "+1d10 Tactical Mind",
+      tip: `Po neúspěšném ověření: +1d10 za jedno použití Second Wind (zbývá ${S.sw}). Když ani tak neuspěješ, použití si vrať tečkou u Second Wind.`,
+    });
+  if (typ === "za" && f >= 9 && S.indom > 0)
+    r.push({id: "indom", n: "↻ Indomitable", b: f, tip: `Přehodíš neúspěšnou záchranu s bonusem +${f}; platí nový hod (zbývá ${S.indom}).`});
+  if (typ === "za" && ba >= 6 && S.rage && !S.ffPouzito)
+    r.push({
+      id: "ff",
+      n: "↻ Fanatical Focus",
+      b: rysZurivost(ba),
+      tip: `Přehodíš neúspěšnou záchranu s bonusem +${rysZurivost(ba)}; jednou za Rage, platí nový hod.`,
+    });
   return r;
 };

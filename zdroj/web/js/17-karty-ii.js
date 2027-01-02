@@ -1077,7 +1077,20 @@ function kHodNabidka(K, co, zapocteno) {
   const co0 = String(co || "").replace(/\s*\(.*$/, ""),
     ab = (co0.match(/^Záchrana (STR|DEX|CON|INT|WIS|CHA)/) || [])[1] || Object.keys(KSK).find(k => co0 === "Ověření " + KSK[k]) || KDOVAB[co0],
     RK = !man && !z.has("sd") && kStrU(K) >= 2 && strSvehlavost(ab) ? kRDKousek(K, "svehl") : null;
+  /* rysy po neúspěšném hodu (10z): Tactical Mind, Indomitable, Fanatical Focus */
+  const rt = /^Záchrana/.test(co0) ? "za" : !/^(Útok|Iniciativa|Hod proti smrti)/.test(co0) && ab ? "ov" : "",
+    zb = re => (kZdrN(K, re) || {}).zb || 0,
+    rys = rt
+      ? rysPoHodu(rt, {
+          tridy: kTridy(K),
+          sw: zb(/^second wind$/i),
+          indom: zb(/^indomitable$/i),
+          rage: kPri(K).includes("Rage"),
+          ffPouzito: !!(kartaStav(K.id).zdr || {})["Fanatical Focus"],
+        }).filter(x => !z.has(x.id))
+      : [];
   return {
+    ...(rys.length ? {rys} : {}),
     bless: ma("Bless"),
     guid: ma("Guidance"),
     bane: ma("Bane"),
@@ -1103,6 +1116,7 @@ function kNabidkaHtml(N, a, H = "") {
     N.sd
       ? `<button type="button" class="gbtn ghost" ${a}="sd"${H} ${btip(`${N.sd.n}: přičte 1${N.sd.k} (${N.sd.rd ? (N.sd.zb == null ? "Štěstí přeje odvážným – zdarma" : `kostka Štěstěny, zbývá ${N.sd.zb}; jednou za tah`) : `kostka převahy, zbývá ${N.sd.zb}`})`)}>+1${N.sd.k} ${besc(N.sd.n.replace(/ \(.*\)$/, ""))}</button>`
       : "",
+    ...(N.rys || []).map(x => `<button type="button" class="gbtn ghost" ${a}="${x.id}"${H} ${btip(x.tip)}>${x.n}</button>`),
   ].join("");
 }
 async function kPriTog(K, n) {
@@ -1119,6 +1133,7 @@ async function kPriTog(K, n) {
         return;
       }
       U.Rage = (U.Rage || 0) + 1;
+      delete U["Fanatical Focus"];
       ch.zdr = U;
     }
   }

@@ -52,3 +52,16 @@ test("Danger Sense a Feral Instinct dávají výhodu od správné úrovně", () 
   assert.deepEqual(C.V(`rysVyhody([{n: "Barbarian", u: 7}], "in")`), ["Feral Instinct"]);
   assert.deepEqual(C.V(`rysVyhody([{n: "Barbarian", u: 6}], "in")`), []);
 });
+
+test("po hodu: Tactical Mind k ověření, Indomitable a Fanatical Focus k záchraně", () => {
+  const ids = (typ, S) => C.V(`rysPoHodu("${typ}", ${JSON.stringify(S)}).map(x => x.id)`);
+  const F = {tridy: [{n: "Fighter", u: 9}], sw: 2, indom: 1};
+  assert.deepEqual(ids("ov", F), ["tm"]);
+  assert.deepEqual(ids("za", F), ["indom"]);
+  assert.deepEqual(ids("ov", {...F, sw: 0}), []);
+  const B = {tridy: [{n: "Barbarian", u: 9}], rage: true};
+  assert.deepEqual(ids("za", B), ["ff"]);
+  assert.deepEqual(ids("za", {...B, ffPouzito: true}), []);
+  assert.deepEqual(ids("za", {...B, rage: false}), []);
+  assert.equal(C.ev("rysZurivost(9)"), 3);
+});
